@@ -1,0 +1,69 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Heph: Forge Infrastructure for Autonomous Software',
+  description = 'Heph builds agent-native compute infrastructure. Starting with Hephaestus: isolated GPU jobs, DevPods, and pipelines directly from local Git diffs over MCP and CLI.',
+} = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://heph.ie');
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      name: 'Heph',
+      url: 'https://heph.ie',
+      description: 'Agent-native compute and engineering infrastructure.',
+    },
+    {
+      '@type': 'SoftwareApplication',
+      name: 'Hephaestus',
+      applicationCategory: 'DeveloperApplication',
+      operatingSystem: 'Linux, macOS',
+      url: 'https://heph.ie/#hephaestus',
+      description,
+    },
+  ],
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL.toString()} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalURL.toString()} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="theme-color" content="#09090B" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-[var(--accent)] focus:px-4 focus:py-2 focus:text-[#09090b] font-mono-tech t-meta"
+    >
+      Skip to content
+    </a>
+    <slot />
+  </body>
+</html>

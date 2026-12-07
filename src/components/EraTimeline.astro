@@ -1,0 +1,245 @@
+---
+import { eras } from '../data/site';
+---
+
+<section id="vision" class="py-20 sm:py-28 border-b border-[var(--border-hairline)]">
+  <div class="container-shell">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <h2 class="t-section text-[var(--text-primary)] max-w-xl">
+        Three eras of software, one missing layer
+      </h2>
+
+      <div class="segmented self-start" role="tablist" aria-label="Eras of compute">
+        {eras.map((era, idx) => (
+          <button
+            type="button"
+            role="tab"
+            class="segmented-item"
+            data-era-btn={era.id}
+            aria-selected={idx === 2 ? 'true' : 'false'}
+            aria-label={era.title}
+          >
+            {era.year}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div
+      class="mt-10 py-2 sm:py-4 era-stage"
+      data-era-stage
+      role="button"
+      tabindex="0"
+      aria-label="Cycle through the three eras"
+    >
+      <div class="grid">
+        <!-- ERA 1: 1990s Bare Metal -->
+        <svg
+          data-era-svg="metal"
+          viewBox="0 0 880 280"
+          class="era-svg w-full h-auto"
+          role="img"
+          aria-label="1990s era: one engineer manually operating a single physical server rack"
+        >
+          <polygon points="440,256 790,150 440,44 90,150" fill="none" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 4" />
+
+          <g transform="translate(170, 94)">
+            <polygon points="56,0 112,28 56,56 0,28" fill="#18181f" stroke="rgba(255,255,255,0.28)" />
+            <polygon points="0,28 56,56 56,96 0,68" fill="#121217" stroke="rgba(255,255,255,0.16)" />
+            <polygon points="112,28 56,56 56,96 112,68" fill="#0d0d11" stroke="rgba(255,255,255,0.16)" />
+            <text x="56" y="32" text-anchor="middle" fill="#FAFAFA" font-family="var(--font-mono)" font-size="11">1 HUMAN</text>
+          </g>
+
+          <path d="M 294 140 L 548 140" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" stroke-dasharray="6 6" fill="none" />
+          <text x="421" y="128" text-anchor="middle" fill="#8B8B96" font-family="var(--font-mono)" font-size="11">MANUAL</text>
+
+          <g transform="translate(560, 56)">
+            <polygon points="74,0 148,37 74,74 0,37" fill="#1a1a22" stroke="rgba(255,255,255,0.3)" />
+            <polygon points="0,37 74,74 74,168 0,131" fill="#131318" stroke="rgba(255,255,255,0.2)" />
+            <polygon points="148,37 74,74 74,168 148,131" fill="#0e0e13" stroke="rgba(255,255,255,0.2)" />
+            <line x1="16" y1="68" x2="60" y2="90" stroke="rgba(255,255,255,0.25)" stroke-width="2" />
+            <line x1="16" y1="86" x2="60" y2="108" stroke="rgba(255,255,255,0.25)" stroke-width="2" />
+            <line x1="16" y1="104" x2="60" y2="126" stroke="rgba(255,255,255,0.25)" stroke-width="2" />
+            <text x="74" y="42" text-anchor="middle" fill="#FAFAFA" font-family="var(--font-mono)" font-size="11">1 SERVER</text>
+          </g>
+        </svg>
+
+        <!-- ERA 2: 2010s Containers -->
+        <svg
+          data-era-svg="cloud"
+          viewBox="0 0 880 280"
+          class="era-svg w-full h-auto"
+          role="img"
+          aria-label="2010s era: heavy container builds and queues creating a bottleneck before the cluster"
+        >
+          <polygon points="440,256 790,150 440,44 90,150" fill="none" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 4" />
+
+          <g transform="translate(88, 100)">
+            <polygon points="50,0 100,25 50,50 0,25" fill="#18181f" stroke="rgba(255,255,255,0.28)" />
+            <polygon points="0,25 50,50 50,86 0,61" fill="#121217" stroke="rgba(255,255,255,0.16)" />
+            <polygon points="100,25 50,50 50,86 100,61" fill="#0d0d11" stroke="rgba(255,255,255,0.16)" />
+            <text x="50" y="29" text-anchor="middle" fill="#FAFAFA" font-family="var(--font-mono)" font-size="11">HUMAN</text>
+          </g>
+
+          <path d="M 196 138 L 284 138" stroke="rgba(248,113,113,0.55)" stroke-width="1.5" stroke-dasharray="4 4" fill="none" />
+
+          <g transform="translate(300, 48)">
+            <rect x="-12" y="-12" width="212" height="196" fill="rgba(248,113,113,0.05)" stroke="rgba(248,113,113,0.45)" stroke-dasharray="4 3" />
+            <text x="94" y="6" text-anchor="middle" fill="#F87171" font-family="var(--font-mono)" font-size="10">CONTAINER BUILD</text>
+            {[0, 1, 2, 3, 4].map((layer) => (
+              <g transform={`translate(28, ${118 - layer * 22})`}>
+                <polygon points="66,0 132,20 66,40 0,20" fill="#231c20" stroke="rgba(248,113,113,0.55)" />
+                <polygon points="0,20 66,40 66,56 0,36" fill="#181316" stroke="rgba(255,255,255,0.14)" />
+                <polygon points="132,20 66,40 66,56 132,36" fill="#120f11" stroke="rgba(255,255,255,0.14)" />
+              </g>
+            ))}
+          </g>
+
+          <path d="M 508 138 L 598 138" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-dasharray="4 4" fill="none" />
+
+          <g transform="translate(612, 84)">
+            {[0, 1].map((col) =>
+              [0, 1].map((row) => (
+                <g transform={`translate(${(col - row) * 46 + 56}, ${(col + row) * 24})`}>
+                  <polygon points="40,0 80,20 40,40 0,20" fill="#16161c" stroke="rgba(255,255,255,0.24)" />
+                  <polygon points="0,20 40,40 40,56 0,36" fill="#101015" stroke="rgba(255,255,255,0.14)" />
+                  <polygon points="80,20 40,40 40,56 80,36" fill="#0b0b0f" stroke="rgba(255,255,255,0.14)" />
+                </g>
+              ))
+            )}
+            <text x="96" y="128" text-anchor="middle" fill="#A1A1AA" font-family="var(--font-mono)" font-size="10">WAITING</text>
+          </g>
+        </svg>
+
+        <!-- ERA 3: Now -->
+        <svg
+          data-era-svg="forge"
+          viewBox="0 0 880 280"
+          class="era-svg w-full h-auto is-active"
+          role="img"
+          aria-label="Now: a swarm of agents streaming diffs directly into elastic molten silicon"
+        >
+          <!-- Left symmetric agent column aligned to central diamond (y=130) -->
+          {[
+            { y: 46, name: 'AGENT 01' },
+            { y: 102, name: 'AGENT 02' },
+            { y: 158, name: 'AGENT 03' },
+            { y: 214, name: 'ENGINEER' },
+          ].map((a) => (
+            <g>
+              <path
+                d={`M 180 ${a.y} C 266 ${a.y}, 306 130, 384 130`}
+                fill="none"
+                stroke="var(--accent)"
+                stroke-width="1.5"
+                class="svg-flow-active"
+              />
+              <rect x="76" y={a.y - 16} width="104" height="32" fill="#111115" stroke="rgba(255,255,255,0.24)" />
+              <circle cx="92" cy={a.y} r="3.5" fill="var(--accent)" />
+              <text x="136" y={a.y + 4} text-anchor="middle" fill="#FAFAFA" font-family="var(--font-mono)" font-size="10">{a.name}</text>
+            </g>
+          ))}
+
+          <!-- Central HEPH diamond: center (440, 130), left (384, 130), right (496, 130) -->
+          <g transform="translate(384, 82)">
+            <polygon points="56,0 112,48 56,96 0,48" fill="#181210" stroke="var(--accent)" stroke-width="1.75" />
+            <text x="56" y="45" text-anchor="middle" fill="#FAFAFA" font-family="var(--font-mono)" font-size="11" font-weight="600">HEPH</text>
+            <text x="56" y="61" text-anchor="middle" fill="var(--accent)" font-family="var(--font-mono)" font-size="10">DIFF</text>
+          </g>
+
+          <!-- Output filaments landing directly on the 3 left-facing hot silicon vertices -->
+          <path d="M 496 130 C 574 130, 610 92, 692 92" fill="none" stroke="var(--accent)" stroke-width="1.5" class="svg-flow-active" />
+          <path d="M 496 130 L 620 130" fill="none" stroke="var(--accent)" stroke-width="1.5" class="svg-flow-active" />
+          <path d="M 496 130 C 574 130, 610 168, 692 168" fill="none" stroke="#34D399" stroke-width="1.5" class="svg-flow-active" />
+
+          <!-- Right 3x3 isometric silicon grid centered symmetrically at x=724, y=130 -->
+          <g>
+            {[0, 1, 2].map((col) =>
+              [0, 1, 2].map((row) => {
+                const hot = (col + row) % 2 === 0;
+                const cx = 724 + (col - row) * 36;
+                const cy = 98 + (col + row) * 19 + (hot ? -6 : 0);
+                return (
+                  <g transform={`translate(${cx - 32}, ${cy - 16})`}>
+                    <polygon
+                      points="32,0 64,16 32,32 0,16"
+                      fill={hot ? 'var(--accent)' : '#14141a'}
+                      stroke={hot ? '#FAFAFA' : 'rgba(255,255,255,0.2)'}
+                      stroke-width="1"
+                    />
+                    <polygon
+                      points="0,16 32,32 32,44 0,28"
+                      fill={hot ? 'rgba(255,90,31,0.45)' : '#0f0f14'}
+                      stroke="rgba(255,255,255,0.1)"
+                    />
+                    <polygon
+                      points="64,16 32,32 32,44 64,28"
+                      fill={hot ? 'rgba(255,90,31,0.28)' : '#0a0a0e'}
+                      stroke="rgba(255,255,255,0.1)"
+                    />
+                  </g>
+                );
+              })
+            )}
+            <text x="724" y="232" text-anchor="middle" fill="#FAFAFA" font-family="var(--font-mono)" font-size="10">SILICON</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .era-stage {
+    cursor: pointer;
+  }
+  .era-svg {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity 320ms var(--ease-out),
+      transform 320ms var(--ease-out);
+    pointer-events: none;
+  }
+  .era-svg.is-active {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+</style>
+
+<script>
+  const stage = document.querySelector<HTMLElement>('[data-era-stage]');
+  const btns = document.querySelectorAll<HTMLButtonElement>('[data-era-btn]');
+  const svgs = document.querySelectorAll<SVGElement>('[data-era-svg]');
+
+  const order = ['metal', 'cloud', 'forge'];
+  let current = 'forge';
+
+  const select = (id: string) => {
+    current = id;
+    btns.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.eraBtn === id)));
+    svgs.forEach((svg) => {
+      svg.classList.toggle('is-active', svg.dataset.eraSvg === id);
+    });
+  };
+
+  const cycle = () => {
+    select(order[(order.indexOf(current) + 1) % order.length]);
+  };
+
+  btns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.eraBtn) select(btn.dataset.eraBtn);
+    });
+  });
+
+  stage?.addEventListener('click', cycle);
+  stage?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      cycle();
+    }
+  });
+</script>

@@ -1,0 +1,164 @@
+---
+---
+
+<div
+  id="command-palette"
+  data-open="false"
+  hidden
+  role="dialog"
+  aria-modal="true"
+  aria-label="Heph command palette"
+  class="fixed inset-0 z-50 flex items-start justify-center pt-[14vh] px-4 bg-black/70 backdrop-blur-sm"
+>
+  <div class="w-full max-w-lg border border-[var(--border-strong)] bg-[var(--bg-panel)] shadow-2xl">
+    <div class="flex items-center gap-3 border-b border-[var(--border-hairline)] px-4 py-3">
+      <span class="font-mono-tech t-meta text-[var(--accent)]" aria-hidden="true">/</span>
+      <input
+        id="cmd-input"
+        type="text"
+        autocomplete="off"
+        placeholder="Jump to a section..."
+        class="w-full bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-muted)] t-meta font-mono-tech border-0 outline-none"
+      />
+      <button
+        type="button"
+        id="cmd-close"
+        class="font-mono-tech t-meta text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+      >
+        esc
+      </button>
+    </div>
+
+    <ul id="cmd-list" class="max-h-80 overflow-y-auto divide-y divide-[var(--border-hairline)] list-none p-0 m-0 font-mono-tech t-meta">
+      <li>
+        <button type="button" class="cmd-item w-full text-left px-4 py-3 flex items-center justify-between hover:bg-[var(--accent-soft)]" data-action="goto:#top">
+          <span>Forge</span>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="cmd-item w-full text-left px-4 py-3 flex items-center justify-between hover:bg-[var(--accent-soft)]" data-action="goto:#vision">
+          <span>Vision</span>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="cmd-item w-full text-left px-4 py-3 flex items-center justify-between hover:bg-[var(--accent-soft)]" data-action="goto:#machines">
+          <span>Machines</span>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="cmd-item w-full text-left px-4 py-3 flex items-center justify-between hover:bg-[var(--accent-soft)]" data-action="goto:#blueprint">
+          <span>Blueprint</span>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="cmd-item w-full text-left px-4 py-3 flex items-center justify-between hover:bg-[var(--accent-soft)]" data-action="goto:#suite">
+          <span>Suite</span>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="cmd-item w-full text-left px-4 py-3 flex items-center justify-between hover:bg-[var(--accent-soft)]" data-action="replay">
+          <span>Replay forge</span>
+          <span class="text-[var(--accent)]">↻</span>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="cmd-item w-full text-left px-4 py-3 flex items-center justify-between hover:bg-[var(--accent-soft)]" data-action="toggle-phosphor">
+          <span>Theme</span>
+          <span class="text-[var(--text-muted)]" data-phosphor-state>off</span>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="cmd-item w-full text-left px-4 py-3 flex items-center justify-between hover:bg-[var(--accent-soft)]" data-action="toggle-motion">
+          <span>Motion</span>
+          <span class="text-[var(--text-muted)]" data-motion-state>auto</span>
+        </button>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<script>
+  const palette = document.getElementById('command-palette');
+  const input = document.getElementById('cmd-input') as HTMLInputElement | null;
+  const closeBtn = document.getElementById('cmd-close');
+  const triggerBtn = document.getElementById('cmd-palette-trigger');
+  const items = Array.from(document.querySelectorAll<HTMLButtonElement>('.cmd-item'));
+  const phosphorState = document.querySelector<HTMLElement>('[data-phosphor-state]');
+  const motionState = document.querySelector<HTMLElement>('[data-motion-state]');
+
+  const openPalette = () => {
+    if (!palette || !input) return;
+    palette.hidden = false;
+    palette.setAttribute('data-open', 'true');
+    input.value = '';
+    items.forEach((btn) => {
+      const li = btn.closest('li');
+      if (li) li.hidden = false;
+    });
+    window.setTimeout(() => input.focus(), 10);
+  };
+
+  const closePalette = () => {
+    if (!palette) return;
+    palette.hidden = true;
+    palette.setAttribute('data-open', 'false');
+  };
+
+  const runAction = (action: string) => {
+    if (action.startsWith('goto:')) {
+      const target = document.querySelector(action.slice(5));
+      target?.scrollIntoView({ behavior: 'smooth' });
+    } else if (action === 'replay') {
+      document.getElementById('hero-stage')?.scrollIntoView({ behavior: 'smooth' });
+      window.dispatchEvent(new CustomEvent('heph:replay-hero'));
+    } else if (action === 'toggle-phosphor') {
+      const active = document.documentElement.classList.toggle('theme-phosphor');
+      if (phosphorState) phosphorState.textContent = active ? 'on' : 'off';
+    } else if (action === 'toggle-motion') {
+      const reduced = document.documentElement.classList.toggle('reduce-motion');
+      if (motionState) motionState.textContent = reduced ? 'reduced' : 'auto';
+    }
+    closePalette();
+  };
+
+  triggerBtn?.addEventListener('click', openPalette);
+  closeBtn?.addEventListener('click', closePalette);
+  palette?.addEventListener('click', (e) => {
+    if (e.target === palette) closePalette();
+  });
+
+  items.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.action) runAction(btn.dataset.action);
+    });
+  });
+
+  input?.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    items.forEach((btn) => {
+      const match = btn.textContent?.toLowerCase().includes(q) ?? true;
+      const li = btn.closest('li');
+      if (li) li.hidden = !match;
+    });
+  });
+
+  input?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const firstVisible = items.find((btn) => !btn.closest('li')?.hidden);
+      if (firstVisible?.dataset.action) runAction(firstVisible.dataset.action);
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    const target = e.target as HTMLElement | null;
+    const isTyping = target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
+
+    if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !isTyping)) {
+      e.preventDefault();
+      if (palette?.getAttribute('data-open') === 'true') closePalette();
+      else openPalette();
+    } else if (e.key === 'Escape' && palette?.getAttribute('data-open') === 'true') {
+      closePalette();
+    }
+  });
+</script>

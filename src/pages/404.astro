@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="404: Page not found | Heph">
+  <main class="min-h-screen flex items-center justify-center blueprint-grid px-6">
+    <div class="plate-frame max-w-md w-full p-8">
+      <h1 class="t-section text-[var(--text-primary)]">Route not found</h1>
+      <p class="mt-3 t-body text-[var(--text-secondary)]">
+        The requested path does not exist on heph.ie.
+      </p>
+      <div class="mt-6">
+        <a href="/" class="ctrl-btn">
+          <span class="text-[var(--accent)]">←</span>
+          <span>Return to heph.ie</span>
+        </a>
+      </div>
+    </div>
+  </main>
+</Base>
