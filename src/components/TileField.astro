@@ -1,0 +1,339 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className = '' } = Astro.props;
+---
+
+<canvas
+  aria-hidden="true"
+  data-tile-field
+  class:list={['pointer-events-none absolute inset-0 h-full w-full block', className]}
+></canvas>
+
+<script>
+  const smoothstep = (edge0: number, edge1: number, x: number): number => {
+    const t = Math.min(1, Math.max(0, (x - edge0) / Math.max(1e-5, edge1 - edge0)));
+    return t * t * (3 - 2 * t);
+  };
+
+  interface Tile {
+    x: number;
+    y: number;
+    size: number;
+    shape: 's' | 'tl' | 'tr' | 'br' | 'bl';
+    baseAlpha: number;
+    glow: number;
+  }
+
+  interface KeepBox {
+    cx: number;
+    cy: number;
+    hw: number;
+    hh: number;
+  }
+
+  const initField = (canvas: HTMLCanvasElement) => {
+    const host = canvas.parentElement;
+    const ctx = canvas.getContext('2d');
+    if (!host || !ctx) return;
+
+    let w = 0;
+    let h = 0;
+    let dpr = 1;
+    let pitch = 60;
+    let tiles: Tile[] = [];
+    let boxes: KeepBox[] = [];
+    let visible = false;
+    let rafId = 0;
+    let lastTs = 0;
+    let waveClock = 2.6;
+    let waveOrigin: { x: number; y: number; r: number; active: boolean } = {
+      x: 0,
+      y: 0,
+      r: 0,
+      active: false,
+    };
+
+    const isReduced = () =>
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      document.documentElement.classList.contains('reduce-motion');
+
+    const getAccentRgb = (): [number, number, number] =>
+      document.documentElement.classList.contains('theme-phosphor')
+        ? [61, 255, 127]
+        : [255, 90, 31];
+
+    const distToBoxes = (px: number, py: number): number => {
+      if (boxes.length === 0) return Infinity;
+      let min = Infinity;
+      for (const b of boxes) {
+        const dx = Math.max(0, Math.abs(px - b.cx) - b.hw);
+        const dy = Math.max(0, Math.abs(py - b.cy) - b.hh);
+        const d = Math.hypot(dx, dy);
+        if (d < min) min = d;
+      }
+      return min;
+    };
+
+    const edgeFade = (px: number, py: number): number => {
+      const fx = Math.min(smoothstep(0, w * 0.14, px), smoothstep(0, w * 0.14, w - px));
+      const fy = Math.min(smoothstep(0, h * 0.12, py), smoothstep(0, h * 0.16, h - py));
+      return fx * fy;
+    };
+
+    const buildGrid = () => {
+      const rect = host.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      w = rect.width;
+      h = rect.height;
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+
+      pitch = Math.max(46, Math.min(82, w / 16));
+      const pad = pitch * 0.55;
+      boxes = Array.from(host.querySelectorAll<HTMLElement>('[data-keep-clear]')).map((el) => {
+        const r = el.getBoundingClientRect();
+        return {
+          cx: r.left - rect.left + r.width / 2,
+          cy: r.top - rect.top + r.height / 2,
+          hw: r.width / 2 + pad,
+          hh: r.height / 2 + pad,
+        };
+      });
+
+      const cols = Math.ceil(w / pitch) + 1;
+      const rows = Math.ceil(h / pitch) + 1;
+      const startX = (w - (cols - 1) * pitch) / 2;
+      const startY = (h - (rows - 1) * pitch) / 2;
+      const shapes: Tile['shape'][] = ['s', 's', 's', 's', 'tl', 'tr', 'br', 'bl'];
+
+      const next: Tile[] = [];
+      for (let row = 0; row < rows; row += 1) {
+        for (let col = 0; col < cols; col += 1) {
+          const x = startX + col * pitch;
+          const y = startY + row * pitch;
+          const clear = smoothstep(0, pitch * 1.55, distToBoxes(x, y));
+          const alpha = clear * edgeFade(x, y);
+          if (alpha < 0.04) continue;
+          const hash = Math.abs(Math.sin((col + 1) * 12.9898 + (row + 1) * 78.233) * 43758.5453) % 1;
+          if (hash > 0.62) continue;
+          const shape = shapes[Math.floor(hash * 997) % shapes.length] ?? 's';
+          next.push({
+            x,
+            y,
+            size: pitch * 0.84,
+            shape,
+            baseAlpha: alpha * (0.18 + (hash % 0.16)),
+            glow: 0,
+          });
+        }
+      }
+      tiles = next;
+      draw();
+    };
+
+    const drawTileShape = (t: Tile) => {
+      const half = t.size / 2;
+      const x0 = t.x - half;
+      const y0 = t.y - half;
+      ctx.beginPath();
+      if (t.shape === 's') {
+        ctx.rect(x0, y0, t.size, t.size);
+      } else if (t.shape === 'tl') {
+        ctx.moveTo(x0, y0);
+        ctx.arc(x0, y0, t.size, 0, Math.PI * 0.5);
+        ctx.closePath();
+      } else if (t.shape === 'tr') {
+        ctx.moveTo(x0 + t.size, y0);
+        ctx.arc(x0 + t.size, y0, t.size, Math.PI * 0.5, Math.PI);
+        ctx.closePath();
+      } else if (t.shape === 'br') {
+        ctx.moveTo(x0 + t.size, y0 + t.size);
+        ctx.arc(x0 + t.size, y0 + t.size, t.size, Math.PI, Math.PI * 1.5);
+        ctx.closePath();
+      } else {
+        ctx.moveTo(x0, y0 + t.size);
+        ctx.arc(x0, y0 + t.size, t.size, Math.PI * 1.5, Math.PI * 2);
+        ctx.closePath();
+      }
+    };
+
+    const draw = () => {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const [ar, ag, ab] = getAccentRgb();
+
+      for (const t of tiles) {
+        const g = t.glow;
+        const accentMix = Math.pow(g, 1.5) * 0.72;
+        drawTileShape(t);
+
+        if (accentMix > 0.015) {
+          ctx.fillStyle = `rgba(${ar}, ${ag}, ${ab}, ${(accentMix * 0.28).toFixed(3)})`;
+          ctx.fill();
+          ctx.strokeStyle = `rgba(${ar}, ${ag}, ${ab}, ${(0.18 + accentMix * 0.58).toFixed(3)})`;
+        } else {
+          ctx.fillStyle = `rgba(255, 255, 255, ${(t.baseAlpha * 0.07).toFixed(3)})`;
+          ctx.fill();
+          ctx.strokeStyle = `rgba(255, 255, 255, ${(t.baseAlpha * 0.24).toFixed(3)})`;
+        }
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    };
+
+    const exciteAt = (px: number, py: number, radius: number, strength: number) => {
+      if (isReduced()) return;
+      for (const t of tiles) {
+        const d = Math.hypot(t.x - px, t.y - py);
+        if (d < radius) {
+          const boost = (1 - d / radius) * strength;
+          if (boost > t.glow) t.glow = Math.min(1, boost);
+        }
+      }
+      schedule();
+    };
+
+    const triggerWave = (ox?: number, oy?: number) => {
+      if (isReduced()) return;
+      waveOrigin = {
+        x: ox ?? (Math.random() < 0.5 ? w * 0.14 : w * 0.86),
+        y: oy ?? h * (0.25 + Math.random() * 0.5),
+        r: 0,
+        active: true,
+      };
+      schedule();
+    };
+
+    const step = (ts: number) => {
+      rafId = 0;
+      const dt = lastTs ? Math.min(0.033, (ts - lastTs) / 1000) : 0;
+      lastTs = ts;
+
+      let active = false;
+      if (waveOrigin.active) {
+        waveOrigin.r += dt * 420;
+        const band = pitch * 1.15;
+        for (const t of tiles) {
+          const d = Math.abs(Math.hypot(t.x - waveOrigin.x, t.y - waveOrigin.y) - waveOrigin.r);
+          if (d < band) {
+            const v = (1 - d / band) * 0.68;
+            if (v > t.glow) t.glow = v;
+          }
+        }
+        if (waveOrigin.r > Math.hypot(w, h)) {
+          waveOrigin.active = false;
+        } else {
+          active = true;
+        }
+      }
+
+      for (const t of tiles) {
+        if (t.glow > 0) {
+          t.glow = Math.max(0, t.glow - dt / 1.2);
+          if (t.glow > 0) active = true;
+        }
+      }
+
+      waveClock -= dt;
+      if (waveClock <= 0 && visible && !document.hidden && !isReduced()) {
+        waveClock = 6.8 + Math.random() * 2.4;
+        triggerWave();
+        active = true;
+      }
+
+      draw();
+
+      if (visible && !document.hidden && !isReduced() && (active || waveClock > 0)) {
+        rafId = window.requestAnimationFrame(step);
+      }
+    };
+
+    const schedule = () => {
+      if (rafId || !visible || document.hidden || isReduced()) return;
+      lastTs = 0;
+      rafId = window.requestAnimationFrame(step);
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (!visible || isReduced()) return;
+      const rect = host.getBoundingClientRect();
+      if (
+        e.clientX < rect.left ||
+        e.clientX > rect.right ||
+        e.clientY < rect.top ||
+        e.clientY > rect.bottom
+      ) {
+        return;
+      }
+      exciteAt(e.clientX - rect.left, e.clientY - rect.top, pitch * 2.2, 0.78);
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (!visible || isReduced()) return;
+      const rect = host.getBoundingClientRect();
+      if (
+        e.clientX < rect.left ||
+        e.clientX > rect.right ||
+        e.clientY < rect.top ||
+        e.clientY > rect.bottom
+      ) {
+        return;
+      }
+      triggerWave(e.clientX - rect.left, e.clientY - rect.top);
+    };
+
+    const ro = new ResizeObserver(buildGrid);
+    ro.observe(host);
+    host.querySelectorAll<HTMLElement>('[data-keep-clear]').forEach((el) => ro.observe(el));
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry?.isIntersecting ?? false;
+        if (visible) schedule();
+        else if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { threshold: 0.02 },
+    );
+    io.observe(host);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      } else if (!document.hidden && visible) {
+        schedule();
+      }
+    });
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+
+    const mo = new MutationObserver(() => {
+      if (isReduced()) {
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        tiles.forEach((t) => {
+          t.glow = 0;
+        });
+        draw();
+      } else {
+        draw();
+        schedule();
+      }
+    });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+    buildGrid();
+  };
+
+  document.querySelectorAll<HTMLCanvasElement>('[data-tile-field]').forEach(initField);
+</script>

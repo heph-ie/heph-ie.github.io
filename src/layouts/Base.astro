@@ -65,5 +65,62 @@ const jsonLd = {
       Skip to content
     </a>
     <slot />
+    <script>
+      const reduce = () =>
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        document.documentElement.classList.contains('reduce-motion');
+
+      if (!reduce()) {
+        document.documentElement.setAttribute('data-anim', '');
+        const pending = new Set<Element>();
+        let raf = 0;
+
+        const show = (el: Element) => {
+          el.setAttribute('data-shown', '');
+          pending.delete(el);
+        };
+
+        const sweep = () => {
+          raf = 0;
+          for (const el of pending) {
+            if (!el.isConnected) {
+              pending.delete(el);
+              continue;
+            }
+            if (el.getBoundingClientRect().top < window.innerHeight * 0.92) {
+              show(el);
+            }
+          }
+        };
+
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                show(entry.target);
+                io.unobserve(entry.target);
+              }
+            }
+            if (!raf) raf = window.requestAnimationFrame(sweep);
+          },
+          { rootMargin: '0px 0px -10% 0px', threshold: 0.05 },
+        );
+
+        document.querySelectorAll('[data-reveal]').forEach((el) => {
+          pending.add(el);
+          io.observe(el);
+        });
+
+        window.addEventListener(
+          'scroll',
+          () => {
+            if (pending.size && !raf) raf = window.requestAnimationFrame(sweep);
+          },
+          { passive: true },
+        );
+
+        window.requestAnimationFrame(sweep);
+      }
+    </script>
   </body>
 </html>

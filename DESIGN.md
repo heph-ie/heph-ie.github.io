@@ -57,9 +57,10 @@ rounded:
   none: "0px"
   mark: "26px"
 motion:
-  ease-out: "cubic-bezier(0.22, 1, 0.36, 1)"
-  fast: "160ms"
+  ease-out: "cubic-bezier(0.23, 1, 0.32, 1)"
+  fast: "150ms"
   base: "220ms"
+  reveal: "640ms"
   draw: "900ms"
 ---
 

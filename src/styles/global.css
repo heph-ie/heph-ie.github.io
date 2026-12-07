@@ -42,9 +42,10 @@
   --text-meta: 0.875rem;
 
   /* Motion */
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-fast: 160ms;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --dur-fast: 150ms;
   --dur-base: 220ms;
+  --dur-reveal: 640ms;
   --dur-draw: 900ms;
 }
 
@@ -262,6 +263,76 @@ html.theme-phosphor .hero-atmosphere {
     background-color: var(--accent-soft);
     color: var(--text-primary);
   }
+
+  /* Tactile press feedback (tesser.sh discipline) */
+  .press {
+    transition: transform 80ms var(--ease-out), opacity 80ms var(--ease-out);
+  }
+
+  .press:active {
+    transform: scale(0.97);
+  }
+
+  /* Command palette & menu micro-motion */
+  .cmd-backdrop {
+    transition: opacity 180ms var(--ease-out);
+  }
+
+  .cmd-backdrop[data-open="false"] {
+    opacity: 0;
+  }
+
+  .cmd-dialog {
+    transition:
+      opacity 180ms var(--ease-out),
+      transform 180ms var(--ease-out);
+  }
+
+  .cmd-backdrop[data-open="false"] .cmd-dialog {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+}
+
+/* Progressive-enhancement scroll reveals (visible by default without JS or under reduced motion) */
+html[data-anim] [data-reveal] {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity var(--dur-reveal) var(--ease-out),
+    transform var(--dur-reveal) var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+html[data-anim] [data-reveal][data-shown] {
+  opacity: 1;
+  transform: none;
+}
+
+html[data-anim] [data-reveal]:focus-within {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* SVG stroke flow animation */
@@ -320,6 +391,17 @@ html.theme-phosphor .site-header.is-scrolled {
     animation: none;
   }
 
+  .press:active {
+    opacity: 0.8;
+    transform: none;
+  }
+
+  html[data-anim] [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
   *,
   *::before,
   *::after {
@@ -330,6 +412,17 @@ html.theme-phosphor .site-header.is-scrolled {
 
 html.reduce-motion {
   scroll-behavior: auto;
+}
+
+html.reduce-motion .press:active {
+  opacity: 0.8;
+  transform: none;
+}
+
+html.reduce-motion[data-anim] [data-reveal] {
+  opacity: 1;
+  transform: none;
+  transition: none;
 }
 
 html.reduce-motion .svg-flow-active,

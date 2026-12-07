@@ -42,6 +42,17 @@ All motion honors both `@media (prefers-reduced-motion: reduce)` and the manual 
 - **Visual**: The flagship `Hephaestus` band pairs an isometric forge emblem with the copyable command `heph run --dirty -- train.py` and a canonical GitHub link. The four planned products render as a declarative 2×2 hairline grid from `src/data/products.ts`, each with a bespoke geometric SVG motif: a command surface (`Workbench`), a convergence ring (`Eval Loop`), nested sealed boundaries (`Sandboxes`), and versioned weight slabs feeding an endpoint (`Serving`).
 - **Motion**: Hover and focus transitions are limited to color and hairline emphasis; the copy trigger confirms with `Copied` for `1400ms`.
 
+## Ambient Tile Field (`src/components/TileField.astro`)
+
+- **Geometry & Keep-Out Clearance**: Full-bleed high-DPI `<canvas>` behind the Hero and Footer draws subtle geometric squares and quarter-circle tiles (`pitch = clamp(46, width/16, 82)`). Elements marked `[data-keep-clear]` are measured via `ResizeObserver`; tiles fade smoothly away around content bounding boxes using signed-distance smoothstep (`0 -> pitch * 1.55`) so typography and D3 visuals always sit in uncluttered negative space.
+- **Pointer Glow & Traveling Waves**: Pointer proximity excites nearby tiles into a molten `#FF5A1F` (or `#3DFF7F` in Phosphor mode) glow (`glow ** 1.5`) decaying organically over `1.2s`; clicks and periodic ambient pulses send radial waves across the perimeter.
+- **Zero-Waste Gating**: Every continuous `requestAnimationFrame` loop clamps delta time (`dt <= 33ms`) and halts completely whenever scrolled out of view (`IntersectionObserver`) or when `document.hidden` is true (`visibilitychange`).
+
+## Progressive Scroll Reveals & Tactile Controls
+
+- **Zero-FOUC Reveals (`html[data-anim] [data-reveal]`)**: Elements render visible by default without JS or under reduced motion. When motion is enabled, `Base.astro` sets `html[data-anim]` and reveals `[data-reveal]` blocks (`translateY(14px) -> 0`, `opacity 0 -> 1`, `640ms cubic-bezier(0.23, 1, 0.32, 1)`) via `IntersectionObserver` (`rootMargin: 0px 0px -10% 0px`) plus a fast-scroll catch-up pass and immediate `:focus-within` reveal.
+- **Tactile Feedback**: Interactive controls use `.press:active` (`80ms`, `scale(0.97)`, falling back to `opacity: 0.8` under reduced motion); the command palette animates open/close with `180ms` opacity + translateY + scale transitions.
+
 ## Reduced Motion Contract
 
 Every animation honors both `@media (prefers-reduced-motion: reduce)` and the manual `html.reduce-motion` toggle:
