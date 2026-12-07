@@ -1,5 +1,6 @@
 ---
 import { products } from '../data/products';
+import IsoScene from './IsoScene.astro';
 
 const flagship = products.find((product) => product.featured);
 const suite = products.filter((product) => !product.featured);
@@ -11,67 +12,27 @@ const suite = products.filter((product) => !product.featured);
       Built at Heph
     </h2>
 
-    {flagship && (
-      <div class="mt-10 sm:mt-14 border-t border-[var(--border-hairline)]" data-reveal style="--reveal-delay: 70ms;">
-        <div class="grid grid-cols-1 lg:grid-cols-12">
-          <div
-            class="lg:col-span-5 flex items-center justify-center py-10 lg:py-12 border-b lg:border-b-0 lg:border-r border-[var(--border-hairline)]"
-          >
-            <svg
-              viewBox="0 0 240 200"
-              class="w-full max-w-[260px] h-auto block"
-              role="img"
-              aria-label="Hephaestus isometric forge core emblem"
-            >
-              <line x1="120" y1="14" x2="120" y2="186" stroke="var(--border-hairline)" stroke-dasharray="2 4" />
-              <line x1="28" y1="104" x2="212" y2="104" stroke="var(--border-hairline)" stroke-dasharray="2 4" />
-
-              <polygon points="120,116 190,151 120,186 50,151" fill="#0d0d11" stroke="var(--border-hairline)" />
-              <polygon points="50,151 120,186 120,196 50,161" fill="#0a0a0e" stroke="var(--border-hairline)" />
-              <polygon points="190,151 120,186 120,196 190,161" fill="#08080b" stroke="var(--border-hairline)" />
-
-              <polygon points="120,88 176,116 120,144 64,116" fill="#121217" stroke="var(--border-strong)" />
-              <polygon points="64,116 120,144 120,153 64,125" fill="#0c0c10" stroke="var(--border-hairline)" />
-              <polygon points="176,116 120,144 120,153 176,125" fill="#09090d" stroke="var(--border-hairline)" />
-
-              <g>
-                <polygon
-                  points="120,56 166,79 120,102 74,79"
-                  fill="var(--accent)"
-                  fill-opacity="0.92"
-                  stroke="#FAFAFA"
-                  stroke-opacity="0.7"
-                />
-                <polygon points="74,79 120,102 120,112 74,89" fill="var(--accent)" fill-opacity="0.42" />
-                <polygon points="166,79 120,102 120,112 166,89" fill="var(--accent)" fill-opacity="0.24" />
-                <polygon points="120,68 150,83 120,98 90,83" fill="none" stroke="#09090B" stroke-opacity="0.45" />
-              </g>
-
-              <g>
-                <polygon
-                  points="120,26 144,38 120,50 96,38"
-                  fill="var(--accent)"
-                  stroke="#FAFAFA"
-                  stroke-opacity="0.8"
-                />
-                <line x1="120" y1="50" x2="120" y2="56" stroke="var(--accent)" stroke-width="1.4" />
-              </g>
-            </svg>
-          </div>
-
-          <div class="lg:col-span-7 py-8 lg:py-12 lg:pl-10 flex flex-col justify-between gap-8">
+    <div
+      class="mt-10 sm:mt-14 border border-[var(--border-hairline)] bg-[var(--border-hairline)] grid grid-cols-1 gap-px"
+      data-reveal
+      style="--reveal-delay: 70ms;"
+    >
+      {/* Flagship Row: Asymmetric 5/7 text + living 3D isometric Hephaestus cluster */}
+      {flagship && (
+        <div class="bg-[var(--bg-void)] grid grid-cols-1 lg:grid-cols-12 items-stretch">
+          <div class="lg:col-span-5 p-7 sm:p-10 flex flex-col justify-between gap-8">
             <div>
               <h3 class="t-body font-medium tracking-[-0.02em] text-[var(--text-primary)]">
                 {flagship.name}
               </h3>
-              <p class="mt-2 t-body text-[var(--text-secondary)] max-w-xl">
+              <p class="mt-2.5 t-body text-[var(--text-secondary)] max-w-md">
                 {flagship.tagline}
               </p>
             </div>
 
-            <div class="flex flex-wrap items-center gap-x-8 gap-y-4">
+            <div class="space-y-4">
               {flagship.command && (
-                <div class="flex items-center justify-between gap-4 border border-[var(--border-hairline)] bg-[#0a0a0d] px-4 py-3 font-mono-tech t-meta max-w-md">
+                <div class="flex items-center justify-between gap-4 border border-[var(--border-hairline)] bg-[#0c0c10] px-4 py-3 font-mono-tech t-meta max-w-md">
                   <code class="text-[var(--text-primary)] overflow-x-auto whitespace-nowrap">
                     <span class="text-[var(--accent)] mr-2">$</span>{flagship.command}
                   </code>
@@ -98,103 +59,66 @@ const suite = products.filter((product) => !product.featured);
               )}
             </div>
           </div>
-        </div>
-      </div>
-    )}
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-px bg-[var(--border-hairline)] border-t border-[var(--border-hairline)]">
-      {suite.map((item, idx) => (
-        <article
-          class="bg-[var(--bg-void)] p-6 sm:p-8"
-          data-reveal
-          style={`--reveal-delay: ${60 + idx * 60}ms;`}
-        >
-          <div class="flex h-24 items-center justify-center">
-            {item.motif === 'workbench' && (
-              <svg viewBox="0 0 200 96" class="w-44 h-auto" aria-hidden="true">
-                <line x1="24" y1="30" x2="96" y2="30" stroke="var(--border-strong)" />
-                <line x1="24" y1="48" x2="72" y2="48" stroke="var(--border-hairline)" />
-                <line x1="24" y1="66" x2="108" y2="66" stroke="var(--border-hairline)" />
-                <rect x="116" y="24" width="6" height="12" fill="var(--accent)" />
-                <rect x="136" y="22" width="40" height="40" fill="none" stroke="var(--border-hairline)" />
-                <line x1="156" y1="22" x2="156" y2="62" stroke="var(--border-hairline)" />
-                <line x1="136" y1="42" x2="176" y2="42" stroke="var(--border-hairline)" />
-                <rect x="150" y="36" width="12" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
-              </svg>
-            )}
-
-            {item.motif === 'eval' && (
-              <svg viewBox="0 0 200 96" class="w-44 h-auto" aria-hidden="true">
-                <circle cx="118" cy="48" r="28" fill="none" stroke="var(--border-hairline)" />
-                <circle
-                  cx="118"
-                  cy="48"
-                  r="28"
-                  fill="none"
-                  stroke="var(--accent)"
-                  stroke-dasharray="44 132"
-                  transform="rotate(-90 118 48)"
-                />
-                <circle cx="118" cy="20" r="2.5" fill="var(--accent)" />
-                <polygon points="118,40 126,48 118,56 110,48" fill="none" stroke="var(--accent)" />
-                <path d="M 34 28 C 58 28, 66 42, 88 46" fill="none" stroke="var(--border-strong)" />
-                <path d="M 34 48 H 88" fill="none" stroke="var(--border-hairline)" />
-                <path d="M 34 68 C 58 68, 66 54, 88 50" fill="none" stroke="var(--border-strong)" />
-              </svg>
-            )}
-
-            {item.motif === 'sandboxes' && (
-              <svg viewBox="0 0 200 96" class="w-44 h-auto" aria-hidden="true">
-                <rect x="36" y="16" width="64" height="64" fill="none" stroke="var(--border-hairline)" stroke-dasharray="4 4" />
-                <rect x="50" y="30" width="36" height="36" fill="none" stroke="var(--border-strong)" />
-                <rect x="112" y="30" width="36" height="36" fill="none" stroke="var(--border-hairline)" />
-                <rect x="120" y="38" width="20" height="20" fill="var(--accent-soft)" stroke="var(--accent)" />
-                <line x1="100" y1="48" x2="112" y2="48" stroke="var(--accent)" />
-              </svg>
-            )}
-
-            {item.motif === 'serving' && (
-              <svg viewBox="0 0 200 96" class="w-44 h-auto" aria-hidden="true">
-                <rect x="32" y="22" width="46" height="10" fill="none" stroke="var(--border-hairline)" />
-                <rect x="32" y="43" width="46" height="10" fill="none" stroke="var(--border-strong)" />
-                <rect x="32" y="64" width="46" height="10" fill="none" stroke="var(--border-hairline)" />
-                <line x1="78" y1="27" x2="120" y2="48" stroke="var(--border-strong)" />
-                <line x1="78" y1="48" x2="120" y2="48" stroke="var(--border-hairline)" />
-                <line x1="78" y1="69" x2="120" y2="48" stroke="var(--border-strong)" />
-                <circle cx="136" cy="48" r="15" fill="var(--accent-soft)" stroke="var(--accent)" />
-                <circle cx="136" cy="48" r="3" fill="var(--accent)" />
-              </svg>
-            )}
+          <div class="lg:col-span-7 flex items-center justify-center px-2 py-4 sm:px-6 sm:py-6">
+            <IsoScene
+              scene="hephaestus"
+              label="Animated 3D isometric workstation connected by pulsing floor rails to three multi-slice GPU compute trays"
+              class="h-[17rem] sm:h-[21rem] w-full"
+            />
           </div>
+        </div>
+      )}
 
-          <h3 class="t-body font-medium tracking-[-0.02em] text-[var(--text-primary)]">
-            {item.name}
-          </h3>
-          <p class="mt-1 t-meta text-[var(--text-muted)]">
-            {item.tagline}
-          </p>
-        </article>
-      ))}
+      {/* 2x2 Living 3D Isometric Suite Grid */}
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-px bg-[var(--border-hairline)]">
+        {suite.map((item, idx) => (
+          <article
+            class="bg-[var(--bg-void)] p-7 sm:p-9 flex flex-col justify-between gap-6"
+            data-reveal
+            style={`--reveal-delay: ${60 + idx * 60}ms;`}
+          >
+            <div class="-mx-2 sm:-mx-3">
+              {item.motif && (
+                <IsoScene
+                  scene={item.motif}
+                  label={`Animated 3D isometric illustration for ${item.name}`}
+                  class="h-[13.5rem] sm:h-[15rem] w-full"
+                />
+              )}
+            </div>
+
+            <div>
+              <h3 class="t-body font-medium tracking-[-0.02em] text-[var(--text-primary)]">
+                {item.name}
+              </h3>
+              <p class="mt-1.5 t-meta text-[var(--text-secondary)]">
+                {item.tagline}
+              </p>
+            </div>
+          </article>
+        ))}
+      </div>
     </div>
   </div>
 </section>
 
 <script>
-  document.querySelectorAll<HTMLButtonElement>('.copy-trigger').forEach((button) => {
-    button.addEventListener('click', async () => {
-      const value = button.dataset.copy ?? '';
+  document.querySelectorAll<HTMLButtonElement>('.copy-trigger').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const value = btn.dataset.copy ?? '';
       if (!value) return;
       try {
         await navigator.clipboard.writeText(value);
-        const previous = button.textContent;
-        button.textContent = 'Copied';
-        button.style.color = 'var(--state-ok)';
+        const prev = btn.textContent;
+        btn.textContent = 'Copied';
+        btn.style.color = 'var(--state-ok)';
         window.setTimeout(() => {
-          button.textContent = previous;
-          button.style.color = '';
+          btn.textContent = prev;
+          btn.style.color = '';
         }, 1400);
       } catch {
-        button.textContent = 'Press Cmd+C';
+        btn.textContent = 'Press Cmd+C';
       }
     });
   });

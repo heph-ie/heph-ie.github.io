@@ -1,4 +1,4 @@
-export type ProductMotif = 'forge' | 'workbench' | 'eval' | 'sandboxes' | 'serving';
+export type ProductMotif = 'hephaestus' | 'workbench' | 'eval' | 'sandboxes' | 'serving';
 
 export interface ProductEntry {
   id: string;
@@ -20,7 +20,7 @@ export const products: ProductEntry[] = [
     name: 'Hephaestus',
     tagline: 'Isolated GPU runs, workspaces, and pipelines from a local diff',
     featured: true,
-    motif: 'forge',
+    motif: 'hephaestus',
     command: 'heph run --dirty -- train.py',
     repoUrl: 'https://github.com/heph-ie',
   },

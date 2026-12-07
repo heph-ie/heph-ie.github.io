@@ -42,6 +42,18 @@ All motion honors both `@media (prefers-reduced-motion: reduce)` and the manual 
 - **Visual**: The flagship `Hephaestus` band pairs an isometric forge emblem with the copyable command `heph run --dirty -- train.py` and a canonical GitHub link. The four planned products render as a declarative 2×2 hairline grid from `src/data/products.ts`, each with a bespoke geometric SVG motif: a command surface (`Workbench`), a convergence ring (`Eval Loop`), nested sealed boundaries (`Sandboxes`), and versioned weight slabs feeding an endpoint (`Serving`).
 - **Motion**: Hover and focus transitions are limited to color and hairline emphasis; the copy trigger confirms with `Copied` for `1400ms`.
 
+## Living 3D Isometric Product Scenes (`src/lib/isoEngine.ts`, `src/lib/isoScenes.ts`, `src/components/IsoScene.astro`)
+
+- **Orthographic Canvas Engine**: Projects 3D prisms, extruded quarter-cylinders, translucent perimeter fences, and animated dashed ground rails onto high-DPI 2D `<canvas>` with painter's depth sorting and automatic multi-frame bounding-box framing (`measure()`).
+- **Radially Faded Ground Grid**: Pre-renders crisp `rgba(255,255,255,0.095)` isometric grid lines onto an offscreen canvas masked by a `destination-in` radial gradient so the floor dissolves smoothly into `#09090B`.
+- **Five Product Scenes inside `ProductSuite.astro`**:
+  1. `hephaestus`: Sculpted workstation dispatching animated molten rails into 3 multi-slice GPU forge trays with rising `#FF5A1F` blocks.
+  2. `workbench`: Central command console synchronizing pulses across 3 agent pods.
+  3. `eval`: 4 parallel candidate bars scanned in sequence, promoting the winning block onto an Artifact pedestal.
+  4. `sandboxes`: 2 walled ephemeral enclosures pulsing workloads inside dashed boundaries across an air gap from a sealed Vault.
+  5. `serving`: 3-layer versioned artifact stack feeding a gateway hub fanning out 3 live endpoint rails.
+- **Zero-Waste Gating**: Every scene pauses automatically when off-screen (`IntersectionObserver`) or when `document.hidden`, and locks onto a crisp `still` frame under `prefers-reduced-motion` / `html.reduce-motion`.
+
 ## Ambient Tile Field (`src/components/TileField.astro`)
 
 - **Geometry & Keep-Out Clearance**: Full-bleed high-DPI `<canvas>` behind the Hero and Footer draws subtle geometric squares and quarter-circle tiles (`pitch = clamp(46, width/16, 82)`). Elements marked `[data-keep-clear]` are measured via `ResizeObserver`; tiles fade smoothly away around content bounding boxes using signed-distance smoothstep (`0 -> pitch * 1.55`) so typography and D3 visuals always sit in uncluttered negative space.
