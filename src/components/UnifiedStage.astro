@@ -676,6 +676,22 @@ const flagship = products.find((product) => product.featured);
             bgCtx.fill();
           }
         }
+
+        // Softly clear dots underneath the 2.5D hardware diagram so icons stay ultra-clean
+        bgCtx.save();
+        bgCtx.globalCompositeOperation = 'destination-out';
+        bgCtx.translate(heroFocusSx, heroFocusSy);
+        bgCtx.scale(1.38, 0.92);
+        const clearR = Math.min(w, h) * 0.44;
+        const clearGrad = bgCtx.createRadialGradient(0, 0, clearR * 0.45, 0, 0, clearR);
+        clearGrad.addColorStop(0, 'rgba(0,0,0,1)');
+        clearGrad.addColorStop(0.68, 'rgba(0,0,0,0.92)');
+        clearGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        bgCtx.fillStyle = clearGrad;
+        bgCtx.beginPath();
+        bgCtx.arc(0, 0, clearR, 0, Math.PI * 2);
+        bgCtx.fill();
+        bgCtx.restore();
       };
 
       const syncOverlays = (p: number) => {

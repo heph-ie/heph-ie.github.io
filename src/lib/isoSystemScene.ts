@@ -65,6 +65,17 @@ export function weightsAtProgress(progress: number): SystemFocusWeights {
   };
 }
 
+const AGENT_COMMANDS = [
+  'train --fp8',
+  'cfd_solver -n 64',
+  'fem_mesh --solve',
+  'md_sim --gpu',
+  'monte_carlo 1e7',
+  'omp_sweep --4t',
+  'eval --ckpt v4',
+  'pde_rk4 --grid',
+];
+
 /** Deterministic-random hash in [0, 1) for smooth per-epoch elastic topology */
 function epochHash(epoch: number, salt: number): number {
   const x = Math.sin(epoch * 127.1 + salt * 311.7) * 43758.5453;
@@ -116,12 +127,14 @@ export function drawCompleteSystem(
   // 1. WORKBENCH: 2..5 dynamic clients (Laptops + Robot Agents)
   const wWb = weights.workbench;
   const wbCycle = t % 5.6;
+  const cmdCycle = Math.floor(t / 5.6);
+  // Dispatch pulses launch right after the command bubble appears (0.35s -> 1.75s)
   const wbDispatch = [
-    travel(wbCycle, 0.1, 1.35),
-    travel(wbCycle, 0.75, 1.35),
-    travel(wbCycle, 1.45, 1.35),
+    travel(wbCycle, 0.4, 1.35),
+    travel(wbCycle, 1.05, 1.35),
+    travel(wbCycle, 2.85, 1.35),
   ];
-  const wbReturn = [travel(wbCycle, 3.0, 1.35), travel(wbCycle, 3.55, 1.35)];
+  const wbReturn = [travel(wbCycle, 3.1, 1.35), travel(wbCycle, 3.7, 1.35)];
   const wbApproved = pulseWindow(t, 4.2, 1.1, 5.6);
 
   const lapOx = -1.65;
@@ -134,9 +147,11 @@ export function drawCompleteSystem(
     [lapOx + 0.95, lapOy - 1.15],
   ];
 
+  const activeClientIndices: number[] = [];
   wbSlots.forEach(([sx, sy], idx) => {
     const vis = slotVis(idx, cCount0, cCount1);
     if (vis <= 0.04) return;
+    if (vis > 0.55) activeClientIndices.push(idx);
     const kind = clientKindAt(epoch0, idx);
     if (kind === 'laptop') {
       drawLaptop(iso, sx, sy, t + idx * 0.6, accent, {
@@ -149,6 +164,50 @@ export function drawCompleteSystem(
       drawAgentBot(iso, sx + 0.12, sy + 0.08, t, accent, vis * wWb, idx, 0.62);
     }
   });
+
+  // Command speech bubbles above BOTH Laptops and Robot Agents right before dispatch streams
+  if (wWb > 0.35 && activeClientIndices.length > 0) {
+    const bubbleBg = pal.light ? 'rgba(250, 248, 244, 0.98)' : 'rgba(24, 24, 30, 0.97)';
+    const bubbleText = pal.light ? '#141417' : '#fafafa';
+
+    const firstSlot = activeClientIndices[cmdCycle % activeClientIndices.length] ?? 0;
+    const bubbleSlots: Array<{ slotIdx: number; win: number; cmdOffset: number; green: boolean }> = [
+      {
+        slotIdx: firstSlot,
+        win: pulseWindow(t, 0.0, 2.35, 5.6),
+        cmdOffset: 0,
+        green: false,
+      },
+    ];
+    if (activeClientIndices.length >= 2) {
+      const secondSlot =
+        activeClientIndices[(cmdCycle + 1) % activeClientIndices.length] ?? activeClientIndices[0]!;
+      bubbleSlots.push({
+        slotIdx: secondSlot,
+        win: pulseWindow(t, 2.45, 2.35, 5.6),
+        cmdOffset: 3,
+        green: true,
+      });
+    }
+
+    bubbleSlots.forEach(({ slotIdx, win, cmdOffset, green }) => {
+      if (win <= 0.02) return;
+      const pos = wbSlots[slotIdx];
+      if (!pos) return;
+      const cmd =
+        AGENT_COMMANDS[(cmdCycle * 2 + cmdOffset + slotIdx) % AGENT_COMMANDS.length] ??
+        'train --fp8';
+      const accentCol = green ? pal.green(1) : rgba(accent, 1);
+      iso.bubble3D([pos[0] + 0.38, pos[1] + 0.25, 1.15], cmd, {
+        bg: bubbleBg,
+        border: green ? pal.green(0.85) : rgba(accent, 0.88),
+        textColor: bubbleText,
+        promptColor: accentCol,
+        alpha: win * wWb,
+        dy: -14,
+      });
+    });
+  }
 
   if (activeChapter === 'hephaestus' || activeChapter === 'workbench') {
     iso.label3D([lapOx + 0.3, lapOy - 1.75, 1.15], 'WORKBENCH', {

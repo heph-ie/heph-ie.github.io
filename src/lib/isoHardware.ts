@@ -77,7 +77,7 @@ export function getIsoPalette(): IsoPalette {
       bladeIdle: '#e3ded4',
       bladeHot: '#f6e7e0',
       panelRecess: '#e4e0d6',
-      labelMuted: '#52525b',
+      labelMuted: '#27272a',
       gridColor: 'rgba(20,20,23,0.085)',
     };
   }
@@ -119,7 +119,7 @@ export function getIsoPalette(): IsoPalette {
     bladeIdle: '#0d0d13',
     bladeHot: '#151218',
     panelRecess: '#0b0b10',
-    labelMuted: '#a1a1aa',
+    labelMuted: '#e4e4e7',
     gridColor: phosphor ? 'rgba(61,255,127,0.11)' : 'rgba(255,255,255,0.09)',
   };
 }

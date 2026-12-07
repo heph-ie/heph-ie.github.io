@@ -345,21 +345,21 @@ export function drawEvolutionScene(iso: IsoEngine, t: number, stageVal: number):
 
   if (wEarly > 0.15) {
     iso.label3D([lapX + 0.4, allLapYs[0]! + 1.3, 0], '1:1 STATIC BINDING', {
-      color: pal.ink(0.45 * wEarly),
+      color: pal.ink(0.82 * wEarly),
       size: 9.5,
       align: 'center',
     });
   }
   if (wModern > 0.15) {
     iso.label3D([lapX + 0.4, allLapYs[0]! + 1.3, 0], 'UNMANAGED CONTENTION', {
-      color: pal.ink(0.45 * wModern),
+      color: pal.ink(0.82 * wModern),
       size: 9.5,
       align: 'center',
     });
   }
   if (wAgentic > 0.15) {
     iso.label3D([lapX + 0.4, mainLapY + 1.65, 0], '1 WORKBENCH · AGENT SWARM', {
-      color: pal.ink(0.45 * wAgentic),
+      color: pal.ink(0.82 * wAgentic),
       size: 9.5,
       align: 'center',
     });

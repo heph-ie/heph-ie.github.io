@@ -775,11 +775,86 @@ export class IsoEngine {
     this.over.push((ctx) => {
       ctx.save();
       ctx.globalAlpha = alpha;
-      ctx.font = `500 ${opts.size ?? 10}px "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace`;
-      ctx.fillStyle = opts.color ?? '#a1a1aa';
+      ctx.font = `600 ${(opts.size ?? 10) + 2.5}px "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace`;
+      ctx.fillStyle = opts.color ?? '#e4e4e7';
       ctx.textAlign = opts.align ?? 'left';
       ctx.textBaseline = opts.baseline ?? 'middle';
       ctx.fillText(text, sx + (opts.dx ?? 0), sy + (opts.dy ?? 0));
+      ctx.restore();
+    });
+  }
+
+  /** Crisp speech bubble with triangular tail & subtle shadow anchored to a 3D point */
+  bubble3D(
+    pt: Vec3,
+    text: string,
+    opts: {
+      bg: string;
+      border: string;
+      textColor: string;
+      promptColor: string;
+      size?: number;
+      alpha?: number;
+      dy?: number;
+    },
+  ): void {
+    const [sx, sy] = this.p(pt[0], pt[1], pt[2]);
+    if (this.measuring) return;
+    const alpha = opts.alpha ?? 1;
+    if (alpha <= 0.01) return;
+
+    const fontSize = opts.size ?? 12;
+    const dy = (opts.dy ?? -20) + (1 - alpha) * 6;
+
+    this.over.push((ctx) => {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.font = `600 ${fontSize}px "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace`;
+      const prompt = '$ ';
+      const promptW = ctx.measureText(prompt).width;
+      const textW = ctx.measureText(text).width;
+      const padX = 11;
+      const padY = 6;
+      const tailH = 7;
+      const tailW = 10;
+      const boxW = Math.round(promptW + textW + padX * 2);
+      const boxH = Math.round(fontSize + padY * 2 + 2);
+      const bx = Math.round(sx - boxW * 0.5) + 0.5;
+      const by = Math.round(sy + dy - boxH - tailH) + 0.5;
+      const tx = Math.round(sx) + 0.5;
+
+      // Speech bubble silhouette (sharp rectangle + classic downward speech tail)
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx + boxW, by);
+      ctx.lineTo(bx + boxW, by + boxH);
+      ctx.lineTo(tx + tailW * 0.5, by + boxH);
+      ctx.lineTo(tx, by + boxH + tailH);
+      ctx.lineTo(tx - tailW * 0.5, by + boxH);
+      ctx.lineTo(bx, by + boxH);
+      ctx.closePath();
+
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetY = 4;
+      ctx.fillStyle = opts.bg;
+      ctx.fill();
+
+      ctx.shadowColor = 'transparent';
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+      ctx.strokeStyle = opts.border;
+      ctx.lineWidth = 1.35;
+      ctx.stroke();
+
+      // Prompt + command text
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      const ty = by + boxH * 0.5 + 0.5;
+      ctx.fillStyle = opts.promptColor;
+      ctx.fillText(prompt, bx + padX, ty);
+      ctx.fillStyle = opts.textColor;
+      ctx.fillText(text, bx + padX + promptW, ty);
       ctx.restore();
     });
   }
