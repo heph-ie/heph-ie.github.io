@@ -155,72 +155,15 @@ html.theme-phosphor {
     pointer-events: none;
   }
 
-  @media (min-width: 1024px) and (min-height: 700px) {
+  @media (min-width: 1024px) and (min-height: 540px) {
     section[id],
     .parallax-anchor {
       scroll-margin-top: 0;
     }
 
-    .parallax-layer-system {
-      position: relative;
-      z-index: 0;
-    }
-
-    .parallax-layer-evolution {
-      position: relative;
-      z-index: 10;
-      background-color: var(--bg-void);
-    }
-
-    .parallax-layer-workloads {
-      position: relative;
-      z-index: 20;
-      background-color: var(--bg-void);
-    }
-
-    /* Feathered top edge so incoming curtains dissolve smoothly over the outgoing act */
-    .parallax-layer-evolution::before,
-    .parallax-layer-workloads::before {
-      content: "";
-      position: absolute;
-      inset-inline: 0;
-      top: -110px;
-      height: 110px;
-      pointer-events: none;
-      background: linear-gradient(to bottom, transparent 0%, var(--bg-void) 100%);
-    }
-
     .parallax-footer {
       position: relative;
       z-index: 20;
-    }
-
-    .parallax-layer [data-parallax-bg] {
-      transform: translate3d(0, calc(var(--p-exit, 0) * 44px), 0);
-      opacity: calc(1 - var(--p-exit, 0) * 0.85);
-      will-change: transform, opacity;
-    }
-
-    .parallax-layer [data-parallax-fg] {
-      transform: translate3d(
-        0,
-        calc(var(--p-exit, 0) * -44px + (1 - var(--p-enter, 1)) * 36px),
-        0
-      ) scale(calc(0.97 + var(--p-enter, 1) * 0.03 - var(--p-exit, 0) * 0.04));
-      opacity: calc((0.12 + var(--p-enter, 1) * 0.88) * (1 - var(--p-exit, 0) * 0.86));
-      transform-origin: center 42%;
-      will-change: transform, opacity;
-    }
-
-    .parallax-layer [data-parallax-stage] {
-      transform: translate3d(
-        0,
-        calc(var(--p-exit, 0) * -18px + (1 - var(--p-enter, 1)) * 52px),
-        0
-      ) scale(calc(0.975 + var(--p-enter, 1) * 0.025 - var(--p-exit, 0) * 0.025));
-      opacity: calc((0.14 + var(--p-enter, 1) * 0.86) * (1 - var(--p-exit, 0) * 0.84));
-      transform-origin: center 45%;
-      will-change: transform, opacity;
     }
   }
 
@@ -490,25 +433,6 @@ html[data-anim] [data-reveal]:focus-within {
     scroll-behavior: auto;
   }
 
-  .parallax-layer-system,
-  .parallax-layer-evolution,
-  .parallax-layer-workloads {
-    position: relative !important;
-    box-shadow: none !important;
-  }
-
-  .parallax-layer-evolution::before,
-  .parallax-layer-workloads::before {
-    display: none !important;
-  }
-
-  .parallax-layer [data-parallax-bg],
-  .parallax-layer [data-parallax-fg],
-  .parallax-layer [data-parallax-stage] {
-    transform: none !important;
-    opacity: 1 !important;
-  }
-
   .svg-flow-active,
   .term-cursor {
     animation: none;
@@ -535,25 +459,6 @@ html[data-anim] [data-reveal]:focus-within {
 
 html.reduce-motion {
   scroll-behavior: auto;
-}
-
-html.reduce-motion .parallax-layer-system,
-html.reduce-motion .parallax-layer-evolution,
-html.reduce-motion .parallax-layer-workloads {
-  position: relative !important;
-  box-shadow: none !important;
-}
-
-html.reduce-motion .parallax-layer-evolution::before,
-html.reduce-motion .parallax-layer-workloads::before {
-  display: none !important;
-}
-
-html.reduce-motion .parallax-layer [data-parallax-bg],
-html.reduce-motion .parallax-layer [data-parallax-fg],
-html.reduce-motion .parallax-layer [data-parallax-stage] {
-  transform: none !important;
-  opacity: 1 !important;
 }
 
 html.reduce-motion .press:active {

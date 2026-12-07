@@ -1,9 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Navbar from '../components/Navbar.astro';
-import HeroCluster from '../components/HeroCluster.astro';
-import ResearchLoop from '../components/ResearchLoop.astro';
-import ProductSuite from '../components/ProductSuite.astro';
+import UnifiedStage from '../components/UnifiedStage.astro';
 import CommandPalette from '../components/CommandPalette.astro';
 import Footer from '../components/Footer.astro';
 ---
@@ -11,12 +9,7 @@ import Footer from '../components/Footer.astro';
 <Base>
   <Navbar />
   <main id="main-content" class="relative">
-    <div id="top" class="parallax-anchor" aria-hidden="true"></div>
-    <ProductSuite />
-    <div id="evolution" class="parallax-anchor" aria-hidden="true"></div>
-    <HeroCluster />
-    <div id="workloads" class="parallax-anchor" aria-hidden="true"></div>
-    <ResearchLoop />
+    <UnifiedStage />
   </main>
   <Footer />
   <CommandPalette />

@@ -6,7 +6,9 @@ import {
   drawLaptop,
   drawModelRack,
   drawOpticalRail,
+  drawPhone,
   getIsoPalette,
+  lerp,
   travel,
 } from './isoHardware';
 
@@ -63,9 +65,17 @@ export function weightsAtProgress(progress: number): SystemFocusWeights {
   };
 }
 
+/** Deterministic-random hash in [0, 1) for smooth per-epoch elastic topology */
+function epochHash(epoch: number, salt: number): number {
+  const x = Math.sin(epoch * 127.1 + salt * 311.7) * 43758.5453;
+  return x - Math.floor(x);
+}
+
 /**
  * Complete, unified, theme-aware 2.5D isometric Hephaestus system blueprint.
  * Every hardware unit and optical wire is strictly axis-aligned (pure world ±X / ±Y only).
+ * Workbench clients (1-5 laptops/agents), GPU servers (3-10 across 2 rows), Sandboxes
+ * (auto-shifting to make room), and Serving endpoints (phones & laptops) scale elastically.
  */
 export function drawCompleteSystem(
   iso: IsoEngine,
@@ -77,7 +87,33 @@ export function drawCompleteSystem(
   const pal = getIsoPalette();
   const dimOf = (w: number) => clamp01(1 - w);
 
-  // 1. WORKBENCH
+  // Smooth elastic epoch (~8.5s per topology state, 1.8s smooth transition between epochs)
+  const EPOCH_SEC = 8.5;
+  const epochRaw = t / EPOCH_SEC;
+  const epoch0 = Math.floor(epochRaw);
+  const epochFrac = epochRaw - epoch0;
+  const blend = smooth(clamp01((epochFrac - 0.78) / 0.22));
+
+  const clientCountAt = (ep: number) => 2 + Math.floor(epochHash(ep, 1) * 4); // 2..5 clients
+  const serverCountAt = (ep: number) => 3 + Math.floor(epochHash(ep, 2) * 8); // 3..10 servers
+  const clientKindAt = (ep: number, slot: number): 'laptop' | 'agent' => {
+    const r = epochHash(ep, 10 + slot);
+    // Mix of all-laptops, all-agents, or mixed teams
+    const modeBias = epochHash(ep, 9);
+    if (modeBias < 0.2) return 'laptop';
+    if (modeBias > 0.8) return 'agent';
+    return r < 0.45 ? 'laptop' : 'agent';
+  };
+
+  const cCount0 = clientCountAt(epoch0);
+  const cCount1 = clientCountAt(epoch0 + 1);
+  const sCount0 = serverCountAt(epoch0);
+  const sCount1 = serverCountAt(epoch0 + 1);
+
+  const slotVis = (idx: number, n0: number, n1: number) =>
+    lerp(idx < n0 ? 1 : 0, idx < n1 ? 1 : 0, blend);
+
+  // 1. WORKBENCH: 2..5 dynamic clients (Laptops + Robot Agents)
   const wWb = weights.workbench;
   const wbCycle = t % 5.6;
   const wbDispatch = [
@@ -88,39 +124,34 @@ export function drawCompleteSystem(
   const wbReturn = [travel(wbCycle, 3.0, 1.35), travel(wbCycle, 3.55, 1.35)];
   const wbApproved = pulseWindow(t, 4.2, 1.1, 5.6);
 
-  const lapOx = -1.35;
+  const lapOx = -1.65;
   const lapOy = 0.25;
-
-  drawLaptop(iso, lapOx, lapOy, t, accent, {
-    scale: 1.02,
-    activity: (0.45 + Math.max(0, wbDispatch[0] ?? 0, wbDispatch[1] ?? 0) * 0.55) * wWb,
-    approved: wbApproved * wWb,
-  });
-
-  // Dynamic autonomous Robot Agents scaling in & out beside Workbench
-  const agentSlots: Array<{ ox: number; oy: number; vis: number; variant: number }> = [
-    {
-      ox: lapOx - 0.15,
-      oy: lapOy - 1.38,
-      vis: smooth(clamp01(0.55 + 0.85 * Math.sin(t * 0.34 + 0.8))),
-      variant: 0,
-    },
-    {
-      ox: lapOx + 0.92,
-      oy: lapOy - 1.38,
-      vis: smooth(clamp01(0.32 + 0.92 * Math.sin(t * 0.27 + 3.4))),
-      variant: 1,
-    },
+  const wbSlots: Array<[number, number]> = [
+    [lapOx, lapOy],
+    [lapOx - 1.15, lapOy],
+    [lapOx - 0.1, lapOy - 1.15],
+    [lapOx - 1.25, lapOy - 1.15],
+    [lapOx + 0.95, lapOy - 1.15],
   ];
 
-  agentSlots.forEach((ag) => {
-    if (ag.vis > 0.04) {
-      drawAgentBot(iso, ag.ox, ag.oy, t, accent, ag.vis * wWb, ag.variant, 0.82);
+  wbSlots.forEach(([sx, sy], idx) => {
+    const vis = slotVis(idx, cCount0, cCount1);
+    if (vis <= 0.04) return;
+    const kind = clientKindAt(epoch0, idx);
+    if (kind === 'laptop') {
+      drawLaptop(iso, sx, sy, t + idx * 0.6, accent, {
+        scale: 0.48 * (0.55 + 0.45 * vis),
+        activity:
+          (0.45 + Math.max(0, wbDispatch[idx % 3] ?? 0) * 0.55) * wWb * vis,
+        approved: wbApproved * wWb * vis,
+      });
+    } else {
+      drawAgentBot(iso, sx + 0.12, sy + 0.08, t, accent, vis * wWb, idx, 0.62);
     }
   });
 
   if (activeChapter === 'hephaestus' || activeChapter === 'workbench') {
-    iso.label3D([lapOx + 0.88, lapOy - 0.38, 1.24], 'WORKBENCH', {
+    iso.label3D([lapOx + 0.3, lapOy - 1.75, 1.15], 'WORKBENCH', {
       color: activeChapter === 'workbench' ? rgba(accent, 0.95) : pal.labelMuted,
       size: 9.5,
       align: 'center',
@@ -128,56 +159,78 @@ export function drawCompleteSystem(
     });
   }
 
-  // 2. CORE: Elastic GPU CLUSTER (2 core nodes + 1 elastic node scaling up/down organically)
+  // 2. CORE: Elastic GPU CLUSTER (3..10 servers across 2 rows x 5 cols)
   const wCl = weights.cluster;
-  const gpuXs = [1.2, 2.95, 4.7];
-  const gpuY = 0.1;
-  const elasticVis = smooth(clamp01(0.45 + 0.95 * Math.sin(t * 0.23 + 1.1)));
-  const gpuPorts = gpuXs.map((gx, i) => {
-    const isElastic = i === 2;
-    const vis = isElastic ? elasticVis : 1;
-    const baseAct = 0.24 + pulseWindow(t, 0.7 + i * 0.55, 3.2, 5.6) * 0.76;
-    const bladeLevels = [0, 1, 2, 3].map((b) =>
-      clamp01(
-        Math.max(baseAct * 0.35, pulseWindow(t, 0.5 + i * 0.5 + b * 0.35, 2.4, 5.6)) * wCl * vis,
-      ),
-    );
-    if (isElastic && vis < 0.92) {
+  const srvW = 1.06;
+  const srvD = 0.84;
+  const srvH = 1.24;
+  const colXs = [1.1, 2.38, 3.66, 4.94, 6.22];
+  const rowYs = [0.15, -1.12];
+
+  // Row 2 visibility drives Sandboxes smoothly sliding back to make room
+  const row2Vis = Math.max(
+    ...[5, 6, 7, 8, 9].map((idx) => slotVis(idx, sCount0, sCount1)),
+  );
+
+  const frontRowPorts: Array<{ frontPort: Vec3; sidePort: Vec3; topCenter: Vec3 }> = [];
+
+  for (let idx = 0; idx < 10; idx += 1) {
+    const vis = slotVis(idx, sCount0, sCount1);
+    const row = idx < 5 ? 0 : 1;
+    const col = idx % 5;
+    const gx = colXs[col]!;
+    const gy = rowYs[row]!;
+
+    if (vis <= 0.03) continue;
+
+    if (vis < 0.92) {
       iso.polyLine3D(
         [
-          [gx, gpuY, 0.02],
-          [gx + 1.38, gpuY, 0.02],
-          [gx + 1.38, gpuY + 1.04, 0.02],
-          [gx, gpuY + 1.04, 0.02],
-          [gx, gpuY, 0.02],
+          [gx, gy, 0.02],
+          [gx + srvW, gy, 0.02],
+          [gx + srvW, gy + srvD, 0.02],
+          [gx, gy + srvD, 0.02],
+          [gx, gy, 0.02],
         ],
         {
-          color: rgba(accent, 0.28 * (1 - vis) * wCl),
+          color: rgba(accent, 0.3 * (1 - vis) * wCl),
           lw: 0.9,
           dash: [4, 4],
         },
       );
     }
-    return drawGpuServer(iso, gx, gpuY, accent, {
-      w: 1.38,
-      d: 1.04,
-      h: Math.max(0.18, 1.38 * vis),
+
+    const baseAct = 0.24 + pulseWindow(t, 0.5 + idx * 0.38, 3.0, 5.6) * 0.76;
+    const bladeLevels = [0, 1, 2, 3].map((b) =>
+      clamp01(
+        Math.max(baseAct * 0.35, pulseWindow(t, 0.4 + idx * 0.3 + b * 0.32, 2.2, 5.6)) *
+          wCl *
+          vis,
+      ),
+    );
+    const port = drawGpuServer(iso, gx, gy, accent, {
+      w: srvW,
+      d: srvD,
+      h: Math.max(0.16, srvH * vis),
       blades: 4,
       bladeLevels,
       dim: Math.max(dimOf(wCl) * 0.72, (1 - vis) * 0.85),
     });
-  });
+    if (row === 0 && col < 3) frontRowPorts.push(port);
+  }
+
+  const gpuPorts = frontRowPorts;
 
   // 3. CENTRAL MAIN BUS (depth-sorted, pure +X / ±Y)
   const BUS_Y = 1.72;
-  const lapPort: Vec3 = [lapOx + 0.84, lapOy + 1.14, 0.04];
+  const lapPort: Vec3 = [lapOx + 0.64, lapOy + 0.88, 0.04];
   const lapJoin: Vec3 = [lapPort[0], BUS_Y, 0.04];
   const gpuJoins: Vec3[] = gpuPorts.map((p) => [p.frontPort[0], BUS_Y, 0.04]);
 
   const mainBusAlpha = 0.14 + Math.max(wWb, wCl) * 0.14;
   const mainBusStyle = { color: pal.ink(mainBusAlpha), lw: 1.05, overlay: false };
 
-  iso.polyLine3D([lapJoin, gpuJoins[2]!], mainBusStyle);
+  iso.polyLine3D([lapJoin, [colXs[4]! + srvW * 0.5, BUS_Y, 0.04]], mainBusStyle);
   [
     [lapPort, lapJoin],
     ...gpuPorts.map((p, i) => [p.frontPort, gpuJoins[i]!] as [Vec3, Vec3]),
@@ -203,7 +256,8 @@ export function drawCompleteSystem(
 
     wbReturn.forEach((rp, i) => {
       if (rp < 0) return;
-      const idx = i === 0 ? 0 : 2;
+      const idx = i === 0 ? 0 : Math.min(2, gpuPorts.length - 1);
+      if (!gpuPorts[idx]) return;
       drawOpticalRail(iso, [gpuPorts[idx]!.frontPort, gpuJoins[idx]!, lapJoin, lapPort], {
         baseColor: 'rgba(0,0,0,0)',
         hotColor: pal.green(0.95 * wWb),
@@ -216,7 +270,7 @@ export function drawCompleteSystem(
     });
   }
 
-  // 4. SANDBOXES
+  // 4. SANDBOXES (smoothly slide back along -Y when Row 2 GPU servers scale up!)
   const wSb = weights.sandboxes;
   const sbDim = dimOf(wSb) * 0.72;
   const p0 = pulseWindow(t, 0.0, 2.6, 5.2);
@@ -224,7 +278,7 @@ export function drawCompleteSystem(
   const rogue = pulseWindow(t, 1.25, 1.55, 5.2);
   const flash = Math.pow(rogue, 5);
 
-  const sbY = -2.65;
+  const sbY = lerp(-2.65, -3.95, row2Vis);
   const drawSandbox = (ox: number, p: number) => {
     iso.prism(ox, sbY, 0, 1.62, 1.5, 0.14, { ...pal.chassisDark, alpha: 1 - sbDim });
     iso.fence(
@@ -257,7 +311,7 @@ export function drawCompleteSystem(
   drawOpticalRail(
     iso,
     [
-      [1.89, gpuY, 0.04],
+      [1.89, rowYs[0]!, 0.04],
       [1.89, sbY + 1.52, 0.04],
     ],
     {
@@ -555,7 +609,12 @@ export function drawCompleteSystem(
     ],
     svBase,
   );
-  clientYs.forEach((ey) => {
+  const svClientCount0 = 2 + Math.floor(epochHash(epoch0, 30) * 2); // 2..3 serving clients
+  const svClientCount1 = 2 + Math.floor(epochHash(epoch0 + 1, 30) * 2);
+
+  clientYs.forEach((ey, i) => {
+    const cVis = slotVis(i, svClientCount0, svClientCount1);
+    if (cVis <= 0.04) return;
     iso.polyLine3D(
       [
         [manifoldX, ey, 0.04],
@@ -563,6 +622,17 @@ export function drawCompleteSystem(
       ],
       svBase,
     );
+    const isPhone = epochHash(epoch0, 40 + i) < 0.6;
+    const hitPulse = travel(svCycle, 2.1 + i * 0.16, 1.3) >= 0.7 ? 1 : 0.35;
+    if (isPhone) {
+      drawPhone(iso, endX + 0.14, ey - 0.37, t + i, cVis * wSv, hitPulse);
+    } else {
+      drawLaptop(iso, endX + 0.12, ey - 0.34, t + i * 0.8, accent, {
+        scale: 0.44 * (0.6 + 0.4 * cVis),
+        activity: 0.45 * wSv * cVis,
+        approved: hitPulse * wSv * cVis,
+      });
+    }
   });
 
   if (wSv > 0.25) {

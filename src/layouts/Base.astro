@@ -128,66 +128,6 @@ const jsonLd = {
 
         window.requestAnimationFrame(sweep);
       }
-
-      // Layered depth parallax driver (desktop >= 1024x700 only, zero scroll hijacking)
-      const systemLayer = document.querySelector<HTMLElement>('[data-parallax-layer="system"]');
-      const evolutionLayer = document.querySelector<HTMLElement>('[data-parallax-layer="evolution"]');
-      const workloadsLayer = document.querySelector<HTMLElement>('[data-parallax-layer="workloads"]');
-      const evolutionAnchor = document.getElementById('evolution');
-      const workloadsAnchor = document.getElementById('workloads');
-
-      if (systemLayer && evolutionLayer && workloadsLayer && evolutionAnchor && workloadsAnchor) {
-        const clamp = (v: number) => Math.max(0, Math.min(1, v));
-        let pRaf = 0;
-
-        const resetParallax = () => {
-          [systemLayer, evolutionLayer, workloadsLayer].forEach((el) => {
-            el.style.removeProperty('--p-enter');
-            el.style.removeProperty('--p-exit');
-            el.style.pointerEvents = '';
-          });
-        };
-
-        const updateParallax = () => {
-          pRaf = 0;
-          if (reduce() || window.innerWidth < 1024 || window.innerHeight < 700) {
-            resetParallax();
-            return;
-          }
-
-          const y = window.scrollY;
-          const winH = Math.max(1, window.innerHeight);
-          const yEvolution = evolutionAnchor.offsetTop;
-          const yWorkloads = workloadsAnchor.offsetTop;
-
-          const smooth = (t: number) => t * t * (3 - 2 * t);
-          const p1 = smooth(clamp((y - (yEvolution - winH)) / winH));
-          const p2 = smooth(clamp((y - (yWorkloads - winH)) / winH));
-
-          systemLayer.style.setProperty('--p-enter', '1');
-          systemLayer.style.setProperty('--p-exit', p1.toFixed(4));
-          systemLayer.style.pointerEvents = p1 > 0.96 ? 'none' : '';
-
-          evolutionLayer.style.setProperty('--p-enter', p1.toFixed(4));
-          evolutionLayer.style.setProperty('--p-exit', p2.toFixed(4));
-          evolutionLayer.style.pointerEvents = p2 > 0.96 ? 'none' : '';
-
-          workloadsLayer.style.setProperty('--p-enter', p2.toFixed(4));
-          workloadsLayer.style.setProperty('--p-exit', '0');
-        };
-
-        const scheduleParallax = () => {
-          if (!pRaf) pRaf = window.requestAnimationFrame(updateParallax);
-        };
-
-        window.addEventListener('scroll', scheduleParallax, { passive: true });
-        window.addEventListener('resize', scheduleParallax, { passive: true });
-        new MutationObserver(scheduleParallax).observe(document.documentElement, {
-          attributes: true,
-          attributeFilter: ['class'],
-        });
-        scheduleParallax();
-      }
     </script>
   </body>
 </html>

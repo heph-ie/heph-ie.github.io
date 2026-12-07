@@ -716,3 +716,53 @@ export function drawAgentBot(
   );
   iso.glowDot3D(antTop, 1.9 * s, eyeCol, { halo: a > 0.5, alpha: a });
 }
+
+/** Sleek 2.5D isometric Smartphone client for Serving API endpoints */
+export function drawPhone(
+  iso: IsoEngine,
+  ox: number,
+  oy: number,
+  t: number,
+  alpha: number,
+  pulse = 0.5,
+): void {
+  if (alpha <= 0.02) return;
+  const pal = getIsoPalette();
+  const a = clamp01(alpha);
+  const w = 0.42;
+  const d = 0.74;
+  const h = 0.09;
+
+  // Phone chassis
+  iso.prism(ox, oy, 0, w, d, h, {
+    ...pal.chassis,
+    stroke: pal.green((0.35 + pulse * 0.45) * a),
+    lw: 0.95,
+    alpha: a,
+  });
+
+  // Glowing screen on top face
+  iso.panel(ox, oy, 0, w, d, h, 'top', {
+    u0: 0.1,
+    u1: 0.9,
+    v0: 0.08,
+    v1: 0.92,
+    fill: pal.panelRecess,
+    stroke: pal.green((0.45 + pulse * 0.45) * a),
+    lw: 0.85,
+    alpha: a,
+  });
+
+  // Live response bars on phone screen
+  const scan = 0.3 + 0.5 * Math.abs(Math.sin(t * 2.4 + ox));
+  iso.lines(ox, oy, 0, w, d, h, 'top', 3, {
+    axis: 'u',
+    u0: 0.22,
+    u1: 0.78,
+    v0: 0.25,
+    v1: 0.55 + scan * 0.18,
+    color: pal.green((0.65 + pulse * 0.35) * a),
+    lw: 1.0,
+    alpha: a,
+  });
+}

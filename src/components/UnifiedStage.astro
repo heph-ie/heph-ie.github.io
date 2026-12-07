@@ -1,0 +1,1220 @@
+---
+import { products } from '../data/products';
+
+const flagship = products.find((product) => product.featured);
+---
+
+<section
+  class="relative bg-[var(--bg-void)] lg:h-[920vh]"
+  data-unified-track
+>
+  {/* Desktop scroll anchors for Navbar & Command Palette */}
+  <div id="top" class="absolute top-0 inset-x-0 h-px pointer-events-none" aria-hidden="true"></div>
+  <div id="evolution" class="hidden lg:block absolute top-[53%] inset-x-0 h-px pointer-events-none" aria-hidden="true"></div>
+  <div id="workloads" class="hidden lg:block absolute top-[89%] inset-x-0 h-px pointer-events-none" aria-hidden="true"></div>
+
+  {/* DESKTOP: Single unified 100vw x 100dvh sticky stage (one continuous canvas, zero curtains, zero progress bars) */}
+  <div class="hidden lg:block sticky top-0 h-[100dvh] w-full overflow-hidden">
+    {/* Living infinite-canvas dot matrix (fades to pure solid void as scroll starts) */}
+    <canvas
+      class="pointer-events-none absolute inset-0 block w-full h-full"
+      data-hero-bg
+      aria-hidden="true"
+    ></canvas>
+
+    {/* Single unified 2.5D isometric canvas for System -> Evolution -> Workloads */}
+    <canvas
+      id="heph-unified-canvas"
+      class="block absolute inset-0 w-full h-full select-none"
+      role="img"
+      aria-label="Continuous 2.5D isometric blueprint flowing smoothly through the Hephaestus system, compute scheduling evolution from Early to Modern to Agentic, and three cluster work modes."
+    ></canvas>
+
+    {/* ACT 1A: Centered Opening Hero */}
+    <div
+      class="absolute inset-x-0 top-0 z-10 pt-[clamp(4.75rem,8vh,6.75rem)] pointer-events-none"
+      data-hero-intro
+    >
+      <div class="container-shell">
+        <div class="max-w-4xl mx-auto text-center pointer-events-auto">
+          <h1 class="t-hero text-[var(--text-primary)]">
+            The forge for autonomous intelligence
+          </h1>
+
+          <p class="mt-4 t-body text-[var(--text-secondary)] max-w-xl mx-auto">
+            Agents write code at machine speed, your infrastructure should keep up
+          </p>
+
+          {flagship && (
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-4">
+              {flagship.command && (
+                <div class="inline-flex items-center gap-4 border border-[var(--border-hairline)] bg-[var(--surface-code)] px-4 py-2.5 font-mono-tech t-meta">
+                  <code class="text-[var(--text-primary)] whitespace-nowrap">
+                    <span class="text-[var(--accent)] mr-2">$</span>{flagship.command}
+                  </code>
+                  <button
+                    type="button"
+                    class="copy-trigger press text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 transition-colors duration-150"
+                    data-copy={flagship.command}
+                  >
+                    Copy
+                  </button>
+                </div>
+              )}
+
+              {flagship.repoUrl && (
+                <a
+                  href={flagship.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 font-mono-tech t-meta text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors duration-150"
+                >
+                  <span>GitHub</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+
+    {/* Left gradient veil for System zoom chapters */}
+    <div
+      class="pointer-events-none absolute inset-y-0 left-0 w-[42vw] max-w-[620px] z-[5] suite-left-veil"
+      data-tour-veil
+      style="opacity: 0;"
+      aria-hidden="true"
+    ></div>
+
+    {/* ACT 1B: Left 5-Chapter System Stepper */}
+    <div
+      class="container-shell absolute inset-0 z-10 flex items-center pt-12 pointer-events-none"
+      data-tour-panel-wrap
+      style="opacity: 0; pointer-events: none;"
+    >
+      <div class="w-[350px] xl:w-[395px] pointer-events-auto" data-suite-panel>
+        <div
+          class="border-l border-[var(--border-hairline)]"
+          role="tablist"
+          aria-label="Hephaestus system modules"
+        >
+          {products.map((item, idx) => (
+            <button
+              type="button"
+              role="tab"
+              class="chapter-row group block w-full text-left pl-5 py-3 relative border-0 bg-transparent transition-opacity duration-200"
+              data-chapter-btn={item.id}
+              data-chapter-index={idx}
+              aria-selected={idx === 0 ? 'true' : 'false'}
+            >
+              <span class="chapter-bar" aria-hidden="true"></span>
+              <span class="block t-body font-medium tracking-[-0.02em] text-[var(--text-primary)]">
+                {item.name}
+              </span>
+              <span class="mt-0.5 block t-meta text-[var(--text-secondary)] max-w-sm">
+                {item.tagline}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        {flagship && (
+          <div class="space-y-3 pt-6">
+            {flagship.command && (
+              <div class="flex items-center justify-between gap-4 border border-[var(--border-hairline)] bg-[var(--surface-code)] px-4 py-2.5 font-mono-tech t-meta">
+                <code class="text-[var(--text-primary)] overflow-x-auto whitespace-nowrap">
+                  <span class="text-[var(--accent)] mr-2">$</span>{flagship.command}
+                </code>
+                <button
+                  type="button"
+                  class="copy-trigger press text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 transition-colors duration-150"
+                  data-copy={flagship.command}
+                >
+                  Copy
+                </button>
+              </div>
+            )}
+
+            {flagship.repoUrl && (
+              <div>
+                <a
+                  href={flagship.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-2 font-mono-tech t-meta text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors duration-150"
+                >
+                  <span>GitHub</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+
+    {/* ACT 2: Evolution Overlay (Heading + Minimalist Text Stops, ZERO progress bars) */}
+    <div
+      class="absolute inset-0 z-10 pointer-events-none"
+      data-evo-chrome
+      style="opacity: 0;"
+    >
+      <div class="container-shell pt-[clamp(4.5rem,7.5vh,6.25rem)]">
+        <h2 class="t-section text-[var(--text-primary)] max-w-3xl">
+          Compute outgrew manual scheduling
+        </h2>
+      </div>
+
+      <div class="absolute inset-x-0 bottom-0 pb-9">
+        <div class="container-shell">
+          <div
+            class="flex items-center justify-center gap-12 sm:gap-20 select-none pointer-events-auto"
+            role="group"
+            aria-label="Compute paradigm stages"
+          >
+            <button type="button" class="stage-word" data-evo-phase="early" aria-pressed="true">
+              Early
+            </button>
+            <button type="button" class="stage-word" data-evo-phase="modern" aria-pressed="false">
+              Modern
+            </button>
+            <button type="button" class="stage-word" data-evo-phase="agentic" aria-pressed="false">
+              Agentic
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {/* ACT 3: Workloads Overlay (Heading + Segmented Mode Buttons, ZERO progress bars) */}
+    <div
+      class="absolute inset-x-0 top-0 z-10 pt-[clamp(4.5rem,7.5vh,6.25rem)] pointer-events-none"
+      data-wl-chrome
+      style="opacity: 0;"
+    >
+      <div class="container-shell">
+        <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between pointer-events-auto">
+          <h2 class="t-section text-[var(--text-primary)] max-w-3xl">
+            One cluster, every way you work
+          </h2>
+
+          <div
+            class="segmented shrink-0 self-start sm:self-auto overflow-x-auto max-w-full"
+            role="group"
+            aria-label="Workload mode"
+          >
+            <button type="button" class="segmented-item press" data-wl-mode="ai" aria-pressed="true">
+              AI Training
+            </button>
+            <button type="button" class="segmented-item press" data-wl-mode="science" aria-pressed="false">
+              Scientific Computing
+            </button>
+            <button type="button" class="segmented-item press" data-wl-mode="software" aria-pressed="false">
+              Software Engineering
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {/* MOBILE / PORTRAIT (< 1024px): Clean stacked flow, no stretched dots, no progress bars */}
+  <div class="lg:hidden">
+    {/* Mobile Act 1: Hero + System */}
+    <div class="pt-24 pb-16 sm:pt-28 sm:pb-20">
+      <div class="container-shell text-center">
+        <h1 class="t-hero text-[var(--text-primary)]">
+          The forge for autonomous intelligence
+        </h1>
+        <p class="mt-4 t-body text-[var(--text-secondary)] max-w-xl mx-auto">
+          Agents write code at machine speed, your infrastructure should keep up
+        </p>
+
+        {flagship && (
+          <div class="mt-6 flex flex-wrap items-center justify-center gap-4">
+            {flagship.command && (
+              <div class="inline-flex items-center gap-4 border border-[var(--border-hairline)] bg-[var(--surface-code)] px-4 py-2.5 font-mono-tech t-meta">
+                <code class="text-[var(--text-primary)] whitespace-nowrap">
+                  <span class="text-[var(--accent)] mr-2">$</span>{flagship.command}
+                </code>
+                <button
+                  type="button"
+                  class="copy-trigger press text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 transition-colors duration-150"
+                  data-copy={flagship.command}
+                >
+                  Copy
+                </button>
+              </div>
+            )}
+            {flagship.repoUrl && (
+              <a
+                href={flagship.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 font-mono-tech t-meta text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors duration-150"
+              >
+                <span>GitHub</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div class="w-full h-[22rem] sm:h-[27rem] mt-8">
+        <canvas data-mobile-system class="block w-full h-full select-none"></canvas>
+      </div>
+
+      <div class="container-shell mt-8">
+        <div class="border-l border-[var(--border-hairline)]" role="tablist" aria-label="Hephaestus system modules">
+          {products.map((item, idx) => (
+            <button
+              type="button"
+              role="tab"
+              class="chapter-row group block w-full text-left pl-5 py-3 relative border-0 bg-transparent transition-opacity duration-200"
+              data-mobile-chapter={idx}
+              aria-selected={idx === 0 ? 'true' : 'false'}
+            >
+              <span class="chapter-bar" aria-hidden="true"></span>
+              <span class="block t-body font-medium tracking-[-0.02em] text-[var(--text-primary)]">
+                {item.name}
+              </span>
+              <span class="mt-0.5 block t-meta text-[var(--text-secondary)] max-w-sm">
+                {item.tagline}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    {/* Mobile Act 2: Evolution */}
+    <div id="evolution-mobile" class="py-16 sm:py-20">
+      <div class="container-shell">
+        <h2 class="t-section text-[var(--text-primary)]">
+          Compute outgrew manual scheduling
+        </h2>
+      </div>
+      <div class="w-full h-[21rem] sm:h-[26rem] mt-6">
+        <canvas data-mobile-evo class="block w-full h-full select-none"></canvas>
+      </div>
+      <div class="container-shell mt-5 flex items-center justify-center gap-10">
+        <button type="button" class="stage-word" data-mobile-evo-phase="early" aria-pressed="true">Early</button>
+        <button type="button" class="stage-word" data-mobile-evo-phase="modern" aria-pressed="false">Modern</button>
+        <button type="button" class="stage-word" data-mobile-evo-phase="agentic" aria-pressed="false">Agentic</button>
+      </div>
+    </div>
+
+    {/* Mobile Act 3: Workloads */}
+    <div id="workloads-mobile" class="py-16 sm:py-20">
+      <div class="container-shell">
+        <div class="flex flex-col gap-5">
+          <h2 class="t-section text-[var(--text-primary)]">
+            One cluster, every way you work
+          </h2>
+          <div class="segmented self-start overflow-x-auto max-w-full" role="group" aria-label="Workload mode">
+            <button type="button" class="segmented-item press" data-mobile-wl-mode="ai" aria-pressed="true">AI Training</button>
+            <button type="button" class="segmented-item press" data-mobile-wl-mode="science" aria-pressed="false">Scientific Computing</button>
+            <button type="button" class="segmented-item press" data-mobile-wl-mode="software" aria-pressed="false">Software Engineering</button>
+          </div>
+        </div>
+      </div>
+      <div class="w-full h-[22rem] sm:h-[26rem] mt-6">
+        <canvas data-mobile-wl class="block w-full h-full select-none"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .suite-left-veil {
+    background: linear-gradient(
+      90deg,
+      var(--bg-void) 0%,
+      color-mix(in srgb, var(--bg-void) 86%, transparent) 46%,
+      transparent 100%
+    );
+  }
+
+  .chapter-row {
+    cursor: pointer;
+    opacity: 0.42;
+  }
+
+  .chapter-row:hover {
+    opacity: 0.78;
+  }
+
+  .chapter-row[aria-selected="true"] {
+    opacity: 1;
+  }
+
+  .chapter-bar {
+    position: absolute;
+    left: -1px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background-color: transparent;
+    transition: background-color 200ms var(--ease-out);
+  }
+
+  .chapter-row[aria-selected="true"] .chapter-bar {
+    background-color: var(--accent);
+  }
+
+  .stage-word {
+    border: 0;
+    background: transparent;
+    padding: 0.25rem 0.4rem;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    transition: color 180ms var(--ease-out);
+  }
+
+  .stage-word:hover {
+    color: var(--text-primary);
+  }
+
+  .stage-word[aria-pressed="true"] {
+    color: var(--accent);
+  }
+</style>
+
+<script>
+  import { IsoEngine } from '../lib/isoEngine';
+  import { getIsoPalette } from '../lib/isoHardware';
+  import {
+    CHAPTER_CAMERAS,
+    SYSTEM_CHAPTERS,
+    drawCompleteSystem,
+    weightsAtProgress,
+    type SystemChapterId,
+  } from '../lib/isoSystemScene';
+  import {
+    EVOLUTION_PHASES,
+    drawEvolutionScene,
+    evolutionCameraAt,
+    type EvolutionPhaseId,
+  } from '../lib/isoEvolutionScene';
+  import {
+    WORKLOAD_CAMERA,
+    WORKLOAD_CYCLE_SEC,
+    WORKLOAD_MODES,
+    drawWorkModeScene,
+    makeCycleVariance,
+    type CycleVariance,
+    type WorkMode,
+  } from '../lib/isoWorkloadsScene';
+
+  // Copy button handler
+  document.querySelectorAll<HTMLButtonElement>('.copy-trigger').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const value = btn.dataset.copy ?? '';
+      if (!value) return;
+      try {
+        await navigator.clipboard.writeText(value);
+        const prev = btn.textContent;
+        btn.textContent = 'Copied';
+        btn.style.color = 'var(--state-ok)';
+        window.setTimeout(() => {
+          btn.textContent = prev;
+          btn.style.color = '';
+        }, 1400);
+      } catch {
+        btn.textContent = 'Press Cmd+C';
+      }
+    });
+  });
+
+  const COS30 = Math.cos(Math.PI / 6);
+  const SIN30 = 0.5;
+  const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+  const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+  const smoothstep = (t: number) => {
+    const c = clamp(t, 0, 1);
+    return c * c * (3 - 2 * c);
+  };
+
+  const isReduced = () =>
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    document.documentElement.classList.contains('reduce-motion');
+
+  function drawLiveFloorGrid(
+    ctx: CanvasRenderingContext2D,
+    iso: IsoEngine,
+    cx: number,
+    cy: number,
+    focusSx: number,
+    focusSy: number,
+  ): void {
+    const pal = getIsoPalette();
+    const [vr, vg, vb] = pal.voidRgb;
+    const span = 14;
+    const x0 = Math.floor(cx - span);
+    const x1 = Math.ceil(cx + span);
+    const y0 = Math.floor(cy - span);
+    const y1 = Math.ceil(cy + span);
+    const maxGridA = pal.light ? 0.095 : 0.16;
+
+    ctx.save();
+    ctx.lineWidth = 1;
+    for (let x = x0; x <= x1; x += 1) {
+      const dist = Math.abs(x - cx) / span;
+      const a = Math.max(0, (1 - dist * dist) * maxGridA);
+      if (a < 0.008) continue;
+      const p0 = iso.p(x, y0, 0);
+      const p1 = iso.p(x, y1, 0);
+      ctx.strokeStyle = pal.ink(a);
+      ctx.beginPath();
+      ctx.moveTo(p0[0], p0[1]);
+      ctx.lineTo(p1[0], p1[1]);
+      ctx.stroke();
+    }
+    for (let y = y0; y <= y1; y += 1) {
+      const dist = Math.abs(y - cy) / span;
+      const a = Math.max(0, (1 - dist * dist) * maxGridA);
+      if (a < 0.008) continue;
+      const p0 = iso.p(x0, y, 0);
+      const p1 = iso.p(x1, y, 0);
+      ctx.strokeStyle = pal.ink(a);
+      ctx.beginPath();
+      ctx.moveTo(p0[0], p0[1]);
+      ctx.lineTo(p1[0], p1[1]);
+      ctx.stroke();
+    }
+
+    const r = Math.max(iso.w, iso.h) * 0.64;
+    const grad = ctx.createRadialGradient(focusSx, focusSy, r * 0.24, focusSx, focusSy, r);
+    grad.addColorStop(0, `rgba(${vr},${vg},${vb},0)`);
+    grad.addColorStop(0.74, `rgba(${vr},${vg},${vb},0.35)`);
+    grad.addColorStop(1, `rgba(${vr},${vg},${vb},0.94)`);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, iso.w, iso.h);
+    ctx.restore();
+  }
+
+  // ==================== DESKTOP UNIFIED SINGLE-CANVAS ENGINE ====================
+  const track = document.querySelector<HTMLElement>('[data-unified-track]');
+  const canvas = document.getElementById('heph-unified-canvas') as HTMLCanvasElement | null;
+  const heroBg = document.querySelector<HTMLCanvasElement>('[data-hero-bg]');
+  const heroIntro = document.querySelector<HTMLElement>('[data-hero-intro]');
+  const tourPanelWrap = document.querySelector<HTMLElement>('[data-tour-panel-wrap]');
+  const tourVeil = document.querySelector<HTMLElement>('[data-tour-veil]');
+  const panel = document.querySelector<HTMLElement>('[data-suite-panel]');
+  const evoChrome = document.querySelector<HTMLElement>('[data-evo-chrome]');
+  const wlChrome = document.querySelector<HTMLElement>('[data-wl-chrome]');
+
+  const chapterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-chapter-btn]'));
+  const evoBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-evo-phase]'));
+  const wlBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-wl-mode]'));
+
+  if (track && canvas) {
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const iso = new IsoEngine(ctx);
+      const layerCanvas = document.createElement('canvas');
+      const layerCtx = layerCanvas.getContext('2d');
+      const bgCtx = heroBg ? heroBg.getContext('2d') : null;
+
+      let dpr = 1;
+      let heroBaseK = 34;
+      let tourBaseK = 38;
+      let evoBaseK = 40;
+      let wlBaseK = 40;
+      let heroFocusSx = 0;
+      let heroFocusSy = 0;
+      let tourFocusSx = 0;
+      let tourFocusSy = 0;
+      let centerSx = 0;
+      let centerSy = 0;
+
+      let targetP = 0;
+      let smoothP = 0;
+      let elapsed = 2.8;
+      let wlElapsed = 0;
+      let wlCycleCount = 0;
+      let wlModeIdx = 0;
+      let wlMode: WorkMode = 'ai';
+      let wlAuto = true;
+      let wlVariance: CycleVariance = makeCycleVariance();
+      let bgAlphaNum = 1;
+
+      interface DotSpark {
+        c: number;
+        r: number;
+        born: number;
+        life: number;
+        accent: boolean;
+      }
+      const sparks: DotSpark[] = [];
+      let nextSparkAt = 0.4;
+      let pointerX = -9999;
+      let pointerY = -9999;
+
+      let visible = false;
+      let rafId = 0;
+      let lastTs = 0;
+
+      const isDesktopActive = () => window.innerWidth >= 1024;
+
+      const systemCameraAt = (sp: number) => {
+        const clamped = clamp(sp, 0, SYSTEM_CHAPTERS.length - 1);
+        const i0 = Math.floor(clamped);
+        const i1 = Math.min(SYSTEM_CHAPTERS.length - 1, i0 + 1);
+        const sf = smoothstep(clamped - i0);
+        const c0 = CHAPTER_CAMERAS[SYSTEM_CHAPTERS[i0]!]!;
+        const c1 = CHAPTER_CAMERAS[SYSTEM_CHAPTERS[i1]!]!;
+        return {
+          cx: lerp(c0.cx, c1.cx, sf),
+          cy: lerp(c0.cy, c1.cy, sf),
+          cz: lerp(c0.cz, c1.cz, sf),
+          zoom: lerp(c0.zoom, c1.zoom, sf),
+        };
+      };
+
+      const drawHeroDotMatrix = (timeSec: number) => {
+        if (!bgCtx || !heroBg || bgAlphaNum <= 0.01 || !isDesktopActive()) return;
+        const w = iso.w;
+        const h = iso.h;
+        if (!w || !h) return;
+
+        const isLight = document.documentElement.classList.contains('theme-light');
+        const isPhosphor = document.documentElement.classList.contains('theme-phosphor');
+        const reduced = isReduced();
+        const t = reduced ? 0 : timeSec;
+
+        bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        bgCtx.clearRect(0, 0, w, h);
+
+        const step = 28;
+        const cols = Math.ceil(w / step) + 1;
+        const rows = Math.ceil(h / step) + 1;
+        const ox = ((w - (cols - 1) * step) * 0.5) | 0;
+        const oy = ((h - (rows - 1) * step) * 0.5) | 0;
+
+        const baseRgb = isLight ? '20,20,23' : isPhosphor ? '52,211,153' : '255,255,255';
+        const accRgb = isLight ? '232,74,18' : isPhosphor ? '52,211,153' : '255,90,31';
+
+        if (!reduced && t >= nextSparkAt) {
+          const burst = 1 + Math.floor(Math.random() * 3);
+          for (let b = 0; b < burst; b += 1) {
+            sparks.push({
+              c: Math.floor(Math.random() * cols),
+              r: Math.floor(Math.random() * rows),
+              born: t,
+              life: 1.4 + Math.random() * 1.6,
+              accent: Math.random() < 0.42,
+            });
+          }
+          if (sparks.length > 24) sparks.splice(0, sparks.length - 24);
+          nextSparkAt = t + 0.45 + Math.random() * 0.85;
+        }
+
+        const sparkMap = new Map<number, { boost: number; accent: boolean }>();
+        for (let si = sparks.length - 1; si >= 0; si -= 1) {
+          const sp = sparks[si]!;
+          const age = (t - sp.born) / sp.life;
+          if (age >= 1 || age < 0) {
+            sparks.splice(si, 1);
+            continue;
+          }
+          const env = Math.sin(age * Math.PI);
+          const key = sp.r * 1000 + sp.c;
+          const prev = sparkMap.get(key);
+          if (!prev || env > prev.boost) sparkMap.set(key, { boost: env, accent: sp.accent });
+        }
+
+        for (let r = 0; r < rows; r++) {
+          const y = oy + r * step;
+          for (let c = 0; c < cols; c++) {
+            const x = ox + c * step;
+            const hash = Math.sin(c * 12.9898 + r * 78.233) * 43758.5453;
+            const phase = (hash - Math.floor(hash)) * Math.PI * 2;
+            const wave1 = 0.5 + 0.5 * Math.sin(c * 0.28 + r * 0.19 - t * 1.15);
+            const wave2 = 0.5 + 0.5 * Math.sin(c * 0.14 - r * 0.24 + t * 0.72 + phase * 0.45);
+            const pulse = reduced ? 0.35 : wave1 * 0.62 + wave2 * 0.38;
+
+            const sp = sparkMap.get(r * 1000 + c);
+            const sparkBoost = sp ? sp.boost * 0.55 : 0;
+
+            let hoverBoost = 0;
+            if (!reduced && pointerX > -1000) {
+              const dx = x - pointerX;
+              const dy = y - pointerY;
+              const d2 = dx * dx + dy * dy;
+              if (d2 < 24000) hoverBoost = Math.pow(1 - Math.sqrt(d2) / 155, 2);
+            }
+
+            const alpha =
+              (isLight ? 0.11 : 0.15) +
+              pulse * (isLight ? 0.24 : 0.3) +
+              sparkBoost +
+              hoverBoost * 0.48;
+            const radius = 1.15 + pulse * 0.45 + sparkBoost * 0.9 + hoverBoost * 0.95;
+
+            const isAccentSpark = Boolean(sp?.accent && sp.boost > 0.2);
+            const accentMix =
+              hoverBoost > 0.15
+                ? hoverBoost
+                : isAccentSpark
+                  ? sp!.boost
+                  : pulse > 0.86
+                    ? (pulse - 0.86) * 4.2
+                    : 0;
+            bgCtx.fillStyle =
+              accentMix > 0.22
+                ? `rgba(${accRgb},${Math.min(0.86, alpha * 1.12).toFixed(3)})`
+                : `rgba(${baseRgb},${Math.min(0.74, alpha).toFixed(3)})`;
+
+            bgCtx.beginPath();
+            bgCtx.arc(x, y, radius, 0, Math.PI * 2);
+            bgCtx.fill();
+          }
+        }
+      };
+
+      const syncOverlays = (p: number) => {
+        // 1. Hero dot matrix & centered Hero intro (fade out cleanly on first scroll)
+        bgAlphaNum = 1 - smoothstep((p - 0.005) / 0.055);
+        if (heroBg) heroBg.style.opacity = bgAlphaNum.toFixed(3);
+
+        const heroOut = smoothstep((p - 0.01) / 0.075);
+        if (heroIntro) {
+          heroIntro.style.opacity = (1 - heroOut).toFixed(3);
+          heroIntro.style.transform = `translate3d(0, ${(-heroOut * 30).toFixed(1)}px, 0)`;
+          heroIntro.style.pointerEvents = heroOut > 0.7 ? 'none' : '';
+        }
+
+        // 2. System 5-chapter left stepper (in: 0.03..0.10, long silky fade-out: 0.38..0.45)
+        const tourIn = smoothstep((p - 0.03) / 0.07);
+        const tourOut = smoothstep((p - 0.38) / 0.07);
+        const tourAlpha = tourIn * (1 - tourOut);
+        if (tourPanelWrap) {
+          tourPanelWrap.style.opacity = tourAlpha.toFixed(3);
+          tourPanelWrap.style.transform = `translate3d(${((1 - tourIn) * -20 - tourOut * 18).toFixed(1)}px, 0, 0)`;
+          tourPanelWrap.style.pointerEvents = tourAlpha < 0.25 ? 'none' : '';
+        }
+        if (tourVeil) tourVeil.style.opacity = tourAlpha.toFixed(3);
+
+        // Update active System chapter highlight
+        const sysP = clamp(p / 0.38, 0, 1) * (SYSTEM_CHAPTERS.length - 1);
+        const chIdx = clamp(Math.round(sysP), 0, SYSTEM_CHAPTERS.length - 1);
+        chapterBtns.forEach((b, i) => b.setAttribute('aria-selected', String(i === chIdx)));
+
+        // 3. Evolution chrome (silky fade-in: 0.47..0.54, silky fade-out: 0.74..0.80)
+        const evoIn = smoothstep((p - 0.47) / 0.07);
+        const evoOut = smoothstep((p - 0.74) / 0.06);
+        const evoAlpha = evoIn * (1 - evoOut);
+        if (evoChrome) {
+          evoChrome.style.opacity = evoAlpha.toFixed(3);
+          evoChrome.style.transform = `translate3d(0, ${((1 - evoIn) * 18 - evoOut * 18).toFixed(1)}px, 0)`;
+          evoChrome.style.pointerEvents = evoAlpha < 0.25 ? 'none' : '';
+        }
+        const evoStage = clamp((p - 0.52) / 0.22, 0, 1) * 2;
+        const evoIdx = clamp(Math.round(evoStage), 0, 2);
+        const evoId = EVOLUTION_PHASES[evoIdx];
+        evoBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.evoPhase === evoId)));
+
+        // 4. Workloads chrome (silky fade-in: 0.82..0.89)
+        const wlIn = smoothstep((p - 0.82) / 0.07);
+        if (wlChrome) {
+          wlChrome.style.opacity = wlIn.toFixed(3);
+          wlChrome.style.transform = `translate3d(0, ${((1 - wlIn) * 18).toFixed(1)}px, 0)`;
+          wlChrome.style.pointerEvents = wlIn < 0.25 ? 'none' : '';
+        }
+      };
+
+      const renderFrame = (timeSec: number) => {
+        if (!iso.w || !iso.h || !isDesktopActive()) return;
+        const p = smoothP;
+        syncOverlays(p);
+        drawHeroDotMatrix(timeSec);
+
+        // Generous, unhurried fade-through-grid transitions (zero overlap, silky pacing)
+        const sysOut = smoothstep((p - 0.38) / 0.07); // 0.38 -> 0.45: System fades out
+        const wSys = 1 - sysOut;
+
+        const evoIn = smoothstep((p - 0.47) / 0.07);  // 0.47 -> 0.54: Evolution fades in
+        const evoOut = smoothstep((p - 0.74) / 0.06); // 0.74 -> 0.80: Evolution fades out
+        const wEvo = evoIn * (1 - evoOut);
+
+        const wlIn = smoothstep((p - 0.82) / 0.07);   // 0.82 -> 0.89: Workloads fades in
+        const wWl = wlIn;
+
+        const pal = getIsoPalette();
+        const sysProg = clamp(p / 0.38, 0, 1) * (SYSTEM_CHAPTERS.length - 1);
+        const evoStage = clamp((p - 0.52) / 0.22, 0, 1) * 2;
+
+        // Compute dominant camera for the continuous floor grid so the grid glides seamlessly
+        const sysCam = systemCameraAt(sysProg);
+        const evoCam = evolutionCameraAt(evoStage);
+        const tourMix = smoothstep((p - 0.01) / 0.08);
+        const sysBaseK = lerp(heroBaseK, tourBaseK, tourMix);
+        const sysFocusSx = lerp(heroFocusSx, tourFocusSx, tourMix);
+        const sysFocusSy = lerp(heroFocusSy, tourFocusSy, tourMix);
+
+        // Smooth camera bridge across the pure-grid breathing gaps
+        const bridge1 = smoothstep((p - 0.39) / 0.14);
+        const bridge2 = smoothstep((p - 0.74) / 0.14);
+        const gridCx = lerp(lerp(sysCam.cx, evoCam.cx, bridge1), WORKLOAD_CAMERA.cx, bridge2);
+        const gridCy = lerp(lerp(sysCam.cy, evoCam.cy, bridge1), WORKLOAD_CAMERA.cy, bridge2);
+        const gridCz = lerp(lerp(sysCam.cz, evoCam.cz, bridge1), WORKLOAD_CAMERA.cz, bridge2);
+        const gridK = lerp(
+          lerp(sysBaseK * sysCam.zoom, evoBaseK * evoCam.zoom, bridge1),
+          wlBaseK * WORKLOAD_CAMERA.zoom,
+          bridge2,
+        );
+        const gridSx = lerp(sysFocusSx, centerSx, bridge1);
+        const gridSy = lerp(sysFocusSy, centerSy, bridge1);
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, iso.w, iso.h);
+
+        // 1. Continuous floor grid (stays alive and unbroken through every transition)
+        iso.k = gridK;
+        iso.ox = gridSx - (gridCx - gridCy) * COS30 * iso.k;
+        iso.oy = gridSy - ((gridCx + gridCy) * SIN30 - gridCz) * iso.k;
+        drawLiveFloorGrid(ctx, iso, gridCx, gridCy, gridSx, gridSy);
+
+        // Helper: render an entire 2.5D scene with true optical alpha (no internal face bleed-through)
+        const flushSceneWithAlpha = (alpha: number, drawFn: () => void) => {
+          if (alpha <= 0.005) return;
+          if (alpha >= 0.995 || !layerCtx) {
+            iso.g = ctx;
+            iso.begin();
+            drawFn();
+            iso.flush(null);
+            return;
+          }
+          layerCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          layerCtx.clearRect(0, 0, iso.w, iso.h);
+          iso.g = layerCtx;
+          iso.begin();
+          drawFn();
+          iso.flush(null);
+          iso.g = ctx;
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.drawImage(layerCanvas, 0, 0, iso.w, iso.h);
+          ctx.restore();
+        };
+
+        // 2. System Scene pass (gentle zoom-out breath + true optical fade-out)
+        if (wSys > 0.005) {
+          const exitScale = lerp(1, 0.93, sysOut);
+          iso.k = sysBaseK * sysCam.zoom * exitScale;
+          iso.ox = sysFocusSx - (sysCam.cx - sysCam.cy) * COS30 * iso.k;
+          iso.oy = sysFocusSy - ((sysCam.cx + sysCam.cy) * SIN30 - sysCam.cz) * iso.k;
+          const chId: SystemChapterId =
+            SYSTEM_CHAPTERS[clamp(Math.round(sysProg), 0, SYSTEM_CHAPTERS.length - 1)] ??
+            'hephaestus';
+          flushSceneWithAlpha(wSys, () => {
+            drawCompleteSystem(iso, timeSec, pal.accent, weightsAtProgress(sysProg), chId);
+          });
+        }
+
+        // 3. Evolution Scene pass (gentle zoom-in/out breath + true optical fade-in & fade-out)
+        if (wEvo > 0.005) {
+          const breathScale = lerp(0.94, 1, evoIn) * lerp(1, 0.93, evoOut);
+          iso.k = evoBaseK * evoCam.zoom * breathScale;
+          iso.ox = centerSx - (evoCam.cx - evoCam.cy) * COS30 * iso.k;
+          iso.oy = centerSy - ((evoCam.cx + evoCam.cy) * SIN30 - evoCam.cz) * iso.k;
+          flushSceneWithAlpha(wEvo, () => {
+            drawEvolutionScene(iso, timeSec, evoStage);
+          });
+        }
+
+        // 4. Workloads Scene pass (gentle zoom-in breath + true optical fade-in, then steady)
+        if (wWl > 0.005) {
+          const enterScale = lerp(0.94, 1, wlIn);
+          iso.k = wlBaseK * enterScale;
+          iso.ox = centerSx - (WORKLOAD_CAMERA.cx - WORKLOAD_CAMERA.cy) * COS30 * iso.k;
+          iso.oy =
+            centerSy -
+            ((WORKLOAD_CAMERA.cx + WORKLOAD_CAMERA.cy) * SIN30 - WORKLOAD_CAMERA.cz) * iso.k;
+          flushSceneWithAlpha(wWl, () => {
+            drawWorkModeScene(iso, wlElapsed, wlMode, wlCycleCount, wlVariance);
+          });
+        }
+      };
+
+      const layout = () => {
+        if (!isDesktopActive()) return;
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        layerCanvas.width = canvas.width;
+        layerCanvas.height = canvas.height;
+        if (heroBg) {
+          heroBg.width = canvas.width;
+          heroBg.height = canvas.height;
+        }
+        iso.w = rect.width;
+        iso.h = rect.height;
+
+        const heroBottom = heroIntro
+          ? Math.min(rect.height * 0.44, heroIntro.getBoundingClientRect().bottom - rect.top + 14)
+          : rect.height * 0.36;
+        const heroOpenH = Math.max(240, rect.height - heroBottom - 16);
+        heroFocusSx = rect.width * 0.5;
+        heroFocusSy = heroBottom + heroOpenH * 0.52;
+
+        const panelRight = panel ? Math.max(0, panel.getBoundingClientRect().right - rect.left + 28) : 380;
+        const tourOpenW = Math.max(300, rect.width - panelRight);
+        const tourOpenH = Math.max(260, rect.height - 72);
+        tourFocusSx = panelRight + tourOpenW * 0.5;
+        tourFocusSy = 48 + tourOpenH * 0.5;
+
+        centerSx = rect.width * 0.5;
+        centerSy = rect.height * 0.54;
+
+        // Measure System
+        iso.k = 1;
+        iso.ox = 0;
+        iso.oy = 0;
+        iso.measure();
+        iso.begin();
+        drawCompleteSystem(iso, 2.8, getIsoPalette().accent, weightsAtProgress(0), 'hephaestus');
+        iso.stopMeasure();
+        const sbw = Math.max(1e-3, iso.box.x1 - iso.box.x0);
+        const sbh = Math.max(1e-3, iso.box.y1 - iso.box.y0);
+        heroBaseK = Math.min(
+          (rect.width - Math.max(20, rect.width * 0.05) * 2) / sbw,
+          (heroOpenH - 20) / sbh,
+        );
+        tourBaseK = Math.min(
+          (tourOpenW - Math.max(20, tourOpenW * 0.05) * 2) / sbw,
+          (tourOpenH - Math.max(20, tourOpenH * 0.07) * 2) / sbh,
+        );
+
+        // Measure Evolution
+        iso.measure();
+        for (const s of [0, 1, 2]) {
+          iso.begin();
+          drawEvolutionScene(iso, 1.2, s);
+        }
+        iso.stopMeasure();
+        const ebw = Math.max(1e-3, iso.box.x1 - iso.box.x0);
+        const ebh = Math.max(1e-3, iso.box.y1 - iso.box.y0);
+        evoBaseK = Math.min(
+          (rect.width - Math.max(24, rect.width * 0.06) * 2) / ebw,
+          (rect.height - Math.max(28, rect.height * 0.14) * 2) / ebh,
+        );
+
+        // Measure Workloads
+        iso.measure();
+        for (const m of WORKLOAD_MODES) {
+          iso.begin();
+          drawWorkModeScene(iso, 0.45 * WORKLOAD_CYCLE_SEC, m, 0, wlVariance);
+        }
+        iso.stopMeasure();
+        const wbw = Math.max(1e-3, iso.box.x1 - iso.box.x0);
+        const wbh = Math.max(1e-3, iso.box.y1 - iso.box.y0);
+        wlBaseK = Math.min(
+          (rect.width - Math.max(24, rect.width * 0.06) * 2) / wbw,
+          (rect.height - Math.max(28, rect.height * 0.14) * 2) / wbh,
+        );
+
+        syncScrollTarget();
+        smoothP = targetP;
+        renderFrame(isReduced() ? 2.8 : elapsed);
+      };
+
+      const syncScrollTarget = () => {
+        if (!isDesktopActive()) return;
+        const rect = track.getBoundingClientRect();
+        const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
+        targetP = clamp(-rect.top / scrollable, 0, 1);
+      };
+
+      const scrollToFraction = (frac: number) => {
+        const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
+        window.scrollTo({ top: track.offsetTop + scrollable * clamp(frac, 0, 1), behavior: 'smooth' });
+      };
+
+      const tick = (ts: number) => {
+        rafId = 0;
+        const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0;
+        lastTs = ts;
+
+        if (visible && !document.hidden && !isReduced() && isDesktopActive()) {
+          elapsed += dt;
+          if (smoothP > 0.75) {
+            wlElapsed += dt;
+            if (wlElapsed >= WORKLOAD_CYCLE_SEC) {
+              wlElapsed -= WORKLOAD_CYCLE_SEC;
+              wlCycleCount += 1;
+              wlVariance = makeCycleVariance();
+              if (wlAuto) {
+                wlModeIdx = (wlModeIdx + 1) % WORKLOAD_MODES.length;
+                wlMode = WORKLOAD_MODES[wlModeIdx] ?? 'ai';
+                wlBtns.forEach((b) =>
+                  b.setAttribute('aria-pressed', String(b.dataset.wlMode === wlMode)),
+                );
+              }
+            }
+          }
+          const k = 1 - Math.exp(-8.5 * dt);
+          smoothP += (targetP - smoothP) * k;
+          renderFrame(elapsed);
+          rafId = window.requestAnimationFrame(tick);
+        }
+      };
+
+      const start = () => {
+        if (rafId || !visible || document.hidden || isReduced() || !isDesktopActive()) return;
+        lastTs = 0;
+        rafId = window.requestAnimationFrame(tick);
+      };
+
+      const stop = () => {
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      };
+
+      chapterBtns.forEach((btn, idx) => {
+        btn.addEventListener('click', () => {
+          const frac = (idx / (SYSTEM_CHAPTERS.length - 1)) * 0.37;
+          scrollToFraction(frac);
+        });
+      });
+
+      evoBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.evoPhase as EvolutionPhaseId | undefined;
+          if (!id) return;
+          const idx = EVOLUTION_PHASES.indexOf(id);
+          const targets = [0.53, 0.63, 0.73];
+          scrollToFraction(targets[idx] ?? 0.53);
+        });
+      });
+
+      wlBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.wlMode as WorkMode | undefined;
+          if (!next) return;
+          wlAuto = false;
+          wlModeIdx = WORKLOAD_MODES.indexOf(next);
+          wlMode = next;
+          wlElapsed = 0;
+          wlVariance = makeCycleVariance();
+          wlBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.wlMode === wlMode)));
+          if (isReduced()) renderFrame(2.8);
+        });
+      });
+
+      window.addEventListener('heph:replay-cluster', () => {
+        if (isDesktopActive()) scrollToFraction(0.52);
+      });
+
+      window.addEventListener('scroll', () => {
+        syncScrollTarget();
+        if (isReduced() && isDesktopActive()) {
+          smoothP = targetP;
+          renderFrame(2.8);
+        }
+      }, { passive: true });
+
+      track.addEventListener(
+        'pointermove',
+        (e) => {
+          if (bgAlphaNum <= 0.01) return;
+          const rect = canvas.getBoundingClientRect();
+          pointerX = e.clientX - rect.left;
+          pointerY = e.clientY - rect.top;
+        },
+        { passive: true },
+      );
+      track.addEventListener(
+        'pointerleave',
+        () => {
+          pointerX = -9999;
+          pointerY = -9999;
+        },
+        { passive: true },
+      );
+
+      new ResizeObserver(layout).observe(canvas);
+      window.addEventListener('resize', layout, { passive: true });
+      new IntersectionObserver(
+        ([entry]) => {
+          visible = entry?.isIntersecting ?? false;
+          if (visible) {
+            if (isReduced()) renderFrame(2.8);
+            else start();
+          } else {
+            stop();
+          }
+        },
+        { threshold: 0.01 },
+      ).observe(track);
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stop();
+        else start();
+      });
+
+      new MutationObserver(() => {
+        layout();
+        if (isReduced()) stop();
+        else start();
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+      layout();
+    }
+  }
+
+  // ==================== MOBILE / PORTRAIT (< 1024px) LIGHTWEIGHT RENDERERS ====================
+  const mSysCanvas = document.querySelector<HTMLCanvasElement>('[data-mobile-system]');
+  const mEvoCanvas = document.querySelector<HTMLCanvasElement>('[data-mobile-evo]');
+  const mWlCanvas = document.querySelector<HTMLCanvasElement>('[data-mobile-wl]');
+
+  const setupMobileCanvas = (
+    el: HTMLCanvasElement | null,
+    drawFn: (iso: IsoEngine, t: number) => void,
+    cam: { cx: number; cy: number; cz: number },
+  ) => {
+    if (!el) return { rerender: () => {} };
+    const ctx = el.getContext('2d');
+    if (!ctx) return { rerender: () => {} };
+    const iso = new IsoEngine(ctx);
+    let dpr = 1;
+    let scaleK = 28;
+    let vis = false;
+    let raf = 0;
+    let last = 0;
+    let t = 2.8;
+
+    const render = (sec: number) => {
+      if (!iso.w || !iso.h || window.innerWidth >= 1024) return;
+      const sx = iso.w * 0.5;
+      const sy = iso.h * 0.52;
+      iso.k = scaleK;
+      iso.ox = sx - (cam.cx - cam.cy) * COS30 * iso.k;
+      iso.oy = sy - ((cam.cx + cam.cy) * SIN30 - cam.cz) * iso.k;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, iso.w, iso.h);
+      drawLiveFloorGrid(ctx, iso, cam.cx, cam.cy, sx, sy);
+      iso.begin();
+      drawFn(iso, sec);
+      iso.flush(null);
+    };
+
+    const resize = () => {
+      if (window.innerWidth >= 1024) return;
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      el.width = Math.round(r.width * dpr);
+      el.height = Math.round(r.height * dpr);
+      iso.w = r.width;
+      iso.h = r.height;
+      iso.k = 1;
+      iso.ox = 0;
+      iso.oy = 0;
+      iso.measure();
+      iso.begin();
+      drawFn(iso, 2.8);
+      iso.stopMeasure();
+      const bw = Math.max(1e-3, iso.box.x1 - iso.box.x0);
+      const bh = Math.max(1e-3, iso.box.y1 - iso.box.y0);
+      scaleK = Math.min((r.width - 32) / bw, (r.height - 28) / bh);
+      render(t);
+    };
+
+    const loop = (ts: number) => {
+      raf = 0;
+      const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0;
+      last = ts;
+      if (vis && !document.hidden && !isReduced() && window.innerWidth < 1024) {
+        t += dt;
+        render(t);
+        raf = window.requestAnimationFrame(loop);
+      }
+    };
+
+    new ResizeObserver(resize).observe(el);
+    new IntersectionObserver(
+      ([entry]) => {
+        vis = entry?.isIntersecting ?? false;
+        if (vis && !isReduced() && !raf && window.innerWidth < 1024) {
+          last = 0;
+          raf = window.requestAnimationFrame(loop);
+        } else if (!vis && raf) {
+          window.cancelAnimationFrame(raf);
+          raf = 0;
+        }
+      },
+      { threshold: 0.05 },
+    ).observe(el);
+
+    resize();
+    return { rerender: () => render(t) };
+  };
+
+  let mSysIdx = 0;
+  const mSysCtrl = setupMobileCanvas(
+    mSysCanvas,
+    (iso, t) => {
+      const ch = SYSTEM_CHAPTERS[mSysIdx] ?? 'hephaestus';
+      drawCompleteSystem(iso, t, getIsoPalette().accent, weightsAtProgress(mSysIdx), ch);
+    },
+    CHAPTER_CAMERAS.hephaestus,
+  );
+  document.querySelectorAll<HTMLButtonElement>('[data-mobile-chapter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      mSysIdx = Number(btn.dataset.mobileChapter ?? 0);
+      document
+        .querySelectorAll<HTMLButtonElement>('[data-mobile-chapter]')
+        .forEach((b, i) => b.setAttribute('aria-selected', String(i === mSysIdx)));
+      mSysCtrl.rerender();
+    });
+  });
+
+  let mEvoIdx = 0;
+  const mEvoCtrl = setupMobileCanvas(
+    mEvoCanvas,
+    (iso, t) => drawEvolutionScene(iso, t, mEvoIdx),
+    { cx: 1.35, cy: -0.95, cz: 0.55 },
+  );
+  document.querySelectorAll<HTMLButtonElement>('[data-mobile-evo-phase]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const p = btn.dataset.mobileEvoPhase as EvolutionPhaseId | undefined;
+      if (!p) return;
+      mEvoIdx = EVOLUTION_PHASES.indexOf(p);
+      document
+        .querySelectorAll<HTMLButtonElement>('[data-mobile-evo-phase]')
+        .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mobileEvoPhase === p)));
+      mEvoCtrl.rerender();
+    });
+  });
+
+  let mWlMode: WorkMode = 'ai';
+  let mWlVar = makeCycleVariance();
+  const mWlCtrl = setupMobileCanvas(
+    mWlCanvas,
+    (iso, t) => drawWorkModeScene(iso, t, mWlMode, 0, mWlVar),
+    WORKLOAD_CAMERA,
+  );
+  document.querySelectorAll<HTMLButtonElement>('[data-mobile-wl-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const m = btn.dataset.mobileWlMode as WorkMode | undefined;
+      if (!m) return;
+      mWlMode = m;
+      mWlVar = makeCycleVariance();
+      document
+        .querySelectorAll<HTMLButtonElement>('[data-mobile-wl-mode]')
+        .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mobileWlMode === m)));
+      mWlCtrl.rerender();
+    });
+  });
+</script>
