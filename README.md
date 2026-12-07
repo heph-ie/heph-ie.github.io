@@ -37,3 +37,7 @@ Products shown in the **Suite** section are configured in `src/data/products.ts`
 - DNS records for `heph.ie`:
   - Apex `A` records: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
   - `www` `CNAME`: `heph-ie.github.io`
+
+> **Troubleshooting:** if Pages is left on `main`, GitHub's auto-generated
+> `pages-build-deployment` workflow runs Jekyll over the Astro source and fails with
+> `Invalid YAML front matter in src/pages/*.astro`. Keep the Pages source on `gh-pages`.
