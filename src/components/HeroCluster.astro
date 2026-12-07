@@ -2,107 +2,108 @@
 ---
 
 <section
-  class="parallax-layer parallax-layer-evolution relative lg:sticky lg:top-0 lg:z-10 bg-[var(--bg-void)] py-20 sm:py-28 lg:flex lg:flex-col lg:justify-center lg:py-0 lg:pt-20 lg:pb-10"
+  class="parallax-layer parallax-layer-evolution relative z-10 bg-[var(--bg-void)] lg:h-[260vh]"
   data-parallax-layer="evolution"
+  data-evolution-track
 >
-  <div class="container-shell relative z-10">
-    <div data-parallax-fg>
-      <h2 class="t-section text-[var(--text-primary)] max-w-3xl">
-        Compute outgrew manual scheduling
-      </h2>
-    </div>
-
-    <div id="hero-cluster" class="mt-10 sm:mt-12" data-cluster-stage data-parallax-stage>
-      <div class="relative">
-        <svg
-          id="cluster-svg"
-          class="block w-full select-none"
-          role="group"
-          aria-label="Compute evolution from Early one-user-per-server binding, to Now unmanaged contention with blocked queues, to Agentic high-frequency user and agent multiplexing with a scheduler. In Agentic mode, click idle silicon to dispatch a run or click an active slice to reclaim it."
-        ></svg>
+  <div class="py-20 sm:py-28 lg:sticky lg:top-0 lg:h-[100dvh] lg:flex lg:flex-col lg:justify-center lg:py-0 lg:pt-20 lg:pb-10">
+    <div class="container-shell relative z-10">
+      <div data-parallax-fg>
+        <h2 class="t-section text-[var(--text-primary)] max-w-3xl">
+          Compute outgrew manual scheduling
+        </h2>
       </div>
 
-      {/* Bottom minimalist timeline (Early -> Now -> Agentic) */}
-      <div class="mt-6 relative select-none" role="group" aria-label="Compute paradigm timeline">
-        <div class="relative h-px w-full bg-[var(--border-hairline)]" aria-hidden="true">
-          <div
-            data-cluster-progress
-            class="h-px w-full origin-left bg-[var(--accent)]"
-            style="transform: scaleX(1);"
-          ></div>
+      <div id="hero-cluster" class="mt-6 sm:mt-8" data-cluster-stage data-parallax-stage>
+        <div class="relative h-[22rem] sm:h-[26rem] lg:h-[min(60dvh,560px)]">
+          <canvas
+            id="evolution-canvas"
+            class="block w-full h-full select-none"
+            role="img"
+            aria-label="2.5D isometric hardware evolution from Early one-user-per-server binding with idle machines, to Modern unmanaged contention with blocked queues, to Agentic high-frequency user and agent multiplexing through a central 2.5D scheduler."
+          ></canvas>
         </div>
 
-        <div class="grid grid-cols-3 pt-2.5">
-          <button
-            type="button"
-            class="timeline-stop group justify-self-start text-left"
-            data-cluster-phase="early"
-            aria-pressed="false"
-          >
-            <span class="timeline-tick" aria-hidden="true"></span>
-            <span class="timeline-label">Early</span>
-          </button>
+        {/* Bottom minimalist timeline (Early -> Modern -> Agentic) */}
+        <div class="mt-5 relative select-none" role="group" aria-label="Compute paradigm timeline">
+          <div class="relative h-px w-full bg-[var(--border-hairline)]" aria-hidden="true">
+            <div
+              data-cluster-progress
+              class="h-px w-full origin-left bg-[var(--accent)]"
+              style="transform: scaleX(0);"
+            ></div>
+          </div>
 
-          <button
-            type="button"
-            class="timeline-stop group justify-self-center text-center"
-            data-cluster-phase="now"
-            aria-pressed="false"
-          >
-            <span class="timeline-tick" aria-hidden="true"></span>
-            <span class="timeline-label">Now</span>
-          </button>
+          <div class="grid grid-cols-3 pt-2.5">
+            <button
+              type="button"
+              class="timeline-stop group justify-self-start text-left"
+              data-cluster-phase="early"
+              aria-pressed="true"
+            >
+              <span class="timeline-tick" aria-hidden="true"></span>
+              <span class="timeline-label">Early</span>
+            </button>
 
-          <button
-            type="button"
-            class="timeline-stop group justify-self-end text-right"
-            data-cluster-phase="agentic"
-            aria-pressed="true"
-          >
-            <span class="timeline-tick" aria-hidden="true"></span>
-            <span class="timeline-label">Agentic</span>
-          </button>
+            <button
+              type="button"
+              class="timeline-stop group justify-self-center text-center"
+              data-cluster-phase="modern"
+              aria-pressed="false"
+            >
+              <span class="timeline-tick" aria-hidden="true"></span>
+              <span class="timeline-label">Modern</span>
+            </button>
+
+            <button
+              type="button"
+              class="timeline-stop group justify-self-end text-right"
+              data-cluster-phase="agentic"
+              aria-pressed="false"
+            >
+              <span class="timeline-tick" aria-hidden="true"></span>
+              <span class="timeline-label">Agentic</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<style is:global>
+<style>
   #hero-cluster .timeline-stop {
     position: relative;
     display: inline-flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.45rem;
-    padding: 0.15rem 0.25rem;
     border: 0;
     background: transparent;
+    padding: 0;
+    cursor: pointer;
     color: var(--text-muted);
     transition: color 180ms var(--ease-out);
   }
 
   #hero-cluster .timeline-stop.justify-self-start {
     align-items: flex-start;
-    padding-left: 0;
   }
 
   #hero-cluster .timeline-stop.justify-self-end {
     align-items: flex-end;
-    padding-right: 0;
   }
 
   #hero-cluster .timeline-tick {
     position: absolute;
-    top: -14px;
-    width: 7px;
-    height: 7px;
-    background-color: var(--bg-void);
+    top: -15px;
+    width: 9px;
+    height: 9px;
     border: 1px solid var(--border-strong);
+    background-color: var(--bg-void);
     transition:
+      transform 220ms var(--ease-out),
       background-color 220ms var(--ease-out),
-      border-color 220ms var(--ease-out),
-      transform 220ms var(--ease-out);
+      border-color 220ms var(--ease-out);
   }
 
   #hero-cluster .timeline-stop.justify-self-start .timeline-tick {
@@ -122,7 +123,7 @@
     color: var(--text-primary);
   }
 
-  #hero-cluster .timeline-stop[data-passed="true"] .timeline-tick {
+  #hero-cluster .timeline-stop:hover .timeline-tick {
     border-color: var(--accent);
     background-color: var(--bg-panel);
   }
@@ -139,977 +140,518 @@
   #hero-cluster .timeline-label {
     font-family: var(--font-mono);
     font-size: var(--text-meta);
-    letter-spacing: 0.02em;
-  }
-
-  #hero-cluster .actor-box {
-    fill: var(--bg-panel);
-    stroke: var(--border-hairline);
-    stroke-width: 1;
-    transition: stroke 220ms var(--ease-out), fill 220ms var(--ease-out);
-  }
-
-  #hero-cluster .actor-box[data-kind="agent"] {
-    fill: var(--accent-soft);
-    stroke: var(--accent-border);
-  }
-
-  #hero-cluster .actor-label {
-    font-family: var(--font-mono);
-    font-size: 9.5px;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-anchor: middle;
-    dominant-baseline: central;
-    fill: var(--text-secondary);
-    pointer-events: none;
-  }
-
-  #hero-cluster .actor-label[data-kind="agent"] {
-    fill: var(--text-primary);
-  }
-
-  #hero-cluster .conduit-line {
-    fill: none;
-    stroke: var(--border-hairline);
-    stroke-width: 1;
-  }
-
-  #hero-cluster .conduit-line[data-state="blocked"] {
-    stroke: var(--state-deny);
-    stroke-opacity: 0.48;
-    stroke-dasharray: 4 3;
-  }
-
-  #hero-cluster .conduit-line[data-state="heph"] {
-    stroke: var(--accent);
-    stroke-opacity: 0.28;
-  }
-
-  #hero-cluster .bus-bar {
-    fill: var(--accent-soft);
-    stroke: var(--accent-border);
-    stroke-width: 1;
-  }
-
-  #hero-cluster .bus-label {
-    font-family: var(--font-mono);
-    font-size: 9.5px;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-anchor: middle;
-    dominant-baseline: central;
-    fill: var(--accent);
-    pointer-events: none;
-  }
-
-  #hero-cluster .server-tag {
-    font-family: var(--font-mono);
-    font-size: 9px;
-    letter-spacing: 0.1em;
-    fill: var(--text-muted);
-    pointer-events: none;
-  }
-
-  #hero-cluster .slice-rect {
-    stroke: var(--border-hairline);
-    stroke-width: 1;
-    transition:
-      fill 320ms var(--ease-out),
-      fill-opacity 320ms var(--ease-out),
-      stroke 320ms var(--ease-out),
-      stroke-opacity 320ms var(--ease-out);
-  }
-
-  #hero-cluster .slice-detail {
-    fill: none;
-    stroke: var(--border-hairline);
-    stroke-width: 1;
-    pointer-events: none;
-    transition: stroke 320ms var(--ease-out);
-  }
-
-  #hero-cluster [data-role="TRAIN"] .slice-rect {
-    fill: var(--accent);
-    fill-opacity: 1;
-  }
-
-  #hero-cluster [data-role="WORKSPACE"] .slice-rect {
-    fill: var(--accent);
-    fill-opacity: 0.54;
-  }
-
-  #hero-cluster [data-role="AGENT"] .slice-rect {
-    fill: var(--accent);
-    fill-opacity: 0.28;
-  }
-
-  #hero-cluster [data-role="ACTIVE"] .slice-rect {
-    fill: var(--accent);
-    fill-opacity: 0.42;
-  }
-
-  #hero-cluster [data-role="IDLE"] .slice-rect {
-    fill: var(--bg-panel);
-    fill-opacity: 1;
-  }
-
-  #hero-cluster [data-role="BLOCKED"] .slice-rect {
-    fill: var(--state-deny-soft);
-    fill-opacity: 1;
-    stroke: var(--state-deny);
-    stroke-opacity: 0.55;
-  }
-
-  #hero-cluster [data-role="QUEUED"] .slice-rect {
-    fill: var(--bg-panel-elevated);
-    fill-opacity: 1;
-    stroke: var(--accent-border);
-    stroke-dasharray: 3 3;
-  }
-
-  #hero-cluster g[data-hover="true"] .slice-rect {
-    stroke: var(--text-primary);
-    stroke-width: 1.5;
-  }
-
-  #hero-cluster g:focus-visible {
-    outline: none;
-  }
-
-  #hero-cluster g:focus-visible .slice-rect {
-    stroke: var(--accent);
-    stroke-width: 2;
-  }
-
-  #hero-cluster [data-role="TRAIN"] .slice-detail {
-    stroke: var(--ink-on-accent);
-    stroke-opacity: 0.35;
-  }
-
-  #hero-cluster .slice-label {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-anchor: start;
-    dominant-baseline: hanging;
-    fill: var(--text-secondary);
-    pointer-events: none;
-    transition: fill 320ms var(--ease-out);
-  }
-
-  #hero-cluster [data-role="TRAIN"] .slice-label {
-    fill: var(--ink-on-accent);
-    font-weight: 600;
-  }
-
-  html.theme-light #hero-cluster [data-role="WORKSPACE"] .slice-label {
-    fill: var(--ink-on-accent);
-  }
-
-  #hero-cluster [data-role="WORKSPACE"] .slice-label,
-  #hero-cluster [data-role="AGENT"] .slice-label,
-  #hero-cluster [data-role="ACTIVE"] .slice-label {
-    fill: var(--text-primary);
-  }
-
-  #hero-cluster [data-role="IDLE"] .slice-label {
-    fill: var(--text-muted);
-  }
-
-  #hero-cluster [data-role="BLOCKED"] .slice-label {
-    fill: var(--state-deny);
-  }
-
-  #hero-cluster [data-role="QUEUED"] .slice-label {
-    fill: var(--text-secondary);
+    letter-spacing: 0.04em;
   }
 </style>
 
 <script>
-  import { hierarchy, treemap, treemapSquarify } from 'd3-hierarchy';
-  import type { HierarchyRectangularNode } from 'd3-hierarchy';
-  import { animate } from 'motion';
+  import { IsoEngine, buildFloorGrid, rgba, smooth } from '../lib/isoEngine';
+  import type { Vec3 } from '../lib/isoEngine';
+  import {
+    drawAgentBot,
+    drawGpuServer,
+    drawLaptop,
+    drawOpticalRail,
+    getIsoPalette,
+    lerp,
+  } from '../lib/isoHardware';
 
-  type PhaseId = 'early' | 'now' | 'agentic';
-  type Role = 'ACTIVE' | 'IDLE' | 'BLOCKED' | 'QUEUED' | 'TRAIN' | 'WORKSPACE' | 'AGENT';
+  type PhaseId = 'early' | 'modern' | 'agentic';
+  const PHASES: PhaseId[] = ['early', 'modern', 'agentic'];
 
-  interface BlockState {
-    role: Role;
-    weight: number;
-  }
+  const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
-  interface BlockDef {
-    id: string;
-    states: Record<PhaseId, BlockState>;
-  }
-
-  interface NodeDef {
-    id: string;
-    label: string;
-    blocks: BlockDef[];
-  }
-
-  interface Rect {
-    x: number;
-    y: number;
-    w: number;
-    h: number;
-  }
-
-  interface TreeDatum {
-    id: string;
-    weight?: number;
-    children?: TreeDatum[];
-  }
-
-  interface ActorDef {
-    id: string;
-    kind: 'user' | 'agent';
-    label: string;
-    targetNode: number; // 0..3
-    blocked?: boolean;
-    speed: number;
-    offset: number;
-  }
-
-  interface WireRuntime {
-    path: SVGPathElement;
-    len: number;
-    dots: SVGCircleElement[];
-    actor: ActorDef;
-  }
-
-  const PHASES: PhaseId[] = ['early', 'now', 'agentic'];
-  const RUN_ROLES: Role[] = ['TRAIN', 'WORKSPACE', 'AGENT'];
-  const CYCLE_MS = 4800;
-  const COOL_MS = 6200;
-  const NS = 'http://www.w3.org/2000/svg';
-  const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
-
-  const st = (role: Role, weight: number): BlockState => ({ role, weight });
-  const mk = (id: string, early: BlockState, now: BlockState, agentic: BlockState): BlockDef => ({
-    id,
-    states: { early, now, agentic },
-  });
-
-  const NODES: NodeDef[] = [
-    {
-      id: 'node-1',
-      label: 'SERVER 01',
-      blocks: [
-        mk('n1-a', st('ACTIVE', 2.1), st('BLOCKED', 6.8), st('TRAIN', 3.2)),
-        mk('n1-b', st('IDLE', 7.9), st('QUEUED', 2.2), st('WORKSPACE', 2.6)),
-        mk('n1-c', st('IDLE', 0), st('IDLE', 1.0), st('AGENT', 2.2)),
-        mk('n1-d', st('IDLE', 0), st('IDLE', 0), st('IDLE', 2.0)),
-      ],
-    },
-    {
-      id: 'node-2',
-      label: 'SERVER 02',
-      blocks: [
-        mk('n2-a', st('ACTIVE', 1.7), st('BLOCKED', 5.8), st('TRAIN', 4.0)),
-        mk('n2-b', st('IDLE', 8.3), st('QUEUED', 2.2), st('WORKSPACE', 2.0)),
-        mk('n2-c', st('IDLE', 0), st('IDLE', 2.0), st('AGENT', 1.8)),
-        mk('n2-d', st('IDLE', 0), st('IDLE', 0), st('IDLE', 2.2)),
-      ],
-    },
-    {
-      id: 'node-3',
-      label: 'SERVER 03',
-      blocks: [
-        mk('n3-a', st('ACTIVE', 2.3), st('QUEUED', 5.0), st('TRAIN', 2.4)),
-        mk('n3-b', st('IDLE', 7.7), st('BLOCKED', 3.2), st('WORKSPACE', 3.2)),
-        mk('n3-c', st('IDLE', 0), st('IDLE', 1.8), st('AGENT', 2.4)),
-        mk('n3-d', st('IDLE', 0), st('IDLE', 0), st('IDLE', 2.0)),
-      ],
-    },
-    {
-      id: 'node-4',
-      label: 'SERVER 04',
-      blocks: [
-        mk('n4-a', st('ACTIVE', 1.8), st('IDLE', 5.4), st('TRAIN', 3.4)),
-        mk('n4-b', st('IDLE', 8.2), st('QUEUED', 2.0), st('WORKSPACE', 2.2)),
-        mk('n4-c', st('IDLE', 0), st('BLOCKED', 2.6), st('AGENT', 1.4)),
-        mk('n4-d', st('IDLE', 0), st('IDLE', 0), st('IDLE', 3.0)),
-      ],
-    },
-  ];
-
-  const ACTORS_BY_PHASE: Record<PhaseId, ActorDef[]> = {
-    early: [
-      { id: 'e1', kind: 'user', label: 'USER 1', targetNode: 0, speed: 0.24, offset: 0.05 },
-      { id: 'e2', kind: 'user', label: 'USER 2', targetNode: 1, speed: 0.2, offset: 0.42 },
-      { id: 'e3', kind: 'user', label: 'USER 3', targetNode: 2, speed: 0.22, offset: 0.72 },
-      { id: 'e4', kind: 'user', label: 'USER 4', targetNode: 3, speed: 0.18, offset: 0.25 },
-    ],
-    now: [
-      { id: 'n1', kind: 'user', label: 'USER 1', targetNode: 0, blocked: true, speed: 0.4, offset: 0.0 },
-      { id: 'n2', kind: 'user', label: 'USER 2', targetNode: 0, blocked: true, speed: 0.36, offset: 0.35 },
-      { id: 'n3', kind: 'agent', label: 'AGENT', targetNode: 1, blocked: true, speed: 0.52, offset: 0.18 },
-      { id: 'n4', kind: 'user', label: 'USER 3', targetNode: 1, blocked: true, speed: 0.34, offset: 0.62 },
-      { id: 'n5', kind: 'user', label: 'USER 4', targetNode: 2, blocked: true, speed: 0.38, offset: 0.48 },
-      { id: 'n6', kind: 'user', label: 'USER 5', targetNode: 2, blocked: false, speed: 0.3, offset: 0.8 },
-    ],
-    agentic: [
-      { id: 'a1', kind: 'user', label: 'USER', targetNode: 0, speed: 0.65, offset: 0.0 },
-      { id: 'a2', kind: 'agent', label: 'AGENT', targetNode: 0, speed: 0.88, offset: 0.22 },
-      { id: 'a3', kind: 'agent', label: 'AGENT', targetNode: 1, speed: 0.92, offset: 0.45 },
-      { id: 'a4', kind: 'user', label: 'USER', targetNode: 1, speed: 0.7, offset: 0.12 },
-      { id: 'a5', kind: 'agent', label: 'AGENT', targetNode: 2, speed: 0.95, offset: 0.68 },
-      { id: 'a6', kind: 'agent', label: 'AGENT', targetNode: 2, speed: 0.86, offset: 0.33 },
-      { id: 'a7', kind: 'user', label: 'USER', targetNode: 3, speed: 0.72, offset: 0.56 },
-      { id: 'a8', kind: 'agent', label: 'AGENT', targetNode: 3, speed: 0.9, offset: 0.81 },
-    ],
-  };
-
-  const stage = document.querySelector<HTMLElement>('[data-cluster-stage]');
-  const svg = document.getElementById('cluster-svg') as SVGSVGElement | null;
-  const progress = stage?.querySelector<HTMLElement>('[data-cluster-progress]') ?? null;
-  const phaseButtons = Array.from(
-    stage?.querySelectorAll<HTMLButtonElement>('[data-cluster-phase]') ?? [],
-  );
-
-  const reduceMotion = () =>
+  const isReduced = () =>
     window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
     document.documentElement.classList.contains('reduce-motion');
 
-  if (stage && svg) {
-    interface BlockEls {
-      g: SVGGElement;
-      rect: SVGRectElement;
-      detail: SVGPathElement;
-      label: SVGTextElement;
+  function drawEvolutionScene(
+    iso: IsoEngine,
+    t: number,
+    stageVal: number,
+  ): void {
+    const pal = getIsoPalette();
+    const accent = pal.accent;
+
+    // Continuous smooth weights across Early (0) -> Modern (1) -> Agentic (2)
+    const wEarly = smooth(1 - clamp01(stageVal));
+    const wModern = smooth(1 - Math.abs(stageVal - 1));
+    const wAgentic = smooth(clamp01(stageVal - 1));
+
+    // 4 Physical GPU Servers on the right (fixed hardware, smoothly morphing utilisation)
+    const srvX = 4.35;
+    const srvW = 1.28;
+    const srvD = 0.96;
+    const srvH = 1.3;
+    const serverYs = [1.85, -0.05, -1.95, -3.85];
+
+    // Left devices:
+    // Slot 0: User Laptop (always present across Early, Modern, Agentic!)
+    // Slot 1: User Laptop (Early & Modern) -> morphs into Robot Agent in Agentic
+    // Slot 2: User Laptop (Modern) -> morphs into Robot Agent in Agentic
+    // Slot 3: User Laptop (Modern) -> morphs into Robot Agent in Agentic
+    const lapX = -2.35;
+    const allLapYs = [1.65, -0.25, -2.15, -4.05];
+
+    // Slot 0: always a human User Laptop
+    drawLaptop(iso, lapX, allLapYs[0]!, t, accent, {
+      scale: 0.78,
+      activity: lerp(0.42, 0.85, clamp01(stageVal * 0.6)),
+      approved: wAgentic * (0.4 + 0.25 * Math.sin(t * 2.4)),
+    });
+
+    // Slot 1: Laptop in Early+Modern, smoothly yields to Robot Agent in Agentic
+    const lap1Alpha = clamp01(wEarly + wModern);
+    if (lap1Alpha > 0.08) {
+      drawLaptop(iso, lapX, allLapYs[1]!, t + 0.7, accent, {
+        scale: 0.78 * (0.55 + 0.45 * lap1Alpha),
+        activity: lerp(0.42, 0.78, wModern) * lap1Alpha,
+      });
+    }
+    if (wAgentic > 0.04) {
+      drawAgentBot(iso, lapX + 0.22, allLapYs[1]! + 0.05, t, accent, wAgentic, 0);
     }
 
-    const conduitLayer = document.createElementNS(NS, 'g');
-    conduitLayer.setAttribute('aria-hidden', 'true');
-    const serverLayer = document.createElementNS(NS, 'g');
-    const labelLayer = document.createElementNS(NS, 'g');
-    labelLayer.setAttribute('aria-hidden', 'true');
-    svg.append(conduitLayer, serverLayer, labelLayer);
+    // Slots 2 & 3: Laptops in Modern, Robot Agents in Agentic
+    [2, 3].forEach((slot) => {
+      if (wModern > 0.08) {
+        drawLaptop(iso, lapX, allLapYs[slot]!, t + slot * 0.7, accent, {
+          scale: 0.78 * (0.55 + 0.45 * wModern),
+          activity: (0.65 + 0.25 * Math.sin(t * 2.2 + slot)) * wModern,
+        });
+      }
+      if (wAgentic > 0.04) {
+        drawAgentBot(iso, lapX + 0.22, allLapYs[slot]! + 0.05, t, accent, wAgentic, slot - 1);
+      }
+    });
 
-    const elements = new Map<string, BlockEls>();
-    const nodeOf = new Map<string, { node: NodeDef; index: number; block: BlockDef }>();
-    const overrides = new Map<string, Role>();
-    const timers = new Map<string, number>();
-    const current = new Map<string, Rect>();
-    let nodeBoxes: Rect[] = [];
-    let wires: WireRuntime[] = [];
-    let busOutWires: { path: SVGPathElement; len: number; dots: SVGCircleElement[]; speed: number; offset: number }[] = [];
+    // Central 2.5D SCHEDULER node (rises smoothly out of the floor as wAgentic increases)
+    const schedX = 1.05;
+    const schedY = -1.45;
+    const schedW = 1.24;
+    const schedD = 1.65;
+    const schedH = 1.05 * wAgentic;
 
-    let phaseIndex = 2; // Start on Agentic for immediate molten-orange focal impact
-    let phase: PhaseId = PHASES[phaseIndex] ?? 'agentic';
-    let width = 0;
-    let height = 0;
-    let serverTop = 104;
-    let serverHeight = 260;
-    let runCursor = 0;
-    let playback: { stop: () => void } | null = null;
+    if (wAgentic > 0.03) {
+      iso.prism(schedX, schedY, 0, schedW, schedD, schedH, {
+        ...pal.chassis,
+        stroke: rgba(accent, (0.55 + 0.35 * wAgentic) * wAgentic),
+        alpha: wAgentic,
+      });
 
-    let auto = !reduceMotion();
-    let hovering = false;
-    let visible = false;
-    let elapsed = 0;
-    let animClock = 0;
-    let lastTs = 0;
-    let rafId = 0;
+      if (wAgentic > 0.3) {
+        iso.panel(schedX, schedY, 0, schedW, schedD, schedH, 'top', {
+          u0: 0.14,
+          u1: 0.86,
+          v0: 0.14,
+          v1: 0.86,
+          fill: pal.panelRecess,
+          stroke: rgba(accent, 0.55 * wAgentic),
+          lw: 1,
+          alpha: wAgentic,
+        });
+        iso.lines(schedX, schedY, 0, schedW, schedD, schedH, 'top', 3, {
+          axis: 'u',
+          u0: 0.24,
+          u1: 0.76,
+          v0: 0.28,
+          v1: 0.72,
+          color: rgba(accent, 0.8 * wAgentic),
+        });
+        iso.dot(schedX, schedY, 0, schedW, schedD, schedH, 'left', 0.25, 0.5, {
+          r: 2.1,
+          fill: pal.green(0.95 * wAgentic),
+        });
+        iso.dot(schedX, schedY, 0, schedW, schedD, schedH, 'left', 0.5, 0.5, {
+          r: 2.1,
+          fill: rgba(accent, 0.95 * wAgentic),
+        });
+        iso.label3D([schedX + schedW * 0.5, schedY - 0.35, schedH + 0.18], 'SCHEDULER', {
+          color: rgba(accent, 0.95 * wAgentic),
+          size: 9.5,
+          align: 'center',
+        });
+      }
+    }
 
-    NODES.forEach((node, index) => {
-      node.blocks.forEach((block) => {
-        nodeOf.set(block.id, { node, index, block });
+    // 4 GPU Servers on the right (smoothly interpolated blade levels & dim across phases)
+    serverYs.forEach((sy, i) => {
+      const earlyLvl = [0, 1, 2, 3].map((b) =>
+        i < 2 && b === 0 ? 0.65 + 0.18 * Math.sin(t * 1.4 + i) : 0.03,
+      );
+      const modernLvl = [0, 1, 2, 3].map((b) =>
+        i < 2
+          ? clamp01(0.9 - 0.12 * Math.sin(t * 5.2 + i + b))
+          : i === 2 && b < 2
+            ? 0.65
+            : 0.04,
+      );
+      const agenticLvl = [0, 1, 2, 3].map((b) =>
+        clamp01(0.58 + 0.38 * Math.abs(Math.sin(t * 2.8 + i * 1.1 + b * 0.85))),
+      );
+
+      const bladeLevels = [0, 1, 2, 3].map((b) =>
+        clamp01(
+          earlyLvl[b]! * wEarly + modernLvl[b]! * wModern + agenticLvl[b]! * wAgentic,
+        ),
+      );
+      const dim =
+        (i >= 2 ? 0.52 : 0) * wEarly + (i === 3 ? 0.45 : 0) * wModern;
+
+      let ledColor: ((lvl: number) => string) | undefined;
+      if (wModern > 0.45 && i < 2) {
+        ledColor = (lvl) => pal.red(0.5 + lvl * 0.5);
+      } else if (wAgentic > 0.45) {
+        ledColor = (lvl) =>
+          (i + Math.floor(t * 0.6)) % 2 === 0
+            ? rgba(accent, 0.45 + lvl * 0.55)
+            : pal.green(0.42 + lvl * 0.55);
+      }
+
+      drawGpuServer(iso, srvX, sy, accent, {
+        w: srvW,
+        d: srvD,
+        h: srvH,
+        blades: 4,
+        bladeLevels,
+        ledColor,
+        dim,
+      });
+
+      const srvLabel =
+        wEarly > 0.5 && i >= 2
+          ? `SERVER 0${i + 1} · IDLE`
+          : wModern > 0.5 && i < 2
+            ? `SERVER 0${i + 1} · CONTENDED`
+            : `SERVER 0${i + 1}`;
+      iso.label3D([srvX + srvW + 0.18, sy + srvD * 0.5, 0.12], srvLabel, {
+        color:
+          wModern > 0.5 && i < 2
+            ? pal.red(0.9)
+            : wEarly > 0.5 && i >= 2
+              ? pal.ink(0.32)
+              : pal.labelMuted,
+        size: 9,
+        align: 'left',
       });
     });
 
-    const canAnimate = () => visible && !document.hidden && !reduceMotion();
-    const canAutoAdvance = () => auto && canAnimate() && !hovering;
+    // Strictly orthogonal (±X / ±Y) optical links with smooth alpha cross-fading
+    const lapPort = (li: number): Vec3 => [lapX + 1.28, allLapYs[li]! + 0.44, 0.04];
+    const srvIn = (si: number): Vec3 => [srvX, serverYs[si]! + srvD * 0.5, 0.04];
 
-    const updateProgress = () => {
-      if (!progress) return;
-      const basePos = phaseIndex / Math.max(1, PHASES.length - 1); // 0, 0.5, 1
-      let ratio = basePos;
-      if (auto && !reduceMotion()) {
-        const sub = Math.min(1, elapsed / CYCLE_MS);
-        if (phaseIndex < PHASES.length - 1) {
-          ratio = basePos + sub * (1 / (PHASES.length - 1));
-        } else {
-          ratio = 1;
+    if (wEarly > 0.03) {
+      [0, 1].forEach((i) => {
+        const p0 = lapPort(i);
+        const p1 = srvIn(i);
+        const midX = 1.2;
+        const path: Vec3[] = [p0, [midX, p0[1], 0.04], [midX, p1[1], 0.04], p1];
+        const prog = ((t * 0.28 + i * 0.45) % 1.35) - 0.15;
+        drawOpticalRail(iso, path, {
+          baseColor: pal.ink(0.22 * wEarly),
+          hotColor: rgba(accent, 0.85 * wEarly),
+          progress: prog >= 0 && prog <= 1 ? prog : -1,
+          tail: 0.25,
+          lw: 1.2,
+          overlay: true,
+          dotRadius: 2.2,
+        });
+      });
+    }
+
+    if (wModern > 0.03) {
+      const busX = 1.65;
+      const targets = [0, 0, 1, 2];
+      [0, 1, 2, 3].forEach((li) => {
+        const p0 = lapPort(li);
+        const p1 = srvIn(targets[li]!);
+        const laneX = busX + (li - 1.5) * 0.22;
+        const path: Vec3[] = [p0, [laneX, p0[1], 0.04], [laneX, p1[1], 0.04], p1];
+        const stalled = li < 3;
+        const prog = stalled
+          ? Math.min(0.68, ((t * 0.42 + li * 0.27) % 1.1) * 0.85)
+          : ((t * 0.32 + 0.2) % 1.2) - 0.1;
+        drawOpticalRail(iso, path, {
+          baseColor: stalled ? pal.red(0.26 * wModern) : pal.ink(0.22 * wModern),
+          hotColor: stalled ? pal.red(0.95 * wModern) : rgba(accent, 0.8 * wModern),
+          progress: prog >= 0 && prog <= 1 ? prog : -1,
+          tail: 0.22,
+          lw: 1.25,
+          overlay: true,
+          dotRadius: stalled ? 2.6 : 2.1,
+        });
+      });
+
+      iso.label3D([busX, 2.55, 0.15], 'BLOCKED · QUEUED', {
+        color: pal.red(0.92 * wModern),
+        size: 9.5,
+        align: 'center',
+      });
+    }
+
+    if (wAgentic > 0.03) {
+      const inBusX = schedX - 0.55;
+      const outBusX = schedX + schedW + 0.55;
+      const schedIn: Vec3 = [schedX, schedY + schedD * 0.5, 0.04];
+      const schedOut: Vec3 = [schedX + schedW, schedY + schedD * 0.5, 0.04];
+
+      [0, 1, 2, 3].forEach((li) => {
+        const p0 = lapPort(li);
+        const path: Vec3[] = [p0, [inBusX, p0[1], 0.04], [inBusX, schedIn[1], 0.04], schedIn];
+        const prog = (t * 0.65 + li * 0.25) % 1;
+        drawOpticalRail(iso, path, {
+          baseColor: pal.ink(0.22 * wAgentic),
+          hotColor: li % 2 === 0 ? rgba(accent, 0.95 * wAgentic) : pal.green(0.92 * wAgentic),
+          progress: prog,
+          tail: 0.34,
+          lw: 1.35,
+          overlay: true,
+          dotRadius: 2.3,
+        });
+      });
+
+      [0, 1, 2, 3].forEach((si) => {
+        const p1 = srvIn(si);
+        const path: Vec3[] = [schedOut, [outBusX, schedOut[1], 0.04], [outBusX, p1[1], 0.04], p1];
+        const prog = (t * 0.72 + si * 0.24) % 1;
+        drawOpticalRail(iso, path, {
+          baseColor: pal.ink(0.22 * wAgentic),
+          hotColor: si % 2 === 0 ? rgba(accent, 0.95 * wAgentic) : pal.green(0.92 * wAgentic),
+          progress: prog,
+          tail: 0.36,
+          lw: 1.4,
+          overlay: true,
+          dotRadius: 2.4,
+        });
+      });
+    }
+
+    // Smooth cross-fading left group label
+    if (wEarly > 0.15) {
+      iso.label3D([lapX + 0.4, allLapYs[0]! + 1.45, 0], '1:1 STATIC BINDING', {
+        color: pal.ink(0.45 * wEarly),
+        size: 9.5,
+        align: 'center',
+      });
+    }
+    if (wModern > 0.15) {
+      iso.label3D([lapX + 0.4, allLapYs[0]! + 1.45, 0], 'UNMANAGED CONTENTION', {
+        color: pal.ink(0.45 * wModern),
+        size: 9.5,
+        align: 'center',
+      });
+    }
+    if (wAgentic > 0.15) {
+      iso.label3D([lapX + 0.4, allLapYs[0]! + 1.45, 0], 'USER & ROBOT AGENTS', {
+        color: pal.ink(0.45 * wAgentic),
+        size: 9.5,
+        align: 'center',
+      });
+    }
+  }
+
+  const track = document.querySelector<HTMLElement>('[data-evolution-track]');
+  const stage = document.querySelector<HTMLElement>('[data-cluster-stage]');
+  const canvas = document.getElementById('evolution-canvas') as HTMLCanvasElement | null;
+  const progress = stage?.querySelector<HTMLElement>('[data-cluster-progress]') ?? null;
+  const phaseButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-cluster-phase]'),
+  );
+
+  if (track && stage && canvas) {
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const iso = new IsoEngine(ctx);
+      let dpr = 1;
+      let gridCanvas: HTMLCanvasElement | null = null;
+      let phaseIndex = 0;
+      let phase: PhaseId = 'early';
+      let targetStage = 0;
+      let smoothStage = 0;
+      let visible = false;
+      let rafId = 0;
+      let lastTs = 0;
+      let elapsed = 0;
+
+      const isScrollDriven = () =>
+        !isReduced() && window.innerWidth >= 1024 && window.innerHeight >= 540;
+
+      const syncButtons = () => {
+        phaseButtons.forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.clusterPhase === phase));
+        });
+      };
+
+      const setPhase = (idx: number) => {
+        phaseIndex = Math.max(0, Math.min(PHASES.length - 1, idx));
+        phase = PHASES[phaseIndex] ?? 'early';
+        syncButtons();
+        if (!isScrollDriven() && progress) {
+          progress.style.transform = `scaleX(${phaseIndex / (PHASES.length - 1)})`;
         }
-      }
-      progress.style.transform = `scaleX(${Math.max(0.002, Math.min(1, ratio)).toFixed(4)})`;
-    };
+      };
 
-    const weightOf = (block: BlockDef, target: PhaseId): number => block.states[target].weight;
-    const baseRole = (block: BlockDef): Role => block.states[phase].role;
-    const effectiveRole = (block: BlockDef): Role => overrides.get(block.id) ?? baseRole(block);
+      const renderFrame = (timeSec: number) => {
+        if (!iso.w || !iso.h) return;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, iso.w, iso.h);
+        if (gridCanvas) ctx.drawImage(gridCanvas, 0, 0, iso.w, iso.h);
+        iso.begin();
+        drawEvolutionScene(iso, timeSec, smoothStage);
+        iso.flush(null);
+      };
 
-    const computeLayout = (w: number, topY: number, h: number, target: PhaseId): { rects: Map<string, Rect>; nodes: Rect[] } => {
-      const rects = new Map<string, Rect>();
-      const nodes: Rect[] = [];
-      const gap = target === 'early' ? 12 : 8;
-      const isNarrow = w < 640;
-      const cols = isNarrow ? 2 : 4;
-      const rows = isNarrow ? 2 : 1;
-      const cellW = (w - gap * (cols - 1)) / cols;
-      const cellH = (h - gap * (rows - 1)) / rows;
+      const layout = () => {
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        iso.w = rect.width;
+        iso.h = rect.height;
 
-      NODES.forEach((node, idx) => {
-        const col = idx % cols;
-        const row = Math.floor(idx / cols);
-        const nx = col * (cellW + gap);
-        const ny = topY + row * (cellH + gap);
-        nodes.push({ x: nx, y: ny, w: cellW, h: cellH });
-
-        const innerRoot = hierarchy<TreeDatum>({
-          id: node.id,
-          children: node.blocks.map((block) => ({
-            id: block.id,
-            weight: weightOf(block, target),
-          })),
-        }).sum((datum) => datum.weight ?? 0);
-
-        const inner = treemap<TreeDatum>()
-          .size([cellW, cellH])
-          .paddingInner(1.5)
-          .paddingOuter(0)
-          .tile(treemapSquarify)(innerRoot);
-
-        (inner.leaves() as HierarchyRectangularNode<TreeDatum>[]).forEach((leaf) => {
-          rects.set(leaf.data.id, {
-            x: nx + leaf.x0,
-            y: ny + leaf.y0,
-            w: leaf.x1 - leaf.x0,
-            h: leaf.y1 - leaf.y0,
-          });
-        });
-      });
-
-      return { rects, nodes };
-    };
-
-    const fractionalPath = (rect: Rect, count: number): string => {
-      if (count < 2) return '';
-      const vertical = rect.w >= rect.h;
-      let d = '';
-      for (let i = 1; i < count; i += 1) {
-        if (vertical) {
-          const x = rect.x + (rect.w * i) / count;
-          d += `M${x.toFixed(2)} ${rect.y.toFixed(2)}V${(rect.y + rect.h).toFixed(2)}`;
-        } else {
-          const y = rect.y + (rect.h * i) / count;
-          d += `M${rect.x.toFixed(2)} ${y.toFixed(2)}H${(rect.x + rect.w).toFixed(2)}`;
+        iso.k = 1;
+        iso.ox = 0;
+        iso.oy = 0;
+        iso.measure();
+        for (const s of [0, 1, 2]) {
+          iso.begin();
+          drawEvolutionScene(iso, 1.2, s);
         }
-      }
-      return d;
-    };
+        iso.stopMeasure();
 
-    const idleChassisPath = (rect: Rect): string => {
-      if (rect.w < 30 || rect.h < 38) return '';
-      let d = '';
-      for (let y = rect.y + 24; y < rect.y + rect.h - 4; y += 8) {
-        d += `M${(rect.x + 6).toFixed(2)} ${y.toFixed(2)}H${(rect.x + rect.w - 6).toFixed(2)}`;
-      }
-      return d;
-    };
+        const { x0, y0, x1, y1 } = iso.box;
+        const padX = Math.max(20, rect.width * 0.04);
+        const padY = 20;
+        const bw = Math.max(1e-3, x1 - x0);
+        const bh = Math.max(1e-3, y1 - y0);
+        const scale = Math.min((rect.width - padX * 2) / bw, (rect.height - padY * 2) / bh);
 
-    const applyRect = (id: string, rect: Rect) => {
-      const els = elements.get(id);
-      if (!els) return;
-      els.rect.setAttribute('x', rect.x.toFixed(2));
-      els.rect.setAttribute('y', rect.y.toFixed(2));
-      els.rect.setAttribute('width', Math.max(0, rect.w).toFixed(2));
-      els.rect.setAttribute('height', Math.max(0, rect.h).toFixed(2));
-      els.label.setAttribute('x', (rect.x + 7).toFixed(2));
-      els.label.setAttribute('y', (rect.y + 7).toFixed(2));
-      const showLabel = rect.w >= 46 && rect.h >= 22;
-      els.label.style.opacity = showLabel ? '1' : '0';
-      const visibleRect = rect.w > 0.5 && rect.h > 0.5;
-      els.g.style.display = visibleRect ? '' : 'none';
-      els.g.setAttribute('tabindex', visibleRect && phase === 'agentic' ? '0' : '-1');
-      els.g.setAttribute('aria-hidden', String(!visibleRect));
-    };
+        iso.k = scale;
+        iso.ox = padX + (rect.width - padX * 2 - bw * scale) * 0.5 - x0 * scale;
+        iso.oy = padY + (rect.height - padY * 2 - bh * scale) * 0.5 - y0 * scale;
 
-    const updateDetails = () => {
-      NODES.forEach((node) => {
-        node.blocks.forEach((block) => {
-          const els = elements.get(block.id);
-          const rect = current.get(block.id);
-          if (!els || !rect) return;
-          const role = effectiveRole(block);
-          const fractional = role === 'TRAIN' || role === 'WORKSPACE' || role === 'AGENT';
-
-          els.detail.setAttribute(
-            'd',
-            phase === 'early' && role === 'IDLE'
-              ? idleChassisPath(rect)
-              : fractional && phase === 'agentic'
-                ? fractionalPath(rect, Math.max(2, Math.round(weightOf(block, 'agentic'))))
-                : '',
-          );
-        });
-      });
-    };
-
-    const rebuildConduits = () => {
-      conduitLayer.replaceChildren();
-      labelLayer.replaceChildren();
-      wires = [];
-      busOutWires = [];
-      if (!width || nodeBoxes.length < 4) return;
-
-      const actors = ACTORS_BY_PHASE[phase];
-      const isNarrow = width < 640;
-      const chipH = 24;
-      const chipY = 6;
-      const busY = 58;
-      const busH = 22;
-
-      // Server captions directly above each server column (desktop single-row)
-      if (!isNarrow) {
-        nodeBoxes.forEach((nb, i) => {
-          const tag = document.createElementNS(NS, 'text');
-          tag.setAttribute('class', 'server-tag');
-          tag.setAttribute('x', (nb.x + 2).toFixed(1));
-          tag.setAttribute('y', (nb.y - 6).toFixed(1));
-          tag.textContent = NODES[i]?.label ?? '';
-          labelLayer.append(tag);
-        });
-      }
-
-      // Optional Heph scheduler bus in Agentic phase
-      if (phase === 'agentic') {
-        const busRect = document.createElementNS(NS, 'rect');
-        busRect.setAttribute('x', '0');
-        busRect.setAttribute('y', String(busY));
-        busRect.setAttribute('width', String(width));
-        busRect.setAttribute('height', String(busH));
-        busRect.setAttribute('class', 'bus-bar');
-        conduitLayer.append(busRect);
-
-        const busText = document.createElementNS(NS, 'text');
-        busText.setAttribute('x', (width * 0.5).toFixed(1));
-        busText.setAttribute('y', (busY + busH * 0.5).toFixed(1));
-        busText.setAttribute('class', 'bus-label');
-        busText.textContent = 'SCHEDULER';
-        conduitLayer.append(busText);
-      }
-
-      // Compute actor chip centers
-      const maxChipW = isNarrow ? 58 : 74;
-      const spacing = width / actors.length;
-      const chipW = Math.min(maxChipW, Math.max(42, spacing - 8));
-
-      actors.forEach((actor, idx) => {
-        const targetBox = nodeBoxes[actor.targetNode] ?? nodeBoxes[0]!;
-        const ax =
-          phase === 'early' && !isNarrow
-            ? targetBox.x + targetBox.w * 0.5
-            : spacing * (idx + 0.5);
-        const startY = chipY + chipH;
-
-        let d = '';
-        let stateAttr = 'idle';
-        if (phase === 'early') {
-          const tx = targetBox.x + targetBox.w * 0.5;
-          const ty = targetBox.y;
-          const midY = (startY + ty) * 0.5;
-          d = `M${ax.toFixed(1)} ${startY} C ${ax.toFixed(1)} ${midY.toFixed(1)}, ${tx.toFixed(1)} ${midY.toFixed(1)}, ${tx.toFixed(1)} ${ty.toFixed(1)}`;
-        } else if (phase === 'now') {
-          const offsetX = ((idx % 2) - 0.5) * Math.min(34, targetBox.w * 0.22);
-          const tx = targetBox.x + targetBox.w * 0.5 + offsetX;
-          const ty = targetBox.y;
-          const midY = startY + (ty - startY) * 0.52;
-          d = `M${ax.toFixed(1)} ${startY} C ${ax.toFixed(1)} ${midY.toFixed(1)}, ${tx.toFixed(1)} ${midY.toFixed(1)}, ${tx.toFixed(1)} ${ty.toFixed(1)}`;
-          stateAttr = actor.blocked ? 'blocked' : 'idle';
-        } else {
-          // Into Heph scheduler bus
-          d = `M${ax.toFixed(1)} ${startY} L ${ax.toFixed(1)} ${busY}`;
-          stateAttr = 'heph';
-        }
-
-        const path = document.createElementNS(NS, 'path');
-        path.setAttribute('d', d);
-        path.setAttribute('class', 'conduit-line');
-        path.setAttribute('data-state', stateAttr);
-        conduitLayer.append(path);
-
-        // Moving pulses on this wire
-        const dotCount = phase === 'early' ? 1 : phase === 'now' && actor.blocked ? 2 : 1;
-        const dots: SVGCircleElement[] = [];
-        for (let k = 0; k < dotCount; k += 1) {
-          const dot = document.createElementNS(NS, 'circle');
-          dot.setAttribute('r', phase === 'now' && actor.blocked ? '2.6' : '2.4');
-          dot.setAttribute(
-            'fill',
-            phase === 'now' && actor.blocked
-              ? 'var(--state-deny)'
-              : 'var(--accent)',
-          );
-          conduitLayer.append(dot);
-          dots.push(dot);
-        }
-
-        wires.push({
-          path,
-          len: path.getTotalLength(),
-          dots,
-          actor,
-        });
-
-        // Draw actor chip on top of wire start
-        const rect = document.createElementNS(NS, 'rect');
-        rect.setAttribute('x', (ax - chipW * 0.5).toFixed(1));
-        rect.setAttribute('y', String(chipY));
-        rect.setAttribute('width', chipW.toFixed(1));
-        rect.setAttribute('height', String(chipH));
-        rect.setAttribute('class', 'actor-box');
-        rect.setAttribute('data-kind', actor.kind);
-        conduitLayer.append(rect);
-
-        const text = document.createElementNS(NS, 'text');
-        text.setAttribute('x', ax.toFixed(1));
-        text.setAttribute('y', (chipY + chipH * 0.5).toFixed(1));
-        text.setAttribute('class', 'actor-label');
-        text.setAttribute('data-kind', actor.kind);
-        text.textContent = isNarrow ? (actor.kind === 'agent' ? 'AGT' : 'USR') : actor.label;
-        conduitLayer.append(text);
-      });
-
-      // Fan-out rails from Heph bus into every server (2 fractional streams per server)
-      if (phase === 'agentic') {
-        nodeBoxes.forEach((nb, i) => {
-          [-0.22, 0.22].forEach((frac, j) => {
-            const tx = nb.x + nb.w * (0.5 + frac);
-            const path = document.createElementNS(NS, 'path');
-            path.setAttribute('d', `M${tx.toFixed(1)} ${busY + busH} L ${tx.toFixed(1)} ${nb.y.toFixed(1)}`);
-            path.setAttribute('class', 'conduit-line');
-            path.setAttribute('data-state', 'heph');
-            conduitLayer.append(path);
-
-            const dot = document.createElementNS(NS, 'circle');
-            dot.setAttribute('r', '2.5');
-            dot.setAttribute('fill', 'var(--accent)');
-            conduitLayer.append(dot);
-
-            busOutWires.push({
-              path,
-              len: path.getTotalLength(),
-              dots: [dot],
-              speed: 0.95 + ((i + j) % 3) * 0.14,
-              offset: (i * 0.23 + j * 0.47) % 1,
-            });
-          });
-        });
-      }
-
-      updateParticles(animClock);
-    };
-
-    const updateParticles = (tSec: number) => {
-      const staticFrame = reduceMotion();
-      wires.forEach((w, idx) => {
-        if (w.len <= 0) return;
-        w.dots.forEach((dot, k) => {
-          if (phase === 'early') {
-            // Only 1 user at a time trickles a slow request; others stay dormant
-            const activeSlot = Math.floor(tSec * 0.45) % 4;
-            const localU = (tSec * 0.45) % 1;
-            const isLit = staticFrame ? idx === 0 : idx === activeSlot;
-            const u = staticFrame ? 0.52 : localU;
-            const pt = w.path.getPointAtLength(u * w.len);
-            dot.setAttribute('cx', pt.x.toFixed(1));
-            dot.setAttribute('cy', pt.y.toFixed(1));
-            dot.setAttribute('opacity', isLit ? String(Math.sin(Math.PI * u) * 0.95) : '0.12');
-          } else if (phase === 'now' && w.actor.blocked) {
-            // Stalled queue: pulses approach ~70% then bounce/stall near the server intake
-            const raw = staticFrame ? 0.62 + k * 0.14 : (tSec * w.actor.speed + w.actor.offset + k * 0.42) % 1;
-            const stalledU = raw < 0.65 ? raw : 0.65 - (raw - 0.65) * 0.35;
-            const pt = w.path.getPointAtLength(Math.max(0.05, Math.min(0.86, stalledU)) * w.len);
-            dot.setAttribute('cx', pt.x.toFixed(1));
-            dot.setAttribute('cy', pt.y.toFixed(1));
-            dot.setAttribute('opacity', '0.92');
-          } else {
-            const u = staticFrame ? 0.55 : (tSec * w.actor.speed + w.actor.offset + k * 0.5) % 1;
-            const pt = w.path.getPointAtLength(u * w.len);
-            dot.setAttribute('cx', pt.x.toFixed(1));
-            dot.setAttribute('cy', pt.y.toFixed(1));
-            dot.setAttribute('opacity', String(0.25 + Math.sin(Math.PI * u) * 0.75));
-          }
-        });
-      });
-
-      busOutWires.forEach((w) => {
-        if (w.len <= 0) return;
-        w.dots.forEach((dot) => {
-          const u = staticFrame ? 0.5 : (tSec * w.speed + w.offset) % 1;
-          const pt = w.path.getPointAtLength(u * w.len);
-          dot.setAttribute('cx', pt.x.toFixed(1));
-          dot.setAttribute('cy', pt.y.toFixed(1));
-          dot.setAttribute('opacity', String(0.35 + Math.sin(Math.PI * u) * 0.65));
-        });
-      });
-    };
-
-    const syncBlock = (block: BlockDef) => {
-      const els = elements.get(block.id);
-      const info = nodeOf.get(block.id);
-      if (!els || !info) return;
-
-      const role = effectiveRole(block);
-      els.g.setAttribute('data-role', role);
-      els.g.setAttribute('aria-label', `${role} on server ${info.index + 1}`);
-      els.g.setAttribute('aria-pressed', overrides.has(block.id) ? 'true' : 'false');
-      const interactive =
-        phase === 'agentic' &&
-        (role === 'IDLE' || role === 'TRAIN' || role === 'WORKSPACE' || role === 'AGENT');
-      els.g.style.cursor = interactive ? 'pointer' : 'default';
-      els.g.setAttribute('role', phase === 'agentic' ? 'button' : 'img');
-      els.label.textContent = role;
-    };
-
-    const syncButtons = () => {
-      phaseButtons.forEach((button, idx) => {
-        button.setAttribute('aria-pressed', String(button.dataset.clusterPhase === phase));
-        button.setAttribute('data-passed', String(idx <= phaseIndex));
-      });
-    };
-
-    const clearOverrides = () => {
-      overrides.clear();
-      timers.forEach((timer) => window.clearTimeout(timer));
-      timers.clear();
-    };
-
-    const animateTo = (target: Map<string, Rect>, duration = 0.52) => {
-      playback?.stop();
-      const from = new Map(current);
-
-      if (duration === 0 || reduceMotion()) {
-        target.forEach((rect, id) => applyRect(id, rect));
-        current.clear();
-        target.forEach((rect, id) => current.set(id, rect));
-        updateDetails();
-        return;
-      }
-
-      playback = animate(0, 1, {
-        duration,
-        ease: EASE,
-        onUpdate: (t: number) => {
-          target.forEach((to, id) => {
-            const start = from.get(id) ?? to;
-            const rect: Rect = {
-              x: start.x + (to.x - start.x) * t,
-              y: start.y + (to.y - start.y) * t,
-              w: start.w + (to.w - start.w) * t,
-              h: start.h + (to.h - start.h) * t,
-            };
-            current.set(id, rect);
-            applyRect(id, rect);
-          });
-          updateDetails();
-        },
-        onComplete: () => {
-          current.clear();
-          target.forEach((rect, id) => current.set(id, rect));
-          updateDetails();
-        },
-      });
-    };
-
-    const setPhase = (index: number) => {
-      phaseIndex = (index + PHASES.length) % PHASES.length;
-      phase = PHASES[phaseIndex] ?? 'agentic';
-      clearOverrides();
-      syncButtons();
-      NODES.forEach((node) => node.blocks.forEach(syncBlock));
-      const layout = computeLayout(width, serverTop, serverHeight, phase);
-      nodeBoxes = layout.nodes;
-      rebuildConduits();
-      animateTo(layout.rects);
-      elapsed = 0;
-      updateProgress();
-    };
-
-    const activate = (block: BlockDef) => {
-      if (phase !== 'agentic') return;
-      const timer = timers.get(block.id);
-      if (timer !== undefined) {
-        window.clearTimeout(timer);
-        timers.delete(block.id);
-      }
-
-      if (overrides.has(block.id)) {
-        overrides.delete(block.id);
-        syncBlock(block);
-        return;
-      }
-
-      const role = effectiveRole(block);
-      if (role === 'IDLE') {
-        const nextRole = RUN_ROLES[runCursor % RUN_ROLES.length] ?? 'TRAIN';
-        runCursor += 1;
-        overrides.set(block.id, nextRole);
-        timers.set(
-          block.id,
-          window.setTimeout(() => {
-            overrides.delete(block.id);
-            timers.delete(block.id);
-            syncBlock(block);
-          }, COOL_MS),
+        const c0 = iso.ground(0, 0);
+        const c1 = iso.ground(rect.width, 0);
+        const c2 = iso.ground(rect.width, rect.height);
+        const c3 = iso.ground(0, rect.height);
+        gridCanvas = buildFloorGrid(
+          iso,
+          dpr,
+          Math.min(c0[0], c1[0], c2[0], c3[0]),
+          Math.min(c0[1], c1[1], c2[1], c3[1]),
+          Math.max(c0[0], c1[0], c2[0], c3[0]),
+          Math.max(c0[1], c1[1], c2[1], c3[1]),
+          getIsoPalette().gridColor,
         );
-      } else if (role === 'TRAIN' || role === 'WORKSPACE' || role === 'AGENT') {
-        overrides.set(block.id, 'IDLE');
-      } else {
-        return;
-      }
 
-      syncBlock(block);
-    };
+        renderFrame(isReduced() ? 1.2 : elapsed);
+      };
 
-    NODES.forEach((node, index) => {
-      node.blocks.forEach((block) => {
-        const g = document.createElementNS(NS, 'g');
-        g.setAttribute('data-block', block.id);
-        g.setAttribute('tabindex', '-1');
-        g.setAttribute('role', 'img');
-        g.setAttribute('aria-label', `Slice on server ${index + 1}`);
+      const syncFromScroll = () => {
+        if (!isScrollDriven()) return;
+        const rect = track.getBoundingClientRect();
+        const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
+        const ratio = clamp01(-rect.top / scrollable);
+        targetStage = ratio * 2;
+        const nextIdx = Math.round(targetStage);
+        if (nextIdx !== phaseIndex) setPhase(nextIdx);
+        if (progress) progress.style.transform = `scaleX(${ratio.toFixed(4)})`;
+      };
 
-        const rect = document.createElementNS(NS, 'rect');
-        rect.setAttribute('class', 'slice-rect');
+      const tick = (ts: number) => {
+        rafId = 0;
+        const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0;
+        lastTs = ts;
 
-        const detail = document.createElementNS(NS, 'path');
-        detail.setAttribute('class', 'slice-detail');
-
-        const label = document.createElementNS(NS, 'text');
-        label.setAttribute('class', 'slice-label');
-
-        g.append(rect, detail, label);
-        serverLayer.append(g);
-
-        elements.set(block.id, { g, rect, detail, label });
-
-        g.addEventListener('pointerenter', () => {
-          g.setAttribute('data-hover', 'true');
-        });
-
-        g.addEventListener('pointerleave', () => {
-          g.removeAttribute('data-hover');
-        });
-
-        g.addEventListener('click', () => activate(block));
-
-        g.addEventListener('keydown', (event) => {
-          if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault();
-            activate(block);
-          }
-        });
-      });
-    });
-
-    const measure = () => {
-      const w = Math.max(280, stage.clientWidth);
-      const topY = w < 640 ? 96 : 108;
-      const vhTarget = Math.round(window.innerHeight * 0.42);
-      const sh = Math.round(Math.max(220, Math.min(460, Math.max(w * 0.22, vhTarget))));
-      const h = topY + sh;
-      if (w === width && h === height) return;
-      width = w;
-      serverTop = topY;
-      serverHeight = sh;
-      height = h;
-      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-      svg.setAttribute('height', String(h));
-      const layout = computeLayout(w, serverTop, serverHeight, phase);
-      nodeBoxes = layout.nodes;
-      rebuildConduits();
-      animateTo(layout.rects, 0);
-    };
-
-    const tick = (ts: number) => {
-      rafId = 0;
-      const dt = lastTs ? Math.min(100, ts - lastTs) : 0;
-      lastTs = ts;
-
-      if (canAnimate()) {
-        animClock += dt / 1000;
-        updateParticles(animClock);
-
-        if (canAutoAdvance()) {
+        if (visible && !document.hidden && !isReduced()) {
           elapsed += dt;
-          if (elapsed >= CYCLE_MS) {
-            setPhase(phaseIndex + 1);
-          } else {
-            updateProgress();
-          }
+          const k = 1 - Math.exp(-8.5 * dt);
+          smoothStage += (targetStage - smoothStage) * k;
+          renderFrame(elapsed);
+          rafId = window.requestAnimationFrame(tick);
         }
+      };
+
+      const start = () => {
+        if (rafId || !visible || document.hidden || isReduced()) return;
+        lastTs = 0;
         rafId = window.requestAnimationFrame(tick);
-      }
-    };
+      };
 
-    const schedule = () => {
-      if (rafId || !canAnimate()) return;
-      lastTs = 0;
-      rafId = window.requestAnimationFrame(tick);
-    };
-
-    phaseButtons.forEach((button) => {
-      button.addEventListener('click', () => {
-        const next = button.dataset.clusterPhase as PhaseId | undefined;
-        if (!next) return;
-        auto = false;
-        if (next !== phase) setPhase(PHASES.indexOf(next));
-        else updateProgress();
-      });
-    });
-
-    stage.addEventListener('pointerenter', () => {
-      hovering = true;
-    });
-
-    stage.addEventListener('pointerleave', () => {
-      hovering = false;
-      schedule();
-    });
-
-    window.addEventListener('heph:replay-cluster', () => {
-      auto = true;
-      setPhase(0);
-      schedule();
-    });
-
-    new IntersectionObserver(
-      ([entry]) => {
-        visible = entry?.isIntersecting ?? false;
-        if (visible) schedule();
-      },
-      { threshold: 0.15 },
-    ).observe(stage);
-
-    document.addEventListener('visibilitychange', () => {
-      schedule();
-    });
-
-    new MutationObserver(() => {
-      if (reduceMotion()) {
+      const stop = () => {
         if (rafId) {
           window.cancelAnimationFrame(rafId);
           rafId = 0;
         }
-        updateProgress();
-        updateParticles(animClock);
-      } else {
-        schedule();
-      }
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      };
 
-    new ResizeObserver(measure).observe(stage);
-    window.addEventListener('resize', measure, { passive: true });
-    measure();
-    syncButtons();
-    NODES.forEach((node) => node.blocks.forEach(syncBlock));
-    updateProgress();
+      phaseButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.clusterPhase as PhaseId | undefined;
+          if (!next) return;
+          const idx = PHASES.indexOf(next);
+          if (isScrollDriven()) {
+            const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
+            const targets = [0.02, 0.5, 0.98];
+            window.scrollTo({
+              top: track.offsetTop + scrollable * (targets[idx] ?? 0),
+              behavior: 'smooth',
+            });
+            return;
+          }
+          setPhase(idx);
+          targetStage = idx;
+          smoothStage = idx;
+          renderFrame(isReduced() ? 1.2 : elapsed);
+        });
+      });
+
+      window.addEventListener('scroll', syncFromScroll, { passive: true });
+      window.addEventListener('heph:replay-cluster', () => {
+        if (isScrollDriven()) {
+          window.scrollTo({ top: track.offsetTop, behavior: 'smooth' });
+        } else {
+          setPhase(0);
+          targetStage = 0;
+          smoothStage = 0;
+          renderFrame(isReduced() ? 1.2 : elapsed);
+        }
+      });
+
+      new ResizeObserver(layout).observe(canvas);
+      window.addEventListener('resize', layout, { passive: true });
+      new IntersectionObserver(
+        ([entry]) => {
+          visible = entry?.isIntersecting ?? false;
+          if (visible) {
+            if (isReduced()) {
+              smoothStage = phaseIndex;
+              renderFrame(1.2);
+            } else {
+              start();
+            }
+          } else {
+            stop();
+          }
+        },
+        { threshold: 0.05 },
+      ).observe(track);
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stop();
+        else start();
+      });
+
+      new MutationObserver(() => {
+        layout();
+        if (isReduced()) stop();
+        else start();
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+      setPhase(0);
+      syncFromScroll();
+      layout();
+    }
   }
 </script>

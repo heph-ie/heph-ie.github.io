@@ -626,3 +626,93 @@ export function drawModelRack(
     topCenter: [ox + w * 0.5, oy + d * 0.5, h],
   };
 }
+
+/** Crisp architectural 2.5D isometric Robot Agent (shared across System & Evolution) */
+export function drawAgentBot(
+  iso: IsoEngine,
+  ox: number,
+  oy: number,
+  t: number,
+  accent: [number, number, number],
+  alpha: number,
+  variant: number,
+  scale = 1,
+): void {
+  if (alpha <= 0.02) return;
+  const pal = getIsoPalette();
+  const a = clamp01(alpha);
+  const s = scale;
+  const bob = Math.sin(t * 2.6 + variant * 1.9) * 0.035 * s;
+  const isOrange = variant % 2 === 0;
+  const eyeCol = isOrange ? rgba(accent, 0.96 * a) : pal.green(0.96 * a);
+  const strokeCol = isOrange ? rgba(accent, 0.55 * a) : pal.green(0.55 * a);
+
+  iso.prism(ox + 0.06 * s, oy + 0.06 * s, 0, 0.72 * s, 0.72 * s, 0.06 * s, {
+    ...pal.chassisDark,
+    alpha: a * 0.85,
+  });
+
+  const z0 = (0.08 + bob * 0.5) * s;
+  iso.prism(ox + 0.14 * s, oy + 0.16 * s, z0, 0.56 * s, 0.52 * s, 0.36 * s, {
+    ...pal.chassis,
+    stroke: pal.ink(0.32 * a),
+    alpha: a,
+  });
+  iso.dot(ox + 0.14 * s, oy + 0.16 * s, z0, 0.56 * s, 0.52 * s, 0.36 * s, 'right', 0.5, 0.5, {
+    r: 1.9 * s,
+    fill: eyeCol,
+    alpha: a,
+  });
+
+  iso.prism(ox + 0.31 * s, oy + 0.31 * s, z0 + 0.36 * s, 0.22 * s, 0.22 * s, 0.08 * s, {
+    ...pal.chassisDark,
+    alpha: a,
+  });
+
+  const hz = z0 + 0.44 * s + bob * 0.5;
+  const hw = 0.68 * s;
+  const hd = 0.62 * s;
+  const hh = 0.48 * s;
+  const hx = ox + 0.08 * s;
+  const hy = oy + 0.11 * s;
+  iso.prism(hx, hy, hz, hw, hd, hh, {
+    ...pal.chassis,
+    stroke: strokeCol,
+    alpha: a,
+  });
+
+  iso.panel(hx, hy, hz, hw, hd, hh, 'right', {
+    u0: 0.12,
+    u1: 0.88,
+    v0: 0.28,
+    v1: 0.76,
+    fill: pal.panelRecess,
+    stroke: strokeCol,
+    lw: 0.9,
+    alpha: a,
+  });
+
+  const blink = Math.sin(t * 0.9 + variant * 2.7) > 0.96 ? 0.35 : 1;
+  iso.dot(hx, hy, hz, hw, hd, hh, 'right', 0.34, 0.52, {
+    r: 1.9 * s * blink,
+    fill: eyeCol,
+    alpha: a,
+  });
+  iso.dot(hx, hy, hz, hw, hd, hh, 'right', 0.66, 0.52, {
+    r: 1.9 * s * blink,
+    fill: eyeCol,
+    alpha: a,
+  });
+
+  const antX = hx + hw * 0.5;
+  const antY = hy + hd * 0.5;
+  const antTop: Vec3 = [antX, antY, hz + hh + 0.24 * s];
+  iso.polyLine3D(
+    [
+      [antX, antY, hz + hh],
+      antTop,
+    ],
+    { color: pal.ink(0.45 * a), lw: 1.05, alpha: a },
+  );
+  iso.glowDot3D(antTop, 1.9 * s, eyeCol, { halo: a > 0.5, alpha: a });
+}

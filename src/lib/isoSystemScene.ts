@@ -1,6 +1,7 @@
 import { IsoEngine, pulseWindow, rgba, smooth, type Vec3 } from './isoEngine';
 import {
   clamp01,
+  drawAgentBot,
   drawGpuServer,
   drawLaptop,
   drawModelRack,
@@ -96,6 +97,28 @@ export function drawCompleteSystem(
     approved: wbApproved * wWb,
   });
 
+  // Dynamic autonomous Robot Agents scaling in & out beside Workbench
+  const agentSlots: Array<{ ox: number; oy: number; vis: number; variant: number }> = [
+    {
+      ox: lapOx - 0.15,
+      oy: lapOy - 1.38,
+      vis: smooth(clamp01(0.55 + 0.85 * Math.sin(t * 0.34 + 0.8))),
+      variant: 0,
+    },
+    {
+      ox: lapOx + 0.92,
+      oy: lapOy - 1.38,
+      vis: smooth(clamp01(0.32 + 0.92 * Math.sin(t * 0.27 + 3.4))),
+      variant: 1,
+    },
+  ];
+
+  agentSlots.forEach((ag) => {
+    if (ag.vis > 0.04) {
+      drawAgentBot(iso, ag.ox, ag.oy, t, accent, ag.vis * wWb, ag.variant, 0.82);
+    }
+  });
+
   if (activeChapter === 'hephaestus' || activeChapter === 'workbench') {
     iso.label3D([lapOx + 0.88, lapOy - 0.38, 1.24], 'WORKBENCH', {
       color: activeChapter === 'workbench' ? rgba(accent, 0.95) : pal.labelMuted,
@@ -105,22 +128,43 @@ export function drawCompleteSystem(
     });
   }
 
-  // 2. CORE: 3x 4U GPU CLUSTER
+  // 2. CORE: Elastic GPU CLUSTER (2 core nodes + 1 elastic node scaling up/down organically)
   const wCl = weights.cluster;
   const gpuXs = [1.2, 2.95, 4.7];
   const gpuY = 0.1;
+  const elasticVis = smooth(clamp01(0.45 + 0.95 * Math.sin(t * 0.23 + 1.1)));
   const gpuPorts = gpuXs.map((gx, i) => {
+    const isElastic = i === 2;
+    const vis = isElastic ? elasticVis : 1;
     const baseAct = 0.24 + pulseWindow(t, 0.7 + i * 0.55, 3.2, 5.6) * 0.76;
     const bladeLevels = [0, 1, 2, 3].map((b) =>
-      clamp01(Math.max(baseAct * 0.35, pulseWindow(t, 0.5 + i * 0.5 + b * 0.35, 2.4, 5.6)) * wCl),
+      clamp01(
+        Math.max(baseAct * 0.35, pulseWindow(t, 0.5 + i * 0.5 + b * 0.35, 2.4, 5.6)) * wCl * vis,
+      ),
     );
+    if (isElastic && vis < 0.92) {
+      iso.polyLine3D(
+        [
+          [gx, gpuY, 0.02],
+          [gx + 1.38, gpuY, 0.02],
+          [gx + 1.38, gpuY + 1.04, 0.02],
+          [gx, gpuY + 1.04, 0.02],
+          [gx, gpuY, 0.02],
+        ],
+        {
+          color: rgba(accent, 0.28 * (1 - vis) * wCl),
+          lw: 0.9,
+          dash: [4, 4],
+        },
+      );
+    }
     return drawGpuServer(iso, gx, gpuY, accent, {
       w: 1.38,
       d: 1.04,
-      h: 1.38,
+      h: Math.max(0.18, 1.38 * vis),
       blades: 4,
       bladeLevels,
-      dim: dimOf(wCl) * 0.72,
+      dim: Math.max(dimOf(wCl) * 0.72, (1 - vis) * 0.85),
     });
   });
 
