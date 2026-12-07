@@ -3,7 +3,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  site: 'https://heph-ie.github.io',
+  site: 'https://www.heph.ie',
   output: 'static',
   integrations: [sitemap()],
   build: {
