@@ -328,11 +328,19 @@ export function drawCompleteSystem(
   const evalGrow = smooth(clamp01((evU - 0.06) / 0.44));
   const evalSettle = smooth(clamp01((evU - 0.52) / 0.14));
   const promoteP = travel(evU, 0.64, 0.24);
-  const winner = 2;
+  const evCycle = Math.floor(t / 9.0);
+  const winner =
+    evCycle <= 0
+      ? 2
+      : Math.abs(Math.floor(Math.sin(evCycle * 12.9898 + 4.1414) * 43758.5453)) % 4;
 
   const evOx = 1.2;
   const evOy = 2.95;
-  const scoreTargets = [0.64, 0.92, 1.48, 0.78];
+  const runnerUps = [0.64, 0.92, 0.78];
+  let rIdx = 0;
+  const scoreTargets = [0, 1, 2, 3].map((i) =>
+    i === winner ? 1.48 : (runnerUps[rIdx++] ?? 0.72),
+  );
   let winPort: Vec3 = [3.14, evOy + 1.56, 0.04];
 
   scoreTargets.forEach((targetH, idx) => {

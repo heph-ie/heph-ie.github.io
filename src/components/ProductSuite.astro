@@ -5,13 +5,23 @@ const flagship = products.find((product) => product.featured);
 ---
 
 <section
-  class="parallax-layer parallax-layer-suite relative z-20 bg-[var(--bg-void)] lg:h-[420vh]"
-  data-parallax-layer="suite"
+  class="parallax-layer parallax-layer-system relative z-0 lg:h-[380vh] bg-[var(--bg-void)]"
+  data-parallax-layer="system"
   data-system-track
 >
-  <div class="relative overflow-hidden lg:sticky lg:top-0 lg:h-[100dvh] lg:flex lg:flex-col lg:justify-center py-20 sm:py-24 lg:py-0">
-    {/* Full-bleed 100vw x 100dvh living 2.5D system backdrop on desktop; clean top canvas on mobile */}
-    <div class="w-full h-[22rem] sm:h-[27rem] lg:absolute lg:inset-0 lg:h-full" data-parallax-stage>
+  <div class="relative flex flex-col overflow-hidden lg:block lg:sticky lg:top-0 lg:h-[100dvh] pt-24 pb-16 sm:pt-28 sm:pb-20 lg:py-0">
+    {/* Opening Hero living infinite-canvas dot matrix (fades to pure solid background as scroll tour begins) */}
+    <canvas
+      class="pointer-events-none absolute inset-0 block w-full h-full"
+      data-hero-bg
+      aria-hidden="true"
+    ></canvas>
+
+    {/* Full-bleed 100vw x 100dvh living 2.5D Hephaestus system canvas */}
+    <div
+      class="order-2 w-full h-[22rem] sm:h-[27rem] mt-8 lg:mt-0 lg:absolute lg:inset-0 lg:h-full"
+      data-parallax-stage
+    >
       <canvas
         id="heph-system-canvas"
         class="block w-full h-full select-none"
@@ -20,21 +30,70 @@ const flagship = products.find((product) => product.featured);
       ></canvas>
     </div>
 
-    {/* Subtle left gradient veil on desktop so floating typography stays crisp over the full-bleed 2.5D canvas */}
+    {/* Centered Opening Hero Header (visible at scrollY = 0, fades out smoothly as scroll zoom begins) */}
     <div
-      class="pointer-events-none hidden lg:block absolute inset-y-0 left-0 w-[44vw] max-w-[660px] z-[5] suite-left-veil"
+      class="order-1 relative z-10 lg:absolute lg:inset-x-0 lg:top-0 lg:pt-[clamp(4.75rem,8vh,6.75rem)] pointer-events-none"
+      data-hero-intro
+    >
+      <div class="container-shell" data-parallax-fg>
+        <div class="max-w-4xl mx-auto text-center pointer-events-auto" data-keep-clear>
+          <h1 class="t-hero text-[var(--text-primary)]">
+            The forge for autonomous intelligence
+          </h1>
+
+          <p class="mt-4 t-body text-[var(--text-secondary)] max-w-xl mx-auto">
+            Agents write code at machine speed, your infrastructure should keep up
+          </p>
+
+          {flagship && (
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-4">
+              {flagship.command && (
+                <div class="inline-flex items-center gap-4 border border-[var(--border-hairline)] bg-[var(--surface-code)] px-4 py-2.5 font-mono-tech t-meta">
+                  <code class="text-[var(--text-primary)] whitespace-nowrap">
+                    <span class="text-[var(--accent)] mr-2">$</span>{flagship.command}
+                  </code>
+                  <button
+                    type="button"
+                    class="copy-trigger press text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 transition-colors duration-150"
+                    data-copy={flagship.command}
+                  >
+                    Copy
+                  </button>
+                </div>
+              )}
+
+              {flagship.repoUrl && (
+                <a
+                  href={flagship.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 font-mono-tech t-meta text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors duration-150"
+                >
+                  <span>GitHub</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+
+    {/* Left gradient veil for desktop zoom chapters (fades in as tour engages) */}
+    <div
+      class="pointer-events-none hidden lg:block absolute inset-y-0 left-0 w-[42vw] max-w-[620px] z-[5] suite-left-veil"
+      data-tour-veil
       aria-hidden="true"
     ></div>
 
-    {/* Floating editorial stepper + CLI anchored cleanly inside the fluid container shell */}
-    <div class="container-shell relative z-10 mt-8 lg:mt-0 lg:pt-12 pointer-events-none">
-      <div class="lg:w-[360px] xl:w-[410px] pointer-events-auto" data-suite-panel data-parallax-fg>
-        <h2 class="t-section text-[var(--text-primary)]">
-          Try Now
-        </h2>
-
+    {/* Left Editorial 5-Chapter Stepper (desktop: fades in during scroll tour; mobile: visible below canvas) */}
+    <div
+      class="order-3 container-shell relative z-10 mt-8 lg:mt-0 lg:absolute lg:inset-0 lg:flex lg:items-center lg:pt-12 pointer-events-none"
+      data-tour-panel-wrap
+    >
+      <div class="lg:w-[350px] xl:w-[395px] pointer-events-auto" data-suite-panel data-parallax-fg>
         <div
-          class="mt-6 lg:mt-8 border-l border-[var(--border-hairline)]"
+          class="border-l border-[var(--border-hairline)]"
           role="tablist"
           aria-label="Hephaestus system modules"
         >
@@ -59,9 +118,9 @@ const flagship = products.find((product) => product.featured);
         </div>
 
         {flagship && (
-          <div class="space-y-3 pt-6">
+          <div class="hidden lg:block space-y-3 pt-6">
             {flagship.command && (
-              <div class="flex items-center justify-between gap-4 border border-[var(--border-hairline)] bg-[var(--surface-code)] px-4 py-3 font-mono-tech t-meta">
+              <div class="flex items-center justify-between gap-4 border border-[var(--border-hairline)] bg-[var(--surface-code)] px-4 py-2.5 font-mono-tech t-meta">
                 <code class="text-[var(--text-primary)] overflow-x-auto whitespace-nowrap">
                   <span class="text-[var(--accent)] mr-2">$</span>{flagship.command}
                 </code>
@@ -133,10 +192,32 @@ const flagship = products.find((product) => product.featured);
     [data-system-track] {
       height: auto !important;
     }
+
+    [data-hero-intro],
+    [data-tour-panel-wrap] {
+      position: relative !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    [data-tour-veil] {
+      display: none !important;
+    }
   }
 
   html.reduce-motion [data-system-track] {
     height: auto !important;
+  }
+
+  html.reduce-motion [data-hero-intro],
+  html.reduce-motion [data-tour-panel-wrap] {
+    position: relative !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  html.reduce-motion [data-tour-veil] {
+    display: none !important;
   }
 </style>
 
@@ -174,6 +255,10 @@ const flagship = products.find((product) => product.featured);
   const SIN30 = 0.5;
   const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
   const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+  const smoothstep = (t: number) => {
+    const c = clamp(t, 0, 1);
+    return c * c * (3 - 2 * c);
+  };
 
   const isReduced = () =>
     window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
@@ -199,11 +284,12 @@ const flagship = products.find((product) => product.featured);
     const y0 = Math.floor(cy - span);
     const y1 = Math.ceil(cy + span);
 
+    const maxGridA = pal.light ? 0.095 : 0.16;
     ctx.save();
     ctx.lineWidth = 1;
     for (let x = x0; x <= x1; x += 1) {
       const dist = Math.abs(x - cx) / span;
-      const a = Math.max(0, (1 - dist * dist) * 0.085);
+      const a = Math.max(0, (1 - dist * dist) * maxGridA);
       if (a < 0.008) continue;
       const p0 = iso.p(x, y0, 0);
       const p1 = iso.p(x, y1, 0);
@@ -215,7 +301,7 @@ const flagship = products.find((product) => product.featured);
     }
     for (let y = y0; y <= y1; y += 1) {
       const dist = Math.abs(y - cy) / span;
-      const a = Math.max(0, (1 - dist * dist) * 0.085);
+      const a = Math.max(0, (1 - dist * dist) * maxGridA);
       if (a < 0.008) continue;
       const p0 = iso.p(x0, y, 0);
       const p1 = iso.p(x1, y, 0);
@@ -226,7 +312,7 @@ const flagship = products.find((product) => product.featured);
       ctx.stroke();
     }
 
-    const rMax = Math.max(iso.w, iso.h) * 0.62;
+    const rMax = Math.max(iso.w, iso.h) * 0.64;
     const grad = ctx.createRadialGradient(focusSx, focusSy, rMax * 0.16, focusSx, focusSy, rMax);
     grad.addColorStop(0, `rgba(${vr},${vg},${vb},0)`);
     grad.addColorStop(0.72, `rgba(${vr},${vg},${vb},0.32)`);
@@ -237,6 +323,10 @@ const flagship = products.find((product) => product.featured);
   }
 
   const track = document.querySelector<HTMLElement>('[data-system-track]');
+  const heroIntro = document.querySelector<HTMLElement>('[data-hero-intro]');
+  const heroBg = document.querySelector<HTMLCanvasElement>('[data-hero-bg]');
+  const tourPanelWrap = document.querySelector<HTMLElement>('[data-tour-panel-wrap]');
+  const tourVeil = document.querySelector<HTMLElement>('[data-tour-veil]');
   const panel = document.querySelector<HTMLElement>('[data-suite-panel]');
   const canvas = document.getElementById('heph-system-canvas') as HTMLCanvasElement | null;
   const chapterBtns = Array.from(
@@ -247,10 +337,26 @@ const flagship = products.find((product) => product.featured);
     const ctx = canvas.getContext('2d');
     if (ctx) {
       const iso = new IsoEngine(ctx);
+      const bgCtx = heroBg ? heroBg.getContext('2d') : null;
+      let bgAlphaNum = 1;
+      let pointerX = -9999;
+      let pointerY = -9999;
+      interface DotSpark {
+        c: number;
+        r: number;
+        born: number;
+        life: number;
+        accent: boolean;
+      }
+      const sparks: DotSpark[] = [];
+      let nextSparkAt = 0.4;
       let dpr = 1;
-      let baseK = 36;
-      let focusSx = 0;
-      let focusSy = 0;
+      let heroBaseK = 34;
+      let tourBaseK = 38;
+      let heroFocusSx = 0;
+      let heroFocusSy = 0;
+      let tourFocusSx = 0;
+      let tourFocusSy = 0;
       let visible = false;
       let rafId = 0;
       let lastTs = 0;
@@ -275,12 +381,51 @@ const flagship = products.find((product) => product.featured);
         });
       };
 
+      const syncHeroVsTourChrome = (p: number) => {
+        if (!isScrollTourEnabled()) {
+          if (heroIntro) {
+            heroIntro.style.opacity = '';
+            heroIntro.style.transform = '';
+            heroIntro.style.pointerEvents = '';
+          }
+          if (heroBg) heroBg.style.opacity = '';
+          bgAlphaNum = 1;
+          if (tourPanelWrap) {
+            tourPanelWrap.style.opacity = '';
+            tourPanelWrap.style.transform = '';
+            tourPanelWrap.style.pointerEvents = '';
+          }
+          if (tourVeil) tourVeil.style.opacity = '0';
+          return;
+        }
+
+        // Fade infinite-canvas dot matrix to pure solid background as soon as scroll tour starts
+        bgAlphaNum = 1 - smoothstep((p - 0.02) / 0.34);
+        if (heroBg) heroBg.style.opacity = bgAlphaNum.toFixed(3);
+
+        // Cross-fade centered Hero intro -> left 5-chapter stepper over progress 0.06..0.68
+        const tourMix = smoothstep((p - 0.06) / 0.62);
+        if (heroIntro) {
+          heroIntro.style.opacity = (1 - tourMix).toFixed(3);
+          heroIntro.style.transform = `translate3d(0, ${(-tourMix * 34).toFixed(1)}px, 0)`;
+          heroIntro.style.pointerEvents = tourMix > 0.7 ? 'none' : '';
+        }
+        if (tourPanelWrap) {
+          tourPanelWrap.style.opacity = tourMix.toFixed(3);
+          tourPanelWrap.style.transform = `translate3d(${((1 - tourMix) * -22).toFixed(1)}px, 0, 0)`;
+          tourPanelWrap.style.pointerEvents = tourMix < 0.25 ? 'none' : '';
+        }
+        if (tourVeil) {
+          tourVeil.style.opacity = tourMix.toFixed(3);
+        }
+      };
+
       const cameraAtProgress = (p: number) => {
         const clamped = clamp(p, 0, SYSTEM_CHAPTERS.length - 1);
         const i0 = Math.floor(clamped);
         const i1 = Math.min(SYSTEM_CHAPTERS.length - 1, i0 + 1);
         const f = clamped - i0;
-        const sf = f * f * (3 - 2 * f);
+        const sf = smoothstep(f);
         const c0 = CHAPTER_CAMERAS[SYSTEM_CHAPTERS[i0]!]!;
         const c1 = CHAPTER_CAMERAS[SYSTEM_CHAPTERS[i1]!]!;
         return {
@@ -296,24 +441,140 @@ const flagship = products.find((product) => product.featured);
         const rect = track.getBoundingClientRect();
         const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
         const raw = clamp(-rect.top / scrollable, 0, 1);
-        const mapped = clamp((raw - 0.04) / 0.92, 0, 1);
+        const mapped = clamp((raw - 0.03) / 0.92, 0, 1);
         return mapped * (SYSTEM_CHAPTERS.length - 1);
+      };
+
+      const drawHeroDotMatrix = (timeSec: number) => {
+        if (!bgCtx || !heroBg || bgAlphaNum <= 0.01) return;
+        const w = iso.w;
+        const h = iso.h;
+        if (!w || !h) return;
+
+        const isLight = document.documentElement.classList.contains('theme-light');
+        const isPhosphor = document.documentElement.classList.contains('theme-phosphor');
+        const reduced = isReduced();
+        const t = reduced ? 0 : timeSec;
+
+        bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        bgCtx.clearRect(0, 0, w, h);
+
+        const step = 28;
+        const cols = Math.ceil(w / step) + 1;
+        const rows = Math.ceil(h / step) + 1;
+        const ox = ((w - (cols - 1) * step) * 0.5) | 0;
+        const oy = ((h - (rows - 1) * step) * 0.5) | 0;
+
+        const baseRgb = isLight ? '20,20,23' : isPhosphor ? '52,211,153' : '255,255,255';
+        const accRgb = isLight ? '232,74,18' : isPhosphor ? '52,211,153' : '255,90,31';
+
+        // Spawn occasional organic random signal sparks across the dot matrix
+        if (!reduced && t >= nextSparkAt) {
+          const burst = 1 + Math.floor(Math.random() * 3);
+          for (let b = 0; b < burst; b += 1) {
+            sparks.push({
+              c: Math.floor(Math.random() * cols),
+              r: Math.floor(Math.random() * rows),
+              born: t,
+              life: 1.4 + Math.random() * 1.6,
+              accent: Math.random() < 0.42,
+            });
+          }
+          if (sparks.length > 24) sparks.splice(0, sparks.length - 24);
+          nextSparkAt = t + 0.45 + Math.random() * 0.85;
+        }
+
+        // Build fast lookup for active sparks
+        const sparkMap = new Map<number, { boost: number; accent: boolean }>();
+        for (let si = sparks.length - 1; si >= 0; si -= 1) {
+          const sp = sparks[si]!;
+          const age = (t - sp.born) / sp.life;
+          if (age >= 1 || age < 0) {
+            sparks.splice(si, 1);
+            continue;
+          }
+          const env = Math.sin(age * Math.PI);
+          const key = sp.r * 1000 + sp.c;
+          const prev = sparkMap.get(key);
+          if (!prev || env > prev.boost) {
+            sparkMap.set(key, { boost: env, accent: sp.accent });
+          }
+        }
+
+        for (let r = 0; r < rows; r++) {
+          const y = oy + r * step;
+          for (let c = 0; c < cols; c++) {
+            const x = ox + c * step;
+            // Deterministic per-dot phase + two gentle traveling brightness waves
+            const hash = Math.sin(c * 12.9898 + r * 78.233) * 43758.5453;
+            const phase = (hash - Math.floor(hash)) * Math.PI * 2;
+            const wave1 = 0.5 + 0.5 * Math.sin(c * 0.28 + r * 0.19 - t * 1.15);
+            const wave2 = 0.5 + 0.5 * Math.sin(c * 0.14 - r * 0.24 + t * 0.72 + phase * 0.45);
+            const pulse = reduced ? 0.35 : wave1 * 0.62 + wave2 * 0.38;
+
+            const sp = sparkMap.get(r * 1000 + c);
+            const sparkBoost = sp ? sp.boost * 0.55 : 0;
+
+            let hoverBoost = 0;
+            if (!reduced && pointerX > -1000) {
+              const dx = x - pointerX;
+              const dy = y - pointerY;
+              const d2 = dx * dx + dy * dy;
+              if (d2 < 24000) {
+                hoverBoost = Math.pow(1 - Math.sqrt(d2) / 155, 2);
+              }
+            }
+
+            const alpha =
+              (isLight ? 0.11 : 0.15) +
+              pulse * (isLight ? 0.24 : 0.3) +
+              sparkBoost +
+              hoverBoost * 0.48;
+            const radius = 1.15 + pulse * 0.45 + sparkBoost * 0.9 + hoverBoost * 0.95;
+
+            const isAccentSpark = Boolean(sp?.accent && sp.boost > 0.2);
+            const accentMix =
+              hoverBoost > 0.15
+                ? hoverBoost
+                : isAccentSpark
+                  ? sp!.boost
+                  : pulse > 0.86
+                    ? (pulse - 0.86) * 4.2
+                    : 0;
+            bgCtx.fillStyle =
+              accentMix > 0.22
+                ? `rgba(${accRgb},${Math.min(0.86, alpha * 1.12).toFixed(3)})`
+                : `rgba(${baseRgb},${Math.min(0.74, alpha).toFixed(3)})`;
+
+            bgCtx.beginPath();
+            bgCtx.arc(x, y, radius, 0, Math.PI * 2);
+            bgCtx.fill();
+          }
+        }
       };
 
       const renderFrame = (timeSec: number) => {
         if (!iso.w || !iso.h) return;
         const idx = clamp(Math.round(smoothProgress), 0, SYSTEM_CHAPTERS.length - 1);
         syncActiveUI(idx);
+        syncHeroVsTourChrome(smoothProgress);
+        drawHeroDotMatrix(timeSec);
+
         const chapterId: SystemChapterId = SYSTEM_CHAPTERS[idx] ?? 'hephaestus';
         const pal = getIsoPalette();
+        const tourMix = isScrollTourEnabled() ? smoothstep((smoothProgress - 0.05) / 0.65) : 0;
 
-        iso.k = baseK * camZoom;
-        iso.ox = focusSx - (camX - camY) * COS30 * iso.k;
-        iso.oy = focusSy - ((camX + camY) * SIN30 - camZ) * iso.k;
+        const curBaseK = lerp(heroBaseK, tourBaseK, tourMix);
+        const curFocusSx = lerp(heroFocusSx, tourFocusSx, tourMix);
+        const curFocusSy = lerp(heroFocusSy, tourFocusSy, tourMix);
+
+        iso.k = curBaseK * camZoom;
+        iso.ox = curFocusSx - (camX - camY) * COS30 * iso.k;
+        iso.oy = curFocusSy - ((camX + camY) * SIN30 - camZ) * iso.k;
 
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, iso.w, iso.h);
-        drawLiveFloorGrid(ctx, iso, camX, camY, focusSx, focusSy);
+        drawLiveFloorGrid(ctx, iso, camX, camY, curFocusSx, curFocusSy);
 
         iso.begin();
         drawCompleteSystem(
@@ -332,19 +593,29 @@ const flagship = products.find((product) => product.featured);
         dpr = Math.min(2, window.devicePixelRatio || 1);
         canvas.width = Math.round(rect.width * dpr);
         canvas.height = Math.round(rect.height * dpr);
+        if (heroBg) {
+          heroBg.width = canvas.width;
+          heroBg.height = canvas.height;
+        }
         iso.w = rect.width;
         iso.h = rect.height;
 
-        // Compute open stage area (right of floating editorial column on desktop)
         const isDesk = window.innerWidth >= 1024;
-        const panelRight =
-          isDesk && panel ? Math.max(0, panel.getBoundingClientRect().right - rect.left + 24) : 0;
-        const openW = Math.max(300, rect.width - panelRight);
-        const openH = Math.max(260, rect.height - (isDesk ? 72 : 24));
-        focusSx = isDesk ? panelRight + openW * 0.5 : rect.width * 0.5;
-        focusSy = isDesk ? 48 + openH * 0.5 : rect.height * 0.52;
+        const heroBottom =
+          isDesk && heroIntro
+            ? Math.min(rect.height * 0.44, heroIntro.getBoundingClientRect().bottom - rect.top + 14)
+            : 0;
+        const heroOpenH = Math.max(240, rect.height - heroBottom - 16);
+        heroFocusSx = rect.width * 0.5;
+        heroFocusSy = isDesk ? heroBottom + heroOpenH * 0.52 : rect.height * 0.52;
 
-        // Measure full overview bounds to compute adaptive baseK filling the open viewport
+        const panelRight =
+          isDesk && panel ? Math.max(0, panel.getBoundingClientRect().right - rect.left + 28) : 0;
+        const tourOpenW = Math.max(300, rect.width - panelRight);
+        const tourOpenH = Math.max(260, rect.height - (isDesk ? 72 : 24));
+        tourFocusSx = isDesk ? panelRight + tourOpenW * 0.5 : rect.width * 0.5;
+        tourFocusSy = isDesk ? 48 + tourOpenH * 0.5 : rect.height * 0.52;
+
         iso.k = 1;
         iso.ox = 0;
         iso.oy = 0;
@@ -356,9 +627,13 @@ const flagship = products.find((product) => product.featured);
         const { x0, y0, x1, y1 } = iso.box;
         const bw = Math.max(1e-3, x1 - x0);
         const bh = Math.max(1e-3, y1 - y0);
-        const padX = Math.max(20, openW * 0.05);
-        const padY = Math.max(20, openH * 0.07);
-        baseK = Math.min((openW - padX * 2) / bw, (openH - padY * 2) / bh);
+
+        const heroPadX = Math.max(20, rect.width * 0.05);
+        heroBaseK = Math.min((rect.width - heroPadX * 2) / bw, (heroOpenH - 20) / bh);
+
+        const tourPadX = Math.max(20, tourOpenW * 0.05);
+        const tourPadY = Math.max(20, tourOpenH * 0.07);
+        tourBaseK = Math.min((tourOpenW - tourPadX * 2) / bw, (tourOpenH - tourPadY * 2) / bh);
 
         targetProgress = computeScrollProgress();
         smoothProgress = targetProgress;
@@ -376,7 +651,7 @@ const flagship = products.find((product) => product.featured);
           const trackTop = track.getBoundingClientRect().top + window.scrollY;
           const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
           const frac = manualIndex / Math.max(1, SYSTEM_CHAPTERS.length - 1);
-          const targetY = trackTop + (0.04 + frac * 0.92) * scrollable;
+          const targetY = trackTop + (0.03 + frac * 0.92) * scrollable;
           window.scrollTo({ top: targetY, behavior: 'smooth' });
         } else {
           targetProgress = manualIndex;
@@ -445,6 +720,26 @@ const flagship = products.find((product) => product.featured);
             camZoom = cam.zoom;
             renderFrame(2.8);
           }
+        },
+        { passive: true },
+      );
+
+      track.addEventListener(
+        'pointermove',
+        (e) => {
+          if (bgAlphaNum <= 0.01) return;
+          const rect = canvas.getBoundingClientRect();
+          pointerX = e.clientX - rect.left;
+          pointerY = e.clientY - rect.top;
+        },
+        { passive: true },
+      );
+
+      track.addEventListener(
+        'pointerleave',
+        () => {
+          pointerX = -9999;
+          pointerY = -9999;
         },
         { passive: true },
       );

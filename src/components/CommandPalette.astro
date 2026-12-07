@@ -32,22 +32,22 @@
     <ul id="cmd-list" class="max-h-80 overflow-y-auto divide-y divide-[var(--border-hairline)] list-none p-0 m-0 font-mono-tech t-meta">
       <li>
         <button type="button" class="cmd-item w-full text-left px-4 py-3 flex items-center justify-between hover:bg-[var(--accent-soft)]" data-action="goto:#top">
-          <span>Cluster</span>
+          <span>System</span>
         </button>
       </li>
       <li>
-        <button type="button" class="cmd-item w-full text-left px-4 py-3 flex items-center justify-between hover:bg-[var(--accent-soft)]" data-action="goto:#loop">
-          <span>Loop</span>
+        <button type="button" class="cmd-item w-full text-left px-4 py-3 flex items-center justify-between hover:bg-[var(--accent-soft)]" data-action="goto:#evolution">
+          <span>Evolution</span>
         </button>
       </li>
       <li>
-        <button type="button" class="cmd-item w-full text-left px-4 py-3 flex items-center justify-between hover:bg-[var(--accent-soft)]" data-action="goto:#suite">
-          <span>Suite</span>
+        <button type="button" class="cmd-item w-full text-left px-4 py-3 flex items-center justify-between hover:bg-[var(--accent-soft)]" data-action="goto:#workloads">
+          <span>Workloads</span>
         </button>
       </li>
       <li>
         <button type="button" class="cmd-item w-full text-left px-4 py-3 flex items-center justify-between hover:bg-[var(--accent-soft)]" data-action="replay">
-          <span>Replay cluster</span>
+          <span>Replay evolution</span>
           <span class="text-[var(--accent)]">↻</span>
         </button>
       </li>
@@ -123,7 +123,7 @@
       const target = document.querySelector(action.slice(5));
       target?.scrollIntoView({ behavior: 'smooth' });
     } else if (action === 'replay') {
-      document.getElementById('top')?.scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('evolution')?.scrollIntoView({ behavior: 'smooth' });
       window.dispatchEvent(new CustomEvent('heph:replay-cluster'));
     } else if (action === 'cycle-theme') {
       const order: Array<'dark' | 'light' | 'phosphor'> = ['dark', 'light', 'phosphor'];

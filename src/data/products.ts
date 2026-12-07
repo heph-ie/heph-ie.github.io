@@ -18,7 +18,7 @@ export const products: ProductEntry[] = [
   {
     id: 'hephaestus',
     name: 'Hephaestus',
-    tagline: 'Run training, workspaces, and pipelines on your own GPUs',
+    tagline: 'Agentic IaC for training, workspaces, and pipelines',
     featured: true,
     motif: 'hephaestus',
     command: 'heph run -- python train.py',
@@ -27,21 +27,21 @@ export const products: ProductEntry[] = [
   {
     id: 'workbench',
     name: 'Workbench',
-    tagline: 'One place for teams and agents to run and review work',
+    tagline: 'Bring your own agent (BYOA), backed by cluster compute',
     featured: false,
     motif: 'workbench',
   },
   {
     id: 'evaluation',
     name: 'Evaluation',
-    tagline: 'Compare runs automatically and keep the best models',
+    tagline: 'Compare runs automatically and keep the best',
     featured: false,
     motif: 'eval',
   },
   {
     id: 'sandboxes',
     name: 'Sandboxes',
-    tagline: 'Isolated environments that start on demand and stop when idle',
+    tagline: 'On-demand isolated environments that stop when idle',
     featured: false,
     motif: 'sandboxes',
   },

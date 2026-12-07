@@ -1,24 +1,18 @@
 ---
-import TileField from './TileField.astro';
 ---
 
 <section
-  class="hero-atmosphere parallax-layer parallax-layer-hero relative lg:sticky lg:top-0 lg:z-0 overflow-hidden pt-24 pb-16 sm:pt-28 sm:pb-20 lg:flex lg:flex-col lg:justify-center lg:pt-20 lg:pb-10"
-  data-parallax-layer="hero"
+  class="parallax-layer parallax-layer-evolution relative lg:sticky lg:top-0 lg:z-10 bg-[var(--bg-void)] py-20 sm:py-28 lg:flex lg:flex-col lg:justify-center lg:py-0 lg:pt-20 lg:pb-10"
+  data-parallax-layer="evolution"
 >
-  <TileField />
   <div class="container-shell relative z-10">
-    <div class="max-w-4xl mx-auto text-center" data-keep-clear data-parallax-fg>
-      <h1 class="t-hero text-[var(--text-primary)]">
-        The forge for autonomous intelligence
-      </h1>
-
-      <p class="mt-5 t-body text-[var(--text-secondary)] max-w-xl mx-auto">
-        Agents write code at machine speed, your GPUs should keep up
-      </p>
+    <div data-parallax-fg>
+      <h2 class="t-section text-[var(--text-primary)] max-w-3xl">
+        Compute outgrew manual scheduling
+      </h2>
     </div>
 
-    <div id="hero-cluster" class="mt-10 sm:mt-12" data-cluster-stage data-keep-clear data-parallax-stage>
+    <div id="hero-cluster" class="mt-10 sm:mt-12" data-cluster-stage data-parallax-stage>
       <div class="relative">
         <svg
           id="cluster-svg"

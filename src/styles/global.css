@@ -34,9 +34,7 @@
   /* Curtain shadow & header glass */
   --curtain-shadow: rgba(0, 0, 0, 0.78);
   --header-bg: rgba(9, 9, 11, 0.92);
-  --hero-glow: rgba(255, 90, 31, 0.14);
-  --hero-glow-mid: rgba(255, 90, 31, 0.03);
-  --grid-dot: rgba(255, 255, 255, 0.07);
+  --grid-dot: rgba(255, 255, 255, 0.13);
   --surface-code: #0c0c10;
   --ink-on-accent: #09090b;
 
@@ -85,9 +83,7 @@ html.theme-light {
 
   --curtain-shadow: rgba(20, 20, 23, 0.11);
   --header-bg: rgba(243, 241, 236, 0.97);
-  --hero-glow: rgba(232, 74, 18, 0.1);
-  --hero-glow-mid: rgba(232, 74, 18, 0.025);
-  --grid-dot: rgba(20, 20, 23, 0.085);
+  --grid-dot: rgba(20, 20, 23, 0.15);
   --surface-code: #e7e3da;
   --ink-on-accent: #faf8f4;
 }
@@ -165,14 +161,12 @@ html.theme-phosphor {
       scroll-margin-top: 0;
     }
 
-    .parallax-layer-hero {
-      position: sticky;
-      top: 0;
+    .parallax-layer-system {
+      position: relative;
       z-index: 0;
-      min-height: 100dvh;
     }
 
-    .parallax-layer-loop {
+    .parallax-layer-evolution {
       position: sticky;
       top: 0;
       z-index: 10;
@@ -180,15 +174,15 @@ html.theme-phosphor {
       background-color: var(--bg-void);
     }
 
-    .parallax-layer-suite {
+    .parallax-layer-workloads {
       position: relative;
       z-index: 20;
       background-color: var(--bg-void);
     }
 
     /* Feathered top edge so incoming curtains dissolve smoothly over the outgoing act */
-    .parallax-layer-loop::before,
-    .parallax-layer-suite::before {
+    .parallax-layer-evolution::before,
+    .parallax-layer-workloads::before {
       content: "";
       position: absolute;
       inset-inline: 0;
@@ -285,12 +279,11 @@ html.theme-phosphor {
   background-size: 24px 24px;
 }
 
-/* Forge radial illumination at top of hero */
+/* Infinite-canvas dot matrix background for opening hero */
 .hero-atmosphere {
-  background-image:
-    radial-gradient(64% 46% at 50% 0%, var(--hero-glow) 0%, var(--hero-glow-mid) 48%, transparent 78%),
-    radial-gradient(var(--grid-dot) 1px, transparent 1px);
-  background-size: 100% 100%, 24px 24px;
+  background-image: radial-gradient(circle, var(--grid-dot) 1.25px, transparent 1.25px);
+  background-size: 24px 24px;
+  background-position: center top;
 }
 
 @layer components {
@@ -499,15 +492,15 @@ html[data-anim] [data-reveal]:focus-within {
     scroll-behavior: auto;
   }
 
-  .parallax-layer-hero,
-  .parallax-layer-loop,
-  .parallax-layer-suite {
+  .parallax-layer-system,
+  .parallax-layer-evolution,
+  .parallax-layer-workloads {
     position: relative !important;
     box-shadow: none !important;
   }
 
-  .parallax-layer-loop::before,
-  .parallax-layer-suite::before {
+  .parallax-layer-evolution::before,
+  .parallax-layer-workloads::before {
     display: none !important;
   }
 
@@ -546,15 +539,15 @@ html.reduce-motion {
   scroll-behavior: auto;
 }
 
-html.reduce-motion .parallax-layer-hero,
-html.reduce-motion .parallax-layer-loop,
-html.reduce-motion .parallax-layer-suite {
+html.reduce-motion .parallax-layer-system,
+html.reduce-motion .parallax-layer-evolution,
+html.reduce-motion .parallax-layer-workloads {
   position: relative !important;
   box-shadow: none !important;
 }
 
-html.reduce-motion .parallax-layer-loop::before,
-html.reduce-motion .parallax-layer-suite::before {
+html.reduce-motion .parallax-layer-evolution::before,
+html.reduce-motion .parallax-layer-workloads::before {
   display: none !important;
 }
 

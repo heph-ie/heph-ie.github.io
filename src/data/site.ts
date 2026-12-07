@@ -1,5 +1,5 @@
 export const navLinks = [
-  { label: 'Cluster', href: '#top' },
-  { label: 'Loop', href: '#loop' },
-  { label: 'Suite', href: '#suite' },
+  { label: 'System', href: '#top' },
+  { label: 'Evolution', href: '#evolution' },
+  { label: 'Workloads', href: '#workloads' },
 ] as const;

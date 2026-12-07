@@ -2,21 +2,24 @@
 ---
 
 <section
-  class="parallax-layer parallax-layer-loop relative lg:sticky lg:top-0 lg:z-10 bg-[var(--bg-void)] py-20 sm:py-28 lg:flex lg:flex-col lg:justify-center lg:py-0 lg:pt-20 lg:pb-10"
-  data-parallax-layer="loop"
+  class="parallax-layer parallax-layer-workloads relative z-20 bg-[var(--bg-void)] py-20 sm:py-28 lg:min-h-[100dvh] lg:flex lg:flex-col lg:justify-center lg:py-0 lg:pt-20 lg:pb-10"
+  data-parallax-layer="workloads"
 >
   <div class="container-shell">
     <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between" data-parallax-fg>
       <h2 class="t-section text-[var(--text-primary)] max-w-3xl">
-        From idea to better models, in one loop
+        One cluster, every way you work
       </h2>
 
-      <div class="segmented shrink-0 self-start sm:self-auto" role="group" aria-label="Research workload topology">
-        <button type="button" class="segmented-item press" data-loop-mode="parallel" aria-pressed="true">
-          Parallel Runs
+      <div class="segmented shrink-0 self-start sm:self-auto overflow-x-auto max-w-full" role="group" aria-label="Workload mode">
+        <button type="button" class="segmented-item press" data-loop-mode="ai" aria-pressed="true">
+          AI Training
         </button>
-        <button type="button" class="segmented-item press" data-loop-mode="ddp" aria-pressed="false">
-          DDP Training
+        <button type="button" class="segmented-item press" data-loop-mode="science" aria-pressed="false">
+          Scientific Computing
+        </button>
+        <button type="button" class="segmented-item press" data-loop-mode="software" aria-pressed="false">
+          Software Engineering
         </button>
       </div>
     </div>
@@ -28,7 +31,7 @@
       id="loop-canvas"
       class="block w-full h-[clamp(320px,64dvh,800px)] select-none"
       role="img"
-      aria-label="2.5D isometric research loop switching between Parallel Runs across four independent GPU servers with live converging curves and DDP Training with synchronized Ring All-Reduce across all four GPU servers."
+      aria-label="2.5D isometric cluster switching across three work modes: AI Training with gang-locked multi-GPU Ring All-Reduce, Scientific Computing with four parallel simulation sweeps and live convergence curves, and Software Engineering with four isolated on-demand sandboxes running parallel branch tests and builds."
     ></canvas>
 
     <div class="container-shell mt-3">
@@ -56,38 +59,39 @@
     travel,
   } from '../lib/isoHardware';
 
-  type LoopMode = 'parallel' | 'ddp';
+  type WorkMode = 'ai' | 'science' | 'software';
 
-  const MODES: LoopMode[] = ['parallel', 'ddp'];
-  const CYCLE_SEC = 7.6;
-  const BEST_RUN = 2;
+  const MODES: WorkMode[] = ['ai', 'science', 'software'];
+  const CYCLE_SEC = 7.8;
 
-  const RUN_PROFILES = [
-    { final: 0.38, phase: 0.4 },
-    { final: 0.54, phase: 1.8 },
-    { final: 0.14, phase: 3.1 },
-    { final: 0.62, phase: 4.3 },
-  ];
+  interface CycleVariance {
+    bestNode: number;
+    retryBranch: number;
+    threadSkew: number[][];
+  }
+
+  const makeCycleVariance = (): CycleVariance => ({
+    bestNode: Math.floor(Math.random() * 4),
+    retryBranch: Math.random() < 0.22 ? -1 : Math.floor(Math.random() * 4),
+    threadSkew: [0, 1, 2, 3].map(() =>
+      [0, 1, 2, 3].map(() => 0.84 + Math.random() * 0.32),
+    ),
+  });
 
   const isReduced = () =>
     window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
     document.documentElement.classList.contains('reduce-motion');
 
-  const lossAt = (runIdx: number, p: number): number => {
-    const cfg = RUN_PROFILES[runIdx] ?? RUN_PROFILES[0]!;
-    const start = 0.88;
-    const eased = 1 - Math.pow(1 - p, 2.8);
-    const ripple = Math.sin(p * 8.5 + cfg.phase) * 0.032 * (1 - p);
-    return Math.max(0.06, Math.min(0.96, start - (start - cfg.final) * eased + ripple));
-  };
-
-  function drawLoopScene(
+  function drawWorkModeScene(
     iso: IsoEngine,
     t: number,
-    mode: LoopMode,
+    mode: WorkMode,
     cycleCount: number,
+    variance: CycleVariance,
   ): void {
     const pal = getIsoPalette();
+    const bestNode = variance.bestNode;
+    const retryBranch = variance.retryBranch;
     const accent = pal.accent;
     const u = (t % CYCLE_SEC) / CYCLE_SEC;
 
@@ -118,10 +122,17 @@
     const returnP = travel(u, 0.86, 0.13);
     const version = (cycleCount % 3) + (u >= 0.85 ? 2 : 1);
 
+    // 1. Laptop (adapts approval state for Software Engineering merge verification)
     const lapAct = dispatchP >= 0 ? 1 : returnP >= 0 ? 0.85 : 0.45;
-    drawLaptop(iso, lapOx, lapOy, t, accent, { scale: 1.0, activity: lapAct });
+    const lapApproved = mode === 'software' && returnP >= 0 ? Math.sin(Math.PI * returnP) : 0;
+    drawLaptop(iso, lapOx, lapOy, t, accent, {
+      scale: 1.0,
+      activity: lapAct,
+      approved: lapApproved,
+    });
 
-    if (mode === 'ddp') {
+    // Mode 1 (AI Training): gang-scheduled dashed floor bracket around all 4 servers
+    if (mode === 'ai') {
       const gx0 = srvX - 0.3;
       const gx1 = srvX + srvW + 0.3;
       const gy0 = serverYs[3]! - 0.3;
@@ -135,7 +146,7 @@
           [gx0, gy0, 0.02],
         ],
         {
-          color: rgba(accent, 0.35),
+          color: rgba(accent, 0.36),
           lw: 1,
           dash: [5, 4],
         },
@@ -144,22 +155,36 @@
 
     const ddpStepPhase = (runU * 2) % 1;
     const ddpComputeBeat =
-      mode === 'ddp' && runU > 0 && runU < 1
+      mode === 'ai' && runU > 0 && runU < 1
         ? smooth(Math.sin(clamp01(ddpStepPhase / 0.48) * Math.PI))
         : 0;
     const ddpRingBeat =
-      mode === 'ddp' && runU > 0 && runU < 1
+      mode === 'ai' && runU > 0 && runU < 1
         ? smooth(Math.sin(clamp01((ddpStepPhase - 0.42) / 0.55) * Math.PI))
         : 0;
 
+    // 2. Four Compute Servers (behavior & telemetry tailored per Work Mode)
     serverYs.forEach((sy, i) => {
       let bladeLevels: number[];
       let dim = 0;
+      let ledColor: ((lvl: number) => string) | undefined;
 
-      if (mode === 'parallel') {
+      if (mode === 'ai') {
+        // AI Training: all 4 servers surge in lockstep during compute, steady during Ring All-Reduce
+        const syncLvl =
+          runU > 0 && runU < 1
+            ? Math.max(0.28, ddpComputeBeat * 0.95 + ddpRingBeat * 0.38)
+            : settled > 0.1
+              ? 0.45 * (1 - settled * 0.4)
+              : 0.12;
+        bladeLevels = [0, 1, 2, 3].map((b) =>
+          clamp01(syncLvl * (0.86 + 0.14 * Math.sin(t * 3 + b))),
+        );
+      } else if (mode === 'science') {
+        // Scientific Computing: 4 independent parameter sweeps running asynchronously
         const localU = clamp01((runU - i * 0.04) / 0.84);
         const running = localU > 0 && localU < 1;
-        const isWinner = i === BEST_RUN;
+        const isWinner = i === bestNode;
         if (settled > 0.05) {
           dim = isWinner ? 0 : settled * 0.55;
           bladeLevels = isWinner
@@ -171,14 +196,34 @@
           );
         }
       } else {
-        const syncLvl =
-          runU > 0 && runU < 1
-            ? Math.max(0.28, ddpComputeBeat * 0.95 + ddpRingBeat * 0.38)
-            : settled > 0.1
-              ? 0.45 * (1 - settled * 0.4)
-              : 0.12;
+        // Software Engineering: ephemeral isolated sandboxes running branch builds & tests
+        const localU = clamp01((runU - i * 0.05) / 0.78);
+        const isRetryBranch = i === retryBranch;
+        const inFault = isRetryBranch && localU > 0.32 && localU < 0.62;
+        const passed = localU >= 0.92 || settled > 0.25;
+        const active = localU > 0.02;
+
+        // Per-server dashed isolation sandbox fence materializing on demand
+        const fenceAlpha = active ? 0.32 + Math.min(1, localU * 2.5) * 0.55 : 0.12;
+        const fenceColor = inFault
+          ? pal.red(0.85)
+          : passed
+            ? pal.green(0.75)
+            : rgba(accent, 0.65);
+        iso.fence(srvX - 0.12, sy - 0.1, 0.04, srvW + 0.24, srvD + 0.2, srvH + 0.14, fenceColor, fenceAlpha);
+
+        if (inFault) {
+          ledColor = (lvl) => pal.red(0.45 + lvl * 0.55);
+        } else if (passed) {
+          ledColor = (lvl) => pal.green(0.45 + lvl * 0.55);
+        }
+
         bladeLevels = [0, 1, 2, 3].map((b) =>
-          clamp01(syncLvl * (0.86 + 0.14 * Math.sin(t * 3 + b))),
+          passed
+            ? 0.82
+            : active
+              ? 0.3 + 0.6 * Math.abs(Math.sin(t * 3.1 + i * 1.7 + b))
+              : 0.06,
         );
       }
 
@@ -188,14 +233,16 @@
         h: srvH,
         blades: 4,
         bladeLevels,
+        ledColor,
         dim,
       });
 
-      if (mode === 'parallel') {
-        const localU = clamp01((runU - i * 0.04) / 0.84);
-        const isWinner = i === BEST_RUN;
+      // Mode 2 (Scientific Computing): floating 2.5D OpenMP Fork-Join parallel thread card above each server
+      if (mode === 'science') {
+        const localU = clamp01((runU - i * 0.03) / 0.84);
+        const isWinner = i === bestNode;
         const cardZ0 = 1.54;
-        const cardH = 0.7;
+        const cardH = 0.72;
         const cardY = sy + srvD;
         const cx0 = srvX + 0.02;
         const cx1 = srvX + srvW - 0.02;
@@ -209,7 +256,8 @@
           { color: pal.ink(0.22), lw: 0.8, depth: cardDepth - 0.02 },
         );
 
-        const borderAlpha = isWinner && settled > 0.25 ? 0.4 + settled * 0.55 : 0.24;
+        const barrierHit = localU > 0.82;
+        const borderAlpha = isWinner && settled > 0.25 ? 0.45 + settled * 0.5 : 0.24;
         iso.quad3D(
           [
             [cx0, cardY, cardZ0],
@@ -221,50 +269,114 @@
             fill: isWinner && settled > 0.35 ? rgba(accent, 0.13) : pal.panelRecess,
             stroke: isWinner && settled > 0.25 ? rgba(accent, borderAlpha) : pal.ink(0.24),
             lw: isWinner && settled > 0.35 ? 1.15 : 0.85,
-            alpha: isWinner ? 1 : 1 - settled * 0.55,
+            alpha: isWinner ? 1 : 1 - settled * 0.45,
           },
           cardDepth,
         );
 
-        const ptsCount = Math.max(2, Math.round(localU * 20));
-        if (localU > 0.02) {
-          const curvePts: Vec3[] = [];
-          for (let k = 0; k < ptsCount; k += 1) {
-            const p = k / 19;
-            const loss = lossAt(i, p);
-            curvePts.push([
-              lerp(cx0 + 0.1, cx1 - 0.1, p),
-              cardY + 0.008,
-              lerp(cardZ0 + 0.12, cardZ0 + cardH - 0.14, loss),
-            ]);
-          }
-          iso.polyLine3D(curvePts, {
-            color:
-              isWinner && settled > 0.35
-                ? rgba(accent, 1)
-                : isWinner
-                  ? rgba(accent, 0.85)
-                  : pal.ink(0.55),
-            lw: isWinner && settled > 0.35 ? 2 : 1.35,
-            alpha: isWinner ? 1 : 1 - settled * 0.55,
-            depth: cardDepth + 0.015,
-          });
-          const lastPt = curvePts[curvePts.length - 1]!;
-          iso.glowDot3D(
-            lastPt,
-            isWinner ? 2.1 : 1.5,
-            isWinner ? rgba(accent, 1) : pal.ink(0.7),
+        // OpenMP Fork-Join: master thread forks into 4 parallel threads -> joins at OMP barrier
+        const xMaster0 = cx0 + 0.08;
+        const xFork = lerp(cx0, cx1, 0.2);
+        const xJoin = lerp(cx0, cx1, 0.8);
+        const xMaster1 = cx1 - 0.08;
+        const zMid = cardZ0 + cardH * 0.5;
+        const threadZs = [0.16, 0.39, 0.61, 0.84].map((f) => cardZ0 + cardH * f);
+        const cardAlpha = isWinner ? 1 : 1 - settled * 0.45;
+
+        // Master entry segment
+        iso.polyLine3D(
+          [
+            [xMaster0, cardY + 0.008, zMid],
+            [xFork, cardY + 0.008, zMid],
+          ],
+          {
+            color: localU > 0.02 ? rgba(accent, 0.85) : pal.ink(0.28),
+            lw: 1.4,
+            alpha: cardAlpha,
+            depth: cardDepth + 0.012,
+          },
+        );
+
+        // 4 parallel OpenMP worker threads (organic speed skew so fast threads wait at OMP BARRIER)
+        const nodeSkews = variance.threadSkew[i] ?? [1, 1, 1, 1];
+        let allArrived = true;
+        threadZs.forEach((tz, ti) => {
+          const skew = nodeSkews[ti] ?? 1;
+          const tProg = clamp01(((localU - 0.05) * skew) / 0.72);
+          if (tProg < 0.99) allArrived = false;
+          // Background guide track
+          iso.polyLine3D(
+            [
+              [xFork, cardY + 0.006, tz],
+              [xJoin, cardY + 0.006, tz],
+            ],
             {
-              halo: isWinner && settled > 0.2,
-              alpha: isWinner ? 1 : 1 - settled * 0.6,
-              depth: cardDepth + 0.02,
+              color: pal.ink(0.16),
+              lw: 0.9,
+              alpha: cardAlpha,
+              depth: cardDepth + 0.01,
+            },
+          );
+          if (tProg > 0.02) {
+            const tx = lerp(xFork, xJoin, tProg);
+            iso.polyLine3D(
+              [
+                [xFork, cardY + 0.009, zMid],
+                [xFork, cardY + 0.009, tz],
+                [tx, cardY + 0.009, tz],
+              ],
+              {
+                color: isWinner ? rgba(accent, 0.95) : pal.green(0.85),
+                lw: isWinner ? 1.5 : 1.25,
+                alpha: cardAlpha,
+                depth: cardDepth + 0.015,
+              },
+            );
+            iso.glowDot3D(
+              [tx, cardY + 0.01, tz],
+              1.4,
+              isWinner ? rgba(accent, 1) : pal.green(0.95),
+              {
+                halo: isWinner && tProg > 0.95,
+                alpha: cardAlpha,
+                depth: cardDepth + 0.02,
+              },
+            );
+          }
+        });
+
+        // Vertical OMP BARRIER join line + master exit (fires only once all 4 threads arrive)
+        const barrierOpen = allArrived && barrierHit;
+        iso.polyLine3D(
+          [
+            [xJoin, cardY + 0.009, threadZs[0]!],
+            [xJoin, cardY + 0.009, threadZs[3]!],
+          ],
+          {
+            color: barrierOpen ? rgba(accent, 0.95) : pal.ink(0.24),
+            lw: barrierOpen ? 1.5 : 0.9,
+            alpha: cardAlpha,
+            depth: cardDepth + 0.016,
+          },
+        );
+        if (barrierOpen) {
+          iso.polyLine3D(
+            [
+              [xJoin, cardY + 0.009, zMid],
+              [xMaster1, cardY + 0.009, zMid],
+            ],
+            {
+              color: isWinner ? rgba(accent, 1) : pal.green(0.9),
+              lw: 1.5,
+              alpha: cardAlpha,
+              depth: cardDepth + 0.017,
             },
           );
         }
 
         iso.label3D(
           [cx0 + 0.05, cardY, cardZ0 + cardH + 0.14],
-          isWinner && settled > 0.45 ? `RUN 0${i + 1} · BEST` : `RUN 0${i + 1}`,
+          isWinner && settled > 0.45 ? `OMP 0${i + 1} · BARRIER` : `OMP 0${i + 1} · 4T`,
           {
             color: isWinner && settled > 0.45 ? rgba(accent, 1) : pal.labelMuted,
             size: 9.5,
@@ -273,9 +385,95 @@
           },
         );
       }
+
+      // Mode 3 (Software Engineering): floating 2.5D branch CI / test check card above each sandbox
+      if (mode === 'software') {
+        const localU = clamp01((runU - i * 0.05) / 0.78);
+        const isRetryBranch = i === retryBranch;
+        const inFault = isRetryBranch && localU > 0.32 && localU < 0.62;
+        const passed = localU >= 0.92 || settled > 0.25;
+
+        const cardZ0 = 1.62;
+        const cardH = 0.62;
+        const cardY = sy + srvD;
+        const cx0 = srvX + 0.02;
+        const cx1 = srvX + srvW - 0.02;
+        const cardDepth = srvX + srvW * 0.5 + cardY + (cardZ0 + cardH * 0.5) * 1.5;
+
+        iso.polyLine3D(
+          [
+            [srvX + srvW * 0.5, cardY, srvH + 0.18],
+            [srvX + srvW * 0.5, cardY, cardZ0],
+          ],
+          { color: pal.ink(0.2), lw: 0.8, depth: cardDepth - 0.02 },
+        );
+
+        iso.quad3D(
+          [
+            [cx0, cardY, cardZ0],
+            [cx1, cardY, cardZ0],
+            [cx1, cardY, cardZ0 + cardH],
+            [cx0, cardY, cardZ0 + cardH],
+          ],
+          {
+            fill: passed
+              ? pal.green(0.11)
+              : inFault
+                ? pal.red(0.11)
+                : pal.panelRecess,
+            stroke: passed
+              ? pal.green(0.65)
+              : inFault
+                ? pal.red(0.75)
+                : pal.ink(0.24),
+            lw: passed || inFault ? 1.1 : 0.85,
+          },
+          cardDepth,
+        );
+
+        // 3 test stage bars inside each sandbox card (build, unit, integration)
+        for (let b = 0; b < 3; b += 1) {
+          const bz = lerp(cardZ0 + cardH - 0.15, cardZ0 + 0.15, b / 2);
+          const stageProg = clamp01((localU - b * 0.25) / 0.32);
+          iso.polyLine3D(
+            [
+              [cx0 + 0.12, cardY + 0.006, bz],
+              [cx1 - 0.12, cardY + 0.006, bz],
+            ],
+            { color: pal.ink(0.14), lw: 2.2, depth: cardDepth + 0.01 },
+          );
+          if (stageProg > 0.02) {
+            const faultBar = inFault && b === 1;
+            const barColor = faultBar
+              ? pal.red(0.92)
+              : stageProg >= 0.98 || passed
+                ? pal.green(0.92)
+                : rgba(accent, 0.92);
+            iso.polyLine3D(
+              [
+                [cx0 + 0.12, cardY + 0.008, bz],
+                [lerp(cx0 + 0.12, cx1 - 0.12, stageProg), cardY + 0.008, bz],
+              ],
+              { color: barColor, lw: 2.4, depth: cardDepth + 0.015 },
+            );
+          }
+        }
+
+        const tag = inFault
+          ? `PR 0${i + 1} · RETRY`
+          : passed
+            ? `PR 0${i + 1} · PASS`
+            : `PR 0${i + 1}`;
+        iso.label3D([cx0 + 0.05, cardY, cardZ0 + cardH + 0.14], tag, {
+          color: inFault ? pal.red(0.95) : passed ? pal.green(0.95) : pal.labelMuted,
+          size: 9.5,
+          align: 'left',
+        });
+      }
     });
 
-    if (mode === 'ddp') {
+    // Mode 1 (AI Training): elevated rectangular 3D Ring All-Reduce loop
+    if (mode === 'ai') {
       const rxFront = srvX + srvW * 0.72;
       const rxBack = srvX + srvW * 0.28;
       const rz = 1.62;
@@ -301,10 +499,7 @@
       ];
 
       iso.polyLine3D(ringLoop, {
-        color:
-          ddpRingBeat > 0.1
-            ? rgba(accent, 0.32 + ddpRingBeat * 0.52)
-            : pal.ink(0.24),
+        color: ddpRingBeat > 0.1 ? rgba(accent, 0.32 + ddpRingBeat * 0.52) : pal.ink(0.24),
         lw: ddpRingBeat > 0.1 ? 1.45 : 1.0,
         dash: ddpRingBeat > 0.1 ? undefined : [4, 3],
         overlay: true,
@@ -337,6 +532,7 @@
       );
     }
 
+    // 3. Right Output Rack + Endpoint Node
     drawModelRack(
       iso,
       rackOx,
@@ -367,7 +563,7 @@
       { halo: serveP >= 0, overlay: true },
     );
 
-    // Strictly axis-aligned optical bus (pure ±X / ±Y)
+    // 4. Strictly axis-aligned optical bus (pure ±X / ±Y)
     const BUS_X = 4.25;
     const lapOutY = lapOy + 0.56;
     const lapOutPort: Vec3 = [lapOx + 1.65, lapOutY, 0.04];
@@ -428,7 +624,7 @@
     });
 
     serverYs.forEach((_, i) => {
-      const localDispatch = mode === 'parallel' ? travel(u, 0.02 + i * 0.025, 0.15) : dispatchP;
+      const localDispatch = mode === 'ai' ? dispatchP : travel(u, 0.02 + i * 0.025, 0.15);
       if (localDispatch < 0) return;
       const path: Vec3[] = [
         lapOutPort,
@@ -449,17 +645,18 @@
     });
 
     if (promoteP >= 0) {
-      const sources = mode === 'parallel' ? [BEST_RUN] : [0, 1, 2, 3];
+      const sources = mode === 'science' ? [bestNode] : [0, 1, 2, 3];
+      const promoteColor = mode === 'software' ? pal.green(0.98) : rgba(accent, 1);
       sources.forEach((idx) => {
         const path: Vec3[] = [srvPort(idx), srvBus(idx), rackBusPt, rackInPort];
         drawOpticalRail(iso, path, {
           baseColor: 'rgba(0,0,0,0)',
-          hotColor: rgba(accent, 1),
+          hotColor: promoteColor,
           progress: promoteP,
           tail: 0.34,
           lw: 1.45,
           overlay: true,
-          dotRadius: idx === 3 || mode === 'parallel' ? 3.0 : 2.1,
+          dotRadius: idx === 3 || mode === 'science' ? 3.0 : 2.1,
         });
       });
     }
@@ -476,19 +673,31 @@
       });
     }
 
-    iso.label3D([lapOx + 0.1, lapOy + 1.55, 0], 'YOUR CODE', {
+    // Domain-accurate labels for each Work Mode
+    const leftLabel =
+      mode === 'ai' ? 'YOUR CODE' : mode === 'science' ? 'OPENMP' : 'BYOA · REPO';
+    const rackLabel =
+      mode === 'ai'
+        ? `SAVED MODELS · v${version}`
+        : mode === 'science'
+          ? `SHARED RESULTS · v${version}`
+          : `ARTIFACTS · v${version}`;
+    const rightLabel =
+      mode === 'ai' ? 'LIVE API' : mode === 'science' ? 'ANALYSIS' : 'PREVIEW';
+
+    iso.label3D([lapOx + 0.1, lapOy + 1.55, 0], leftLabel, {
       color: pal.labelMuted,
       size: 9.5,
       align: 'center',
       dy: 8,
     });
-    iso.label3D([rackOx + rackW * 0.5, rackOy + rackD + 0.72, 0], `SAVED MODELS · v${version}`, {
+    iso.label3D([rackOx + rackW * 0.5, rackOy + rackD + 0.72, 0], rackLabel, {
       color: pal.labelMuted,
       size: 9.5,
       align: 'center',
       dy: 8,
     });
-    iso.label3D([apiOx + apiW * 0.5, apiOy - 0.38, 0.72], 'LIVE API', {
+    iso.label3D([apiOx + apiW * 0.5, apiOy - 0.38, 0.72], rightLabel, {
       color: pal.labelMuted,
       size: 9.5,
       align: 'center',
@@ -509,12 +718,13 @@
       let dpr = 1;
       let gridCanvas: HTMLCanvasElement | null = null;
       let modeIndex = 0;
-      let mode: LoopMode = MODES[0] ?? 'parallel';
+      let mode: WorkMode = MODES[0] ?? 'ai';
       let auto = !isReduced();
       let hovering = false;
       let visible = false;
       let elapsed = 0;
       let cycleCount = 0;
+      let variance: CycleVariance = makeCycleVariance();
       let rafId = 0;
       let lastTs = 0;
 
@@ -535,7 +745,7 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, iso.w, iso.h);
         iso.begin();
-        drawLoopScene(iso, timeSec, mode, cycleCount);
+        drawWorkModeScene(iso, timeSec, mode, cycleCount, variance);
         iso.flush(gridCanvas);
       };
 
@@ -555,7 +765,7 @@
         for (const m of MODES) {
           for (const sample of [0.1, 0.45, 0.8]) {
             iso.begin();
-            drawLoopScene(iso, sample * CYCLE_SEC, m, 0);
+            drawWorkModeScene(iso, sample * CYCLE_SEC, m, 0, variance);
           }
         }
         iso.stopMeasure();
@@ -591,8 +801,9 @@
 
       const setMode = (idx: number) => {
         modeIndex = (idx + MODES.length) % MODES.length;
-        mode = MODES[modeIndex] ?? 'parallel';
+        mode = MODES[modeIndex] ?? 'ai';
         elapsed = 0;
+        variance = makeCycleVariance();
         syncButtons();
         updateProgress();
         renderFrame(isReduced() ? CYCLE_SEC * 0.78 : elapsed);
@@ -608,9 +819,10 @@
           if (elapsed >= CYCLE_SEC) {
             elapsed -= CYCLE_SEC;
             cycleCount += 1;
+            variance = makeCycleVariance();
             if (auto && !hovering) {
               modeIndex = (modeIndex + 1) % MODES.length;
-              mode = MODES[modeIndex] ?? 'parallel';
+              mode = MODES[modeIndex] ?? 'ai';
               syncButtons();
             }
           }
@@ -635,7 +847,7 @@
 
       modeButtons.forEach((btn) => {
         btn.addEventListener('click', () => {
-          const next = btn.dataset.loopMode as LoopMode | undefined;
+          const next = btn.dataset.loopMode as WorkMode | undefined;
           if (!next) return;
           auto = false;
           setMode(MODES.indexOf(next));
@@ -666,7 +878,6 @@
       });
 
       new MutationObserver(() => {
-        // Re-bake floor grid & colors whenever theme or reduce-motion class changes
         layout();
         if (isReduced()) {
           stop();

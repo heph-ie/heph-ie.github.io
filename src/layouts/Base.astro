@@ -8,7 +8,7 @@ interface Props {
 
 const {
   title = 'Hephie: Forge Infrastructure for Autonomous Intelligence',
-  description = 'Hephie builds agent-native compute infrastructure for research teams. Run training, workspaces, and pipelines on your own GPUs.',
+  description = 'Agentic IaC for autonomous intelligence. Bring your own agent, backed by your own infrastructure.',
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://heph-ie.github.io');
@@ -27,7 +27,7 @@ const jsonLd = {
       name: 'Hephaestus',
       applicationCategory: 'DeveloperApplication',
       operatingSystem: 'Linux, macOS',
-      url: 'https://heph-ie.github.io/#suite',
+      url: 'https://heph-ie.github.io/#top',
       description,
     },
   ],
@@ -35,7 +35,7 @@ const jsonLd = {
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -130,19 +130,18 @@ const jsonLd = {
       }
 
       // Layered depth parallax driver (desktop >= 1024x700 only, zero scroll hijacking)
-      const heroLayer = document.querySelector<HTMLElement>('[data-parallax-layer="hero"]');
-      const loopLayer = document.querySelector<HTMLElement>('[data-parallax-layer="loop"]');
-      const suiteLayer = document.querySelector<HTMLElement>('[data-parallax-layer="suite"]');
-      const topAnchor = document.getElementById('top');
-      const loopAnchor = document.getElementById('loop');
-      const suiteAnchor = document.getElementById('suite');
+      const systemLayer = document.querySelector<HTMLElement>('[data-parallax-layer="system"]');
+      const evolutionLayer = document.querySelector<HTMLElement>('[data-parallax-layer="evolution"]');
+      const workloadsLayer = document.querySelector<HTMLElement>('[data-parallax-layer="workloads"]');
+      const evolutionAnchor = document.getElementById('evolution');
+      const workloadsAnchor = document.getElementById('workloads');
 
-      if (heroLayer && loopLayer && suiteLayer && topAnchor && loopAnchor && suiteAnchor) {
+      if (systemLayer && evolutionLayer && workloadsLayer && evolutionAnchor && workloadsAnchor) {
         const clamp = (v: number) => Math.max(0, Math.min(1, v));
         let pRaf = 0;
 
         const resetParallax = () => {
-          [heroLayer, loopLayer, suiteLayer].forEach((el) => {
+          [systemLayer, evolutionLayer, workloadsLayer].forEach((el) => {
             el.style.removeProperty('--p-enter');
             el.style.removeProperty('--p-exit');
             el.style.pointerEvents = '';
@@ -157,27 +156,24 @@ const jsonLd = {
           }
 
           const y = window.scrollY;
-          const yTop = topAnchor.offsetTop;
-          const yLoop = loopAnchor.offsetTop;
-          const ySuite = suiteAnchor.offsetTop;
-
-          const span1 = Math.max(1, yLoop - yTop);
-          const span2 = Math.max(1, ySuite - yLoop);
+          const winH = Math.max(1, window.innerHeight);
+          const yEvolution = evolutionAnchor.offsetTop;
+          const yWorkloads = workloadsAnchor.offsetTop;
 
           const smooth = (t: number) => t * t * (3 - 2 * t);
-          const p1 = smooth(clamp((y - yTop) / span1));
-          const p2 = smooth(clamp((y - yLoop) / span2));
+          const p1 = smooth(clamp((y - (yEvolution - winH)) / winH));
+          const p2 = smooth(clamp((y - (yWorkloads - winH)) / winH));
 
-          heroLayer.style.setProperty('--p-enter', '1');
-          heroLayer.style.setProperty('--p-exit', p1.toFixed(4));
-          heroLayer.style.pointerEvents = p1 > 0.96 ? 'none' : '';
+          systemLayer.style.setProperty('--p-enter', '1');
+          systemLayer.style.setProperty('--p-exit', p1.toFixed(4));
+          systemLayer.style.pointerEvents = p1 > 0.96 ? 'none' : '';
 
-          loopLayer.style.setProperty('--p-enter', p1.toFixed(4));
-          loopLayer.style.setProperty('--p-exit', p2.toFixed(4));
-          loopLayer.style.pointerEvents = p2 > 0.96 ? 'none' : '';
+          evolutionLayer.style.setProperty('--p-enter', p1.toFixed(4));
+          evolutionLayer.style.setProperty('--p-exit', p2.toFixed(4));
+          evolutionLayer.style.pointerEvents = p2 > 0.96 ? 'none' : '';
 
-          suiteLayer.style.setProperty('--p-enter', p2.toFixed(4));
-          suiteLayer.style.setProperty('--p-exit', '0');
+          workloadsLayer.style.setProperty('--p-enter', p2.toFixed(4));
+          workloadsLayer.style.setProperty('--p-exit', '0');
         };
 
         const scheduleParallax = () => {
