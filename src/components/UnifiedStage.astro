@@ -715,7 +715,7 @@ const flagship = products.find((product) => product.featured);
           evoChrome.style.transform = `translate3d(0, ${((1 - evoIn) * 18 - evoOut * 18).toFixed(1)}px, 0)`;
           evoChrome.style.pointerEvents = evoAlpha < 0.25 ? 'none' : '';
         }
-        const evoStage = clamp((p - 0.52) / 0.22, 0, 1) * 2;
+        const evoStage = clamp((p - 0.54) / 0.18, 0, 1) * 2;
         const evoIdx = clamp(Math.round(evoStage), 0, 2);
         const evoId = EVOLUTION_PHASES[evoIdx];
         evoBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.evoPhase === evoId)));
@@ -748,7 +748,7 @@ const flagship = products.find((product) => product.featured);
 
         const pal = getIsoPalette();
         const sysProg = clamp(p / 0.38, 0, 1) * (SYSTEM_CHAPTERS.length - 1);
-        const evoStage = clamp((p - 0.52) / 0.22, 0, 1) * 2;
+        const evoStage = clamp((p - 0.54) / 0.18, 0, 1) * 2;
 
         // Compute dominant camera for the continuous floor grid so the grid glides seamlessly
         const sysCam = systemCameraAt(sysProg);
@@ -981,20 +981,102 @@ const flagship = products.find((product) => product.featured);
         }
       };
 
+      // 9 crisp full-opacity detents (System 5 + Evolution 3 + Workloads 1)
+      const DETENTS = [0.0, 0.095, 0.19, 0.285, 0.38, 0.54, 0.63, 0.72, 0.93];
+      let settleTimer = 0;
+      let settleRaf = 0;
+      let pointerDown = false;
+      let lastScrollY = window.scrollY;
+      let scrollDir = 1;
+
+      const cancelSettle = () => {
+        if (settleTimer) {
+          window.clearTimeout(settleTimer);
+          settleTimer = 0;
+        }
+        if (settleRaf) {
+          window.cancelAnimationFrame(settleRaf);
+          settleRaf = 0;
+        }
+      };
+
+      const animateScrollTo = (destY: number, durationMs = 460) => {
+        cancelSettle();
+        const startY = window.scrollY;
+        const delta = destY - startY;
+        if (Math.abs(delta) < 2) return;
+        const startTs = performance.now();
+        const step = (now: number) => {
+          const u = clamp((now - startTs) / durationMs, 0, 1);
+          const eased = 1 - Math.pow(1 - u, 3); // smooth easeOutCubic so fades play completely
+          window.scrollTo(0, startY + delta * eased);
+          if (u < 1) {
+            settleRaf = window.requestAnimationFrame(step);
+          } else {
+            settleRaf = 0;
+          }
+        };
+        settleRaf = window.requestAnimationFrame(step);
+      };
+
+      const pickDirectionalDetent = (p: number): number => {
+        if (p <= DETENTS[0]!) return DETENTS[0]!;
+        const last = DETENTS[DETENTS.length - 1]!;
+        if (p >= last) return last;
+
+        let lo = DETENTS[0]!;
+        let hi = last;
+        for (let i = 0; i < DETENTS.length - 1; i += 1) {
+          const a = DETENTS[i]!;
+          const b = DETENTS[i + 1]!;
+          if (p >= a && p <= b) {
+            lo = a;
+            hi = b;
+            break;
+          }
+        }
+        const span = Math.max(1e-4, hi - lo);
+        const rel = (p - lo) / span;
+        if (scrollDir > 0 && rel >= 0.1) return hi;
+        if (scrollDir < 0 && 1 - rel >= 0.1) return lo;
+        return rel >= 0.5 ? hi : lo;
+      };
+
+      const scheduleDetentSettle = () => {
+        if (settleRaf || pointerDown || isReduced() || !isDesktopActive()) return;
+        if (settleTimer) window.clearTimeout(settleTimer);
+        settleTimer = window.setTimeout(() => {
+          settleTimer = 0;
+          if (pointerDown || isReduced() || !isDesktopActive()) return;
+          const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
+          const maxTrackY = track.offsetTop + scrollable;
+          // Leave Footer area completely free when scrolled past the track
+          if (window.scrollY > maxTrackY - 12 || window.scrollY < track.offsetTop) return;
+          const curP = clamp((window.scrollY - track.offsetTop) / scrollable, 0, 1);
+          const destP = pickDirectionalDetent(curP);
+          if (Math.abs(destP - curP) < 0.004) return;
+          const dist = Math.abs(destP - curP);
+          const dur = Math.round(clamp(320 + dist * 1600, 340, 620));
+          animateScrollTo(track.offsetTop + scrollable * destP, dur);
+        }, 110);
+      };
+
       chapterBtns.forEach((btn, idx) => {
         btn.addEventListener('click', () => {
-          const frac = (idx / (SYSTEM_CHAPTERS.length - 1)) * 0.37;
+          cancelSettle();
+          const frac = DETENTS[idx] ?? 0;
           scrollToFraction(frac);
         });
       });
 
       evoBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
+          cancelSettle();
           const id = btn.dataset.evoPhase as EvolutionPhaseId | undefined;
           if (!id) return;
           const idx = EVOLUTION_PHASES.indexOf(id);
-          const targets = [0.53, 0.63, 0.73];
-          scrollToFraction(targets[idx] ?? 0.53);
+          const targets = [0.54, 0.63, 0.72];
+          scrollToFraction(targets[idx] ?? 0.54);
         });
       });
 
@@ -1013,16 +1095,49 @@ const flagship = products.find((product) => product.featured);
       });
 
       window.addEventListener('heph:replay-cluster', () => {
-        if (isDesktopActive()) scrollToFraction(0.52);
+        if (isDesktopActive()) {
+          cancelSettle();
+          scrollToFraction(0.54);
+        }
       });
 
-      window.addEventListener('scroll', () => {
-        syncScrollTarget();
-        if (isReduced() && isDesktopActive()) {
-          smoothP = targetP;
-          renderFrame(2.8);
-        }
+      window.addEventListener(
+        'scroll',
+        () => {
+          const curY = window.scrollY;
+          if (Math.abs(curY - lastScrollY) > 1) {
+            scrollDir = curY > lastScrollY ? 1 : -1;
+            lastScrollY = curY;
+          }
+          syncScrollTarget();
+          if (isReduced() && isDesktopActive()) {
+            smoothP = targetP;
+            renderFrame(2.8);
+          } else {
+            scheduleDetentSettle();
+          }
+        },
+        { passive: true },
+      );
+
+      // Immediately yield control back to the user on any new wheel / touch / pointer / key input
+      window.addEventListener('wheel', cancelSettle, { passive: true });
+      window.addEventListener('touchstart', () => {
+        pointerDown = true;
+        cancelSettle();
       }, { passive: true });
+      window.addEventListener('touchend', () => {
+        pointerDown = false;
+        scheduleDetentSettle();
+      }, { passive: true });
+      window.addEventListener('pointerdown', () => {
+        pointerDown = true;
+        cancelSettle();
+      }, { passive: true });
+      window.addEventListener('pointerup', () => {
+        pointerDown = false;
+      }, { passive: true });
+      window.addEventListener('keydown', cancelSettle, { passive: true });
 
       track.addEventListener(
         'pointermove',
