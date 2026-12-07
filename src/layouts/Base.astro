@@ -11,7 +11,7 @@ const {
   description = 'Heph builds agent-native compute infrastructure. Starting with Hephaestus: isolated GPU jobs, DevPods, and pipelines directly from local Git diffs over MCP and CLI.',
 } = Astro.props;
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://heph.ie');
+const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://heph-ie.github.io');
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -19,7 +19,7 @@ const jsonLd = {
     {
       '@type': 'Organization',
       name: 'Heph',
-      url: 'https://heph.ie',
+      url: 'https://heph-ie.github.io',
       description: 'Agent-native compute and engineering infrastructure.',
     },
     {
@@ -27,7 +27,7 @@ const jsonLd = {
       name: 'Hephaestus',
       applicationCategory: 'DeveloperApplication',
       operatingSystem: 'Linux, macOS',
-      url: 'https://heph.ie/#hephaestus',
+      url: 'https://heph-ie.github.io/#suite',
       description,
     },
   ],

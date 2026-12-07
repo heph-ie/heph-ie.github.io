@@ -42,7 +42,6 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: gh-pages
           publish_dir: ./dist
-          cname: heph.ie
           # Keep .nojekyll in gh-pages so GitHub Pages serves Astro's _astro/ assets.
           enable_jekyll: false
           force_orphan: true
