@@ -1,0 +1,659 @@
+---
+---
+
+<section id="loop" class="py-20 sm:py-28 border-b border-[var(--border-hairline)]">
+  <div class="container-shell">
+    <h2 class="t-section text-[var(--text-primary)] max-w-3xl">
+      One compute core across the full R&amp;D loop
+    </h2>
+
+    <div id="research-loop" class="mt-10 sm:mt-14" data-loop-stage>
+      <svg
+        id="loop-svg"
+        class="block w-full select-none"
+        role="group"
+        aria-label="Directed flow from a local diff into the Hephaestus compute core, fanning out to Workbench, Eval Loop, Sandboxes and Serving, with artifacts returning to the core. Hover or focus any node to illuminate its lineage."
+      ></svg>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  #research-loop .loop-edge {
+    fill: none;
+    stroke: var(--border-hairline);
+    stroke-width: 1;
+    transition:
+      stroke 200ms var(--ease-out),
+      stroke-opacity 200ms var(--ease-out),
+      stroke-width 200ms var(--ease-out);
+  }
+
+  #research-loop .loop-edge[data-active="true"] {
+    stroke: var(--accent);
+    stroke-width: 1.5;
+  }
+
+  #research-loop .loop-edge[data-dim="true"] {
+    stroke-opacity: 0.16;
+  }
+
+  #research-loop .rail-flow {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  #research-loop .rail-flow[data-active="true"] {
+    opacity: 1;
+  }
+
+  #research-loop .loop-node {
+    cursor: pointer;
+    transition: opacity 200ms var(--ease-out);
+  }
+
+  #research-loop .loop-node[data-dim="true"] {
+    opacity: 0.26;
+  }
+
+  #research-loop .loop-marker {
+    fill: var(--bg-panel);
+    stroke: var(--border-strong);
+    stroke-width: 1;
+    transition:
+      fill 200ms var(--ease-out),
+      stroke 200ms var(--ease-out);
+  }
+
+  #research-loop .loop-node[data-lit="true"] .loop-marker {
+    fill: var(--accent-soft);
+    stroke: var(--accent);
+  }
+
+  #research-loop .hub-marker {
+    fill: var(--accent-soft);
+    stroke: var(--accent-border);
+    stroke-width: 1;
+    transition: stroke 200ms var(--ease-out);
+  }
+
+  #research-loop .loop-node[data-lit="true"] .hub-marker {
+    stroke: var(--accent);
+  }
+
+  #research-loop .hub-core {
+    fill: var(--accent);
+  }
+
+  #research-loop .loop-label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    fill: var(--text-secondary);
+    transition: fill 200ms var(--ease-out);
+  }
+
+  #research-loop .loop-node[data-lit="true"] .loop-label {
+    fill: var(--text-primary);
+  }
+
+  #research-loop .hub-label {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    fill: var(--text-primary);
+  }
+
+  #research-loop .loop-cue {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    fill: var(--text-muted);
+    transition: fill 200ms var(--ease-out);
+  }
+
+  #research-loop .loop-node[data-active="true"] .loop-cue {
+    fill: var(--accent);
+  }
+
+  #research-loop .loop-node:focus-visible {
+    outline: none;
+  }
+
+  #research-loop .loop-node:focus-visible .loop-marker,
+  #research-loop .loop-node:focus-visible .hub-marker {
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+
+  @media (max-width: 719px) {
+    #research-loop .loop-cue {
+      display: none;
+    }
+
+    #research-loop .hub-label {
+      font-size: 9.5px;
+    }
+  }
+</style>
+
+<script>
+  import { linkHorizontal } from 'd3-shape';
+  import { animate } from 'motion';
+
+  type NodeId =
+    | 'diff'
+    | 'hub'
+    | 'workbench'
+    | 'eval'
+    | 'sandboxes'
+    | 'serving'
+    | 'artifacts';
+
+  type NodeKind = 'input' | 'hub' | 'surface' | 'artifact';
+
+  interface NodeMeta {
+    label: string;
+    cue: string;
+    kind: NodeKind;
+  }
+
+  interface NodeLayout {
+    x: number;
+    y: number;
+    labelDx: number;
+    labelDy: number;
+    cueDx: number;
+    cueDy: number;
+    anchor: 'start' | 'middle' | 'end';
+  }
+
+  interface Layout {
+    height: number;
+    hubRadius: number;
+    nodes: Record<NodeId, NodeLayout>;
+    surfaces: Array<{ id: NodeId; y: number }>;
+    surfaceX: number;
+    busY: number;
+    railX: number;
+    artifactsX: number;
+    diffPort: [number, number];
+    hubLeft: [number, number];
+    hubRight: [number, number];
+    hubReturn: [number, number];
+  }
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+  const NODE_META: Record<NodeId, NodeMeta> = {
+    diff: { label: 'Local Diff', cue: 'one local change', kind: 'input' },
+    hub: { label: 'Hephaestus', cue: 'schedule and isolate', kind: 'hub' },
+    workbench: { label: 'Workbench', cue: 'edit and run', kind: 'surface' },
+    eval: { label: 'Eval Loop', cue: 'ablate and promote', kind: 'surface' },
+    sandboxes: { label: 'Sandboxes', cue: 'isolate and expire', kind: 'surface' },
+    serving: { label: 'Serving', cue: 'version and serve', kind: 'surface' },
+    artifacts: { label: 'Artifacts', cue: 'reuse next run', kind: 'artifact' },
+  };
+
+  const SURFACES: NodeId[] = ['workbench', 'eval', 'sandboxes', 'serving'];
+
+  const LINEAGE: Array<[NodeId, NodeId]> = [
+    ['diff', 'hub'],
+    ['hub', 'workbench'],
+    ['hub', 'eval'],
+    ['hub', 'sandboxes'],
+    ['hub', 'serving'],
+    ['workbench', 'artifacts'],
+    ['eval', 'artifacts'],
+    ['sandboxes', 'artifacts'],
+    ['serving', 'artifacts'],
+  ];
+
+  const FEEDBACK: [NodeId, NodeId] = ['artifacts', 'hub'];
+
+  const stage = document.querySelector<HTMLElement>('[data-loop-stage]');
+  const svg = document.getElementById('loop-svg') as SVGSVGElement | null;
+
+  const reduceMotion = () =>
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    document.documentElement.classList.contains('reduce-motion');
+
+  const forward = new Map<NodeId, NodeId[]>();
+  const reverse = new Map<NodeId, NodeId[]>();
+  const addEdge = (map: Map<NodeId, NodeId[]>, from: NodeId, to: NodeId) => {
+    const list = map.get(from) ?? [];
+    list.push(to);
+    map.set(from, list);
+  };
+  LINEAGE.forEach(([from, to]) => {
+    addEdge(forward, from, to);
+    addEdge(reverse, to, from);
+  });
+
+  const collect = (start: NodeId, graph: Map<NodeId, NodeId[]>): Set<NodeId> => {
+    const seen = new Set<NodeId>();
+    const queue: NodeId[] = [start];
+    while (queue.length > 0) {
+      const node = queue.shift();
+      if (!node) continue;
+      (graph.get(node) ?? []).forEach((neighbor) => {
+        if (neighbor !== start && !seen.has(neighbor)) {
+          seen.add(neighbor);
+          queue.push(neighbor);
+        }
+      });
+    }
+    return seen;
+  };
+
+  if (stage && svg) {
+    const edgesGroup = document.createElementNS(NS, 'g');
+    const nodesGroup = document.createElementNS(NS, 'g');
+    svg.append(edgesGroup, nodesGroup);
+
+    const edgeEls = new Map<string, SVGPathElement>();
+    const nodeEls = new Map<
+      NodeId,
+      { g: SVGGElement; label: SVGTextElement; cue: SVGTextElement }
+    >();
+    const drawPaths: SVGPathElement[] = [];
+
+    let railBase: SVGPathElement | null = null;
+    let railFlow: SVGPathElement | null = null;
+    let busPath: SVGPathElement | null = null;
+    let hovered: NodeId | null = null;
+    let pinned: NodeId | null = null;
+    let layout: Layout | null = null;
+    let width = 0;
+    let revealed = false;
+
+    const makeEdge = (key: string, className = 'loop-edge'): SVGPathElement => {
+      const path = document.createElementNS(NS, 'path');
+      path.setAttribute('class', className);
+      path.setAttribute('data-edge', key);
+      edgesGroup.append(path);
+      edgeEls.set(key, path);
+      drawPaths.push(path);
+      return path;
+    };
+
+    const link = linkHorizontal();
+
+    const computeLayout = (w: number): Layout => {
+      if (w < 720) {
+        const height = 430;
+        const hubX = Math.round(w * 0.4);
+        const hubY = 104;
+        const hubRadius = 30;
+        const surfaceX = w - 116;
+        const surfaceYs = [196, 254, 312, 370];
+        const busY = 404;
+        const artifactsX = Math.round(w * 0.46);
+        const diffX = 22;
+        const diffY = 34;
+
+        const nodes = {
+          diff: { x: diffX, y: diffY, labelDx: 14, labelDy: 0, cueDx: 14, cueDy: 15, anchor: 'start' },
+          hub: { x: hubX, y: hubY, labelDx: 0, labelDy: 3, cueDx: 0, cueDy: hubRadius + 16, anchor: 'middle' },
+          artifacts: { x: artifactsX, y: busY, labelDx: 0, labelDy: -12, cueDx: 0, cueDy: -24, anchor: 'middle' },
+        } as Record<NodeId, NodeLayout>;
+
+        SURFACES.forEach((id, index) => {
+          nodes[id] = {
+            x: surfaceX,
+            y: surfaceYs[index] ?? 0,
+            labelDx: 13,
+            labelDy: 0,
+            cueDx: 13,
+            cueDy: 14,
+            anchor: 'start',
+          };
+        });
+
+        return {
+          height,
+          hubRadius,
+          nodes,
+          surfaces: SURFACES.map((id, index) => ({ id, y: surfaceYs[index] ?? 0 })),
+          surfaceX,
+          busY,
+          railX: surfaceX,
+          artifactsX,
+          diffPort: [diffX + 80, diffY],
+          hubLeft: [hubX - hubRadius, hubY],
+          hubRight: [hubX + hubRadius, hubY],
+          hubReturn: [hubX - hubRadius * 0.4, hubY + hubRadius * 0.85],
+        };
+      }
+
+      const height = 400;
+      const hubX = Math.round(w * 0.42);
+      const hubY = 188;
+      const hubRadius = 46;
+      const surfaceX = Math.round(w * 0.69);
+      const surfaceYs = [64, 148, 232, 316];
+      const busY = 374;
+      const artifactsX = Math.round(w * 0.56);
+      const diffX = 24;
+      const diffY = hubY;
+
+      const nodes = {
+        diff: { x: diffX, y: diffY, labelDx: 14, labelDy: 0, cueDx: 14, cueDy: 16, anchor: 'start' },
+        hub: { x: hubX, y: hubY, labelDx: 0, labelDy: 4, cueDx: 0, cueDy: hubRadius + 18, anchor: 'middle' },
+        artifacts: { x: artifactsX, y: busY, labelDx: 0, labelDy: -12, cueDx: 0, cueDy: -25, anchor: 'middle' },
+      } as Record<NodeId, NodeLayout>;
+
+      SURFACES.forEach((id, index) => {
+        nodes[id] = {
+          x: surfaceX,
+          y: surfaceYs[index] ?? 0,
+          labelDx: 14,
+          labelDy: 0,
+          cueDx: 14,
+          cueDy: 15,
+          anchor: 'start',
+        };
+      });
+
+      return {
+        height,
+        hubRadius,
+        nodes,
+        surfaces: SURFACES.map((id, index) => ({ id, y: surfaceYs[index] ?? 0 })),
+        surfaceX,
+        busY,
+        railX: surfaceX,
+        artifactsX,
+        diffPort: [diffX + 104, diffY],
+        hubLeft: [hubX - hubRadius, hubY],
+        hubRight: [hubX + hubRadius, hubY],
+        hubReturn: [hubX - hubRadius * 0.35, hubY + hubRadius * 0.82],
+      };
+    };
+
+    const makeMarker = (kind: NodeKind, radius: number): SVGGElement => {
+      const group = document.createElementNS(NS, 'g');
+
+      if (kind === 'hub') {
+        const outer = document.createElementNS(NS, 'polygon');
+        outer.setAttribute('class', 'hub-marker');
+        outer.setAttribute(
+          'points',
+          `0,${-radius} ${radius},0 0,${radius} ${-radius},0`,
+        );
+        const inner = document.createElementNS(NS, 'polygon');
+        inner.setAttribute('class', 'hub-core');
+        inner.setAttribute(
+          'points',
+          `0,${-radius * 0.34} ${radius * 0.34},0 0,${radius * 0.34} ${-radius * 0.34},0`,
+        );
+        group.append(outer, inner);
+        return group;
+      }
+
+      const rect = document.createElementNS(NS, 'rect');
+      rect.setAttribute('class', 'loop-marker');
+      if (kind === 'input') {
+        rect.setAttribute('x', '-4.5');
+        rect.setAttribute('y', '-4.5');
+        rect.setAttribute('width', '9');
+        rect.setAttribute('height', '9');
+        rect.setAttribute('transform', 'rotate(45)');
+      } else if (kind === 'surface') {
+        rect.setAttribute('x', '-3.5');
+        rect.setAttribute('y', '-3.5');
+        rect.setAttribute('width', '7');
+        rect.setAttribute('height', '7');
+      } else {
+        rect.setAttribute('x', '-3');
+        rect.setAttribute('y', '-3');
+        rect.setAttribute('width', '6');
+        rect.setAttribute('height', '6');
+        rect.setAttribute('transform', 'rotate(45)');
+      }
+      group.append(rect);
+      return group;
+    };
+
+    (Object.keys(NODE_META) as NodeId[]).forEach((id) => {
+      const meta = NODE_META[id];
+      const g = document.createElementNS(NS, 'g');
+      g.setAttribute('class', id === 'hub' ? 'loop-node loop-node--hub' : 'loop-node');
+      g.setAttribute('data-node', id);
+      g.setAttribute('tabindex', '0');
+      g.setAttribute('role', 'button');
+      g.setAttribute('aria-label', `${meta.label}: ${meta.cue}`);
+
+      const marker = makeMarker(meta.kind, layout?.hubRadius ?? 46);
+      marker.setAttribute('data-marker', 'true');
+
+      const label = document.createElementNS(NS, 'text');
+      label.setAttribute('class', id === 'hub' ? 'loop-label hub-label' : 'loop-label');
+      label.setAttribute('dominant-baseline', 'middle');
+      label.textContent = meta.label;
+
+      const cue = document.createElementNS(NS, 'text');
+      cue.setAttribute('class', 'loop-cue');
+      cue.setAttribute('dominant-baseline', 'middle');
+      cue.textContent = meta.cue;
+
+      g.append(marker, label, cue);
+      nodesGroup.append(g);
+
+      nodeEls.set(id, { g, label, cue });
+
+      g.addEventListener('pointerenter', () => {
+        hovered = id;
+        syncActive();
+      });
+      g.addEventListener('pointerleave', () => {
+        if (hovered === id) hovered = null;
+        syncActive();
+      });
+      g.addEventListener('focus', () => {
+        hovered = id;
+        syncActive();
+      });
+      g.addEventListener('blur', () => {
+        if (hovered === id) hovered = null;
+        syncActive();
+      });
+      g.addEventListener('click', () => {
+        pinned = pinned === id ? null : id;
+        syncActive();
+      });
+      g.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          pinned = pinned === id ? null : id;
+          syncActive();
+        }
+      });
+    });
+
+    railBase = makeEdge('rail');
+    railFlow = document.createElementNS(NS, 'path');
+    railFlow.setAttribute('class', 'loop-edge rail-flow');
+    railFlow.setAttribute('data-edge', 'rail-flow');
+    edgesGroup.append(railFlow);
+    busPath = makeEdge('bus');
+
+    const ensureEdge = (key: string): SVGPathElement => {
+      const existing = edgeEls.get(key);
+      if (existing) return existing;
+      return makeEdge(key);
+    };
+
+    const setPathData = (path: SVGPathElement | null, d: string | null) => {
+      if (path) path.setAttribute('d', d ?? '');
+    };
+
+    const renderLayout = () => {
+      if (!layout) return;
+      const current = layout;
+      svg.setAttribute('viewBox', `0 0 ${width} ${current.height}`);
+      svg.setAttribute('height', String(current.height));
+
+      nodeEls.forEach((els, id) => {
+        const node = current.nodes[id];
+        if (!node) return;
+        els.g.setAttribute('transform', `translate(${node.x} ${node.y})`);
+        els.label.setAttribute('x', String(node.labelDx));
+        els.label.setAttribute('y', String(node.labelDy));
+        els.label.setAttribute('text-anchor', node.anchor);
+        els.cue.setAttribute('x', String(node.cueDx));
+        els.cue.setAttribute('y', String(node.cueDy));
+        els.cue.setAttribute('text-anchor', node.anchor);
+      });
+
+      setPathData(
+        ensureEdge('diff-hub'),
+        link({ source: current.diffPort, target: current.hubLeft }),
+      );
+
+      current.surfaces.forEach((surface) => {
+        setPathData(
+          ensureEdge(`hub-${surface.id}`),
+          link({ source: current.hubRight, target: [current.surfaceX - 7, surface.y] }),
+        );
+      });
+
+      setPathData(railBase, `M${current.railX} ${current.surfaces[0]?.y ?? 0}V${current.busY}`);
+      setPathData(busPath, `M${current.railX} ${current.busY}H${current.artifactsX}`);
+      setPathData(
+        ensureEdge('artifacts-hub'),
+        link({ source: [current.artifactsX, current.busY], target: current.hubReturn }),
+      );
+    };
+
+    const lineage = (id: NodeId) => {
+      const up = collect(id, reverse);
+      const down = collect(id, forward);
+      const lit = new Set<NodeId>([id, ...up, ...down]);
+      const edges = new Set<string>();
+      LINEAGE.forEach(([from, to]) => {
+        if (lit.has(from) && lit.has(to)) edges.add(`${from}-${to}`);
+      });
+      if (lit.has(FEEDBACK[0]) && lit.has(FEEDBACK[1])) {
+        edges.add(`${FEEDBACK[0]}-${FEEDBACK[1]}`);
+      }
+      return { lit, edges };
+    };
+
+    const syncActive = () => {
+      const active = hovered ?? pinned;
+      const result = active ? lineage(active) : null;
+
+      nodeEls.forEach((els, id) => {
+        const lit = result?.lit.has(id) ?? false;
+        els.g.setAttribute('data-lit', String(lit));
+        els.g.setAttribute('data-active', String(id === active));
+        els.g.setAttribute('data-dim', String(active !== null && !lit));
+        els.g.setAttribute('aria-pressed', String(pinned === id));
+      });
+
+      edgeEls.forEach((path, key) => {
+        if (key === 'rail-flow') return;
+        const isActive = result?.edges.has(key) ?? false;
+        path.setAttribute('data-active', String(isActive));
+        path.setAttribute('data-dim', String(active !== null && !isActive));
+        path.classList.toggle('svg-flow-active', isActive);
+      });
+
+      if (busPath) {
+        const busActive = result
+          ? result.lit.has('artifacts') && SURFACES.some((surface) => result.lit.has(surface))
+          : false;
+        busPath.setAttribute('data-active', String(busActive));
+        busPath.setAttribute('data-dim', String(active !== null && !busActive));
+        busPath.classList.toggle('svg-flow-active', busActive);
+      }
+
+      if (!railFlow || !layout) return;
+
+      const litSurfaceYs = layout.surfaces
+        .filter((surface) => result?.lit.has(surface.id))
+        .map((surface) => surface.y);
+      const railTop = litSurfaceYs.length > 0 ? Math.min(...litSurfaceYs) : null;
+
+      if (result && railTop !== null) {
+        railFlow.setAttribute('d', `M${layout.railX} ${railTop}V${layout.busY}`);
+        railFlow.setAttribute('data-active', 'true');
+        railFlow.classList.add('svg-flow-active');
+      } else {
+        railFlow.setAttribute('data-active', 'false');
+        railFlow.classList.remove('svg-flow-active');
+      }
+    };
+
+    const prepareDraw = () => {
+      if (revealed) {
+        drawPaths.forEach((path) => {
+          path.style.strokeDasharray = '';
+          path.style.strokeDashoffset = '';
+        });
+      }
+    };
+
+    const draw = () => {
+      if (revealed) return;
+      revealed = true;
+      if (reduceMotion()) return;
+      drawPaths.forEach((path, index) => {
+        const length = path.getTotalLength();
+        path.style.strokeDasharray = `${length}`;
+        path.style.strokeDashoffset = `${length}`;
+        animate(
+          path,
+          { strokeDashoffset: 0 },
+          {
+            duration: 0.9,
+            delay: index * 0.05,
+            ease: EASE,
+            onComplete: () => {
+              path.style.strokeDasharray = '';
+              path.style.strokeDashoffset = '';
+            },
+          },
+        );
+      });
+    };
+
+    const measure = () => {
+      const w = Math.max(320, stage.clientWidth);
+      if (w === width && layout) return;
+      width = w;
+      layout = computeLayout(w);
+
+      const hubMarker = nodeEls.get('hub')?.g.querySelector('[data-marker]');
+      if (hubMarker) {
+        hubMarker.remove();
+        const marker = makeMarker('hub', layout.hubRadius);
+        marker.setAttribute('data-marker', 'true');
+        nodeEls.get('hub')?.g.prepend(marker);
+      }
+
+      renderLayout();
+      prepareDraw();
+      if (hovered || pinned) syncActive();
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          draw();
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.3 },
+    );
+    observer.observe(stage);
+
+    new ResizeObserver(measure).observe(stage);
+    measure();
+    syncActive();
+  }
+</script>

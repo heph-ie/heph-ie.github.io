@@ -1,119 +1,197 @@
 ---
 import { products } from '../data/products';
 
-const flagship = products.find((p) => p.featured);
-const upcoming = products.filter((p) => !p.featured);
+const flagship = products.find((product) => product.featured);
+const suite = products.filter((product) => !product.featured);
 ---
 
 <section id="suite" class="py-20 sm:py-28 border-b border-[var(--border-hairline)]">
   <div class="container-shell">
-    <h2 class="t-section text-[var(--text-primary)] max-w-2xl">
-      Forged at heph.ie
+    <h2 class="t-section text-[var(--text-primary)]">
+      Built at Heph
     </h2>
 
-    <!-- Hephaestus -->
     {flagship && (
-      <div class="plate-frame mt-10 grid grid-cols-1 lg:grid-cols-12 items-stretch">
-        <!-- Isometric Emblem -->
-        <div class="lg:col-span-5 p-8 border-b lg:border-b-0 lg:border-r border-[var(--border-hairline)] blueprint-grid flex items-center justify-center">
-          <svg
-            viewBox="0 0 280 200"
-            class="w-full max-w-[260px] h-auto block"
-            role="img"
-            aria-label="Hephaestus isometric forge core emblem"
+      <div class="mt-10 sm:mt-14 border-t border-[var(--border-hairline)]">
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+          <div
+            class="lg:col-span-5 flex items-center justify-center py-10 lg:py-12 border-b lg:border-b-0 lg:border-r border-[var(--border-hairline)]"
           >
-            <polygon points="140,16 250,74 140,132 30,74" fill="none" stroke="rgba(255,255,255,0.14)" stroke-dasharray="4 4" />
-            <polygon points="140,56 218,98 140,140 62,98" fill="#16161d" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" />
-            <polygon points="62,98 140,140 140,162 62,120" fill="#101016" stroke="rgba(255,255,255,0.16)" />
-            <polygon points="218,98 140,140 140,162 218,120" fill="#0b0b0f" stroke="rgba(255,255,255,0.16)" />
-            <g transform="translate(0, -14)">
-              <polygon points="140,46 184,70 140,94 96,70" fill="var(--accent)" stroke="#FAFAFA" stroke-width="1.2" />
-              <polygon points="96,70 140,94 140,124 96,100" fill="rgba(255,90,31,0.5)" stroke="rgba(255,255,255,0.25)" />
-              <polygon points="184,70 140,94 140,124 184,100" fill="rgba(255,90,31,0.3)" stroke="rgba(255,255,255,0.25)" />
-            </g>
-            <line x1="140" y1="162" x2="140" y2="188" stroke="var(--accent)" stroke-width="1.5" class="svg-flow-active" />
-            <line x1="88" y1="136" x2="64" y2="150" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" />
-            <line x1="192" y1="136" x2="216" y2="150" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" />
-          </svg>
-        </div>
+            <svg
+              viewBox="0 0 240 200"
+              class="w-full max-w-[260px] h-auto block"
+              role="img"
+              aria-label="Hephaestus isometric forge core emblem"
+            >
+              <line x1="120" y1="14" x2="120" y2="186" stroke="var(--border-hairline)" stroke-dasharray="2 4" />
+              <line x1="28" y1="104" x2="212" y2="104" stroke="var(--border-hairline)" stroke-dasharray="2 4" />
 
-        <div class="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between">
-          <div>
-            <h3 class="t-section text-[var(--text-primary)]">{flagship.name}</h3>
-            <p class="mt-3 t-body text-[var(--text-secondary)] max-w-xl">
-              {flagship.tagline}
-            </p>
+              <polygon points="120,116 190,151 120,186 50,151" fill="#0d0d11" stroke="var(--border-hairline)" />
+              <polygon points="50,151 120,186 120,196 50,161" fill="#0a0a0e" stroke="var(--border-hairline)" />
+              <polygon points="190,151 120,186 120,196 190,161" fill="#08080b" stroke="var(--border-hairline)" />
+
+              <polygon points="120,88 176,116 120,144 64,116" fill="#121217" stroke="var(--border-strong)" />
+              <polygon points="64,116 120,144 120,153 64,125" fill="#0c0c10" stroke="var(--border-hairline)" />
+              <polygon points="176,116 120,144 120,153 176,125" fill="#09090d" stroke="var(--border-hairline)" />
+
+              <g>
+                <polygon
+                  points="120,56 166,79 120,102 74,79"
+                  fill="var(--accent)"
+                  fill-opacity="0.92"
+                  stroke="#FAFAFA"
+                  stroke-opacity="0.7"
+                />
+                <polygon points="74,79 120,102 120,112 74,89" fill="var(--accent)" fill-opacity="0.42" />
+                <polygon points="166,79 120,102 120,112 166,89" fill="var(--accent)" fill-opacity="0.24" />
+                <polygon points="120,68 150,83 120,98 90,83" fill="none" stroke="#09090B" stroke-opacity="0.45" />
+              </g>
+
+              <g>
+                <polygon
+                  points="120,26 144,38 120,50 96,38"
+                  fill="var(--accent)"
+                  stroke="#FAFAFA"
+                  stroke-opacity="0.8"
+                />
+                <line x1="120" y1="50" x2="120" y2="56" stroke="var(--accent)" stroke-width="1.4" />
+              </g>
+            </svg>
           </div>
 
-          <div class="mt-8 space-y-4">
-            {flagship.command && (
-              <div class="flex items-center justify-between gap-3 border border-[var(--border-hairline)] bg-[#0a0a0d] px-4 py-3 font-mono-tech t-meta">
-                <code class="text-[var(--text-primary)] overflow-x-auto whitespace-nowrap">
-                  <span class="text-[var(--accent)] mr-2">$</span>{flagship.command}
-                </code>
-                <button
-                  type="button"
-                  class="copy-trigger text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 transition-colors duration-150"
-                  data-copy={flagship.command}
-                >
-                  Copy
-                </button>
-              </div>
-            )}
+          <div class="lg:col-span-7 py-8 lg:py-12 lg:pl-10 flex flex-col justify-between gap-8">
+            <div>
+              <h3 class="t-body font-medium tracking-[-0.02em] text-[var(--text-primary)]">
+                {flagship.name}
+              </h3>
+              <p class="mt-2 t-body text-[var(--text-secondary)] max-w-xl">
+                {flagship.tagline}
+              </p>
+            </div>
 
-            {flagship.repoUrl && (
-              <a
-                href={flagship.repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-2 font-mono-tech t-meta text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors duration-150"
-              >
-                <span>GitHub</span>
-                <span aria-hidden="true">↗</span>
-              </a>
-            )}
+            <div class="flex flex-wrap items-center gap-x-8 gap-y-4">
+              {flagship.command && (
+                <div class="flex items-center justify-between gap-4 border border-[var(--border-hairline)] bg-[#0a0a0d] px-4 py-3 font-mono-tech t-meta max-w-md">
+                  <code class="text-[var(--text-primary)] overflow-x-auto whitespace-nowrap">
+                    <span class="text-[var(--accent)] mr-2">$</span>{flagship.command}
+                  </code>
+                  <button
+                    type="button"
+                    class="copy-trigger text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 transition-colors duration-150"
+                    data-copy={flagship.command}
+                  >
+                    Copy
+                  </button>
+                </div>
+              )}
+
+              {flagship.repoUrl && (
+                <a
+                  href={flagship.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-2 font-mono-tech t-meta text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors duration-150"
+                >
+                  <span>GitHub</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              )}
+            </div>
           </div>
         </div>
       </div>
     )}
 
-    <!-- Extensible Upcoming Products -->
-    <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-      {upcoming.map((item, idx) => (
-        <div class="border border-[var(--border-hairline)] bg-[var(--bg-panel)] p-6 sm:p-7">
-          <div class="mb-6 pb-6 border-b border-[var(--border-hairline)] flex items-center justify-center blueprint-grid py-6">
-            {idx === 0 ? (
-              <svg viewBox="0 0 220 96" class="w-48 h-auto" aria-hidden="true">
-                <rect x="18" y="28" width="48" height="40" fill="#121218" stroke="rgba(255,255,255,0.24)" />
-                <rect x="86" y="28" width="48" height="40" fill="#121218" stroke="var(--accent-border)" />
-                <rect x="154" y="28" width="48" height="40" fill="#121218" stroke="rgba(255,255,255,0.24)" />
-                <path d="M 66 48 L 86 48 M 134 48 L 154 48" stroke="var(--accent)" stroke-width="1.5" class="svg-flow-active" />
-                <path d="M 178 28 C 178 6, 42 6, 42 28" fill="none" stroke="rgba(255,255,255,0.18)" stroke-dasharray="3 3" />
-                <circle cx="110" cy="48" r="5" fill="var(--accent)" />
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-px bg-[var(--border-hairline)] border-t border-[var(--border-hairline)]">
+      {suite.map((item) => (
+        <article class="bg-[var(--bg-void)] p-6 sm:p-8">
+          <div class="flex h-24 items-center justify-center">
+            {item.motif === 'workbench' && (
+              <svg viewBox="0 0 200 96" class="w-44 h-auto" aria-hidden="true">
+                <line x1="24" y1="30" x2="96" y2="30" stroke="var(--border-strong)" />
+                <line x1="24" y1="48" x2="72" y2="48" stroke="var(--border-hairline)" />
+                <line x1="24" y1="66" x2="108" y2="66" stroke="var(--border-hairline)" />
+                <rect x="116" y="24" width="6" height="12" fill="var(--accent)" />
+                <rect x="136" y="22" width="40" height="40" fill="none" stroke="var(--border-hairline)" />
+                <line x1="156" y1="22" x2="156" y2="62" stroke="var(--border-hairline)" />
+                <line x1="136" y1="42" x2="176" y2="42" stroke="var(--border-hairline)" />
+                <rect x="150" y="36" width="12" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
               </svg>
-            ) : (
-              <svg viewBox="0 0 220 96" class="w-48 h-auto" aria-hidden="true">
-                <line x1="48" y1="24" x2="110" y2="48" stroke="rgba(255,255,255,0.22)" />
-                <line x1="172" y1="24" x2="110" y2="48" stroke="rgba(255,255,255,0.22)" />
-                <line x1="48" y1="74" x2="110" y2="48" stroke="rgba(255,255,255,0.22)" />
-                <line x1="172" y1="74" x2="110" y2="48" stroke="rgba(255,255,255,0.22)" />
-                <line x1="48" y1="24" x2="172" y2="24" stroke="rgba(255,255,255,0.12)" stroke-dasharray="3 3" />
-                <line x1="48" y1="74" x2="172" y2="74" stroke="rgba(255,255,255,0.12)" stroke-dasharray="3 3" />
-                <circle cx="48" cy="24" r="5" fill="#14141a" stroke="rgba(255,255,255,0.35)" />
-                <circle cx="172" cy="24" r="5" fill="#14141a" stroke="rgba(255,255,255,0.35)" />
-                <circle cx="48" cy="74" r="5" fill="#14141a" stroke="rgba(255,255,255,0.35)" />
-                <circle cx="172" cy="74" r="5" fill="#14141a" stroke="rgba(255,255,255,0.35)" />
-                <polygon points="110,36 122,48 110,60 98,48" fill="var(--accent)" />
+            )}
+
+            {item.motif === 'eval' && (
+              <svg viewBox="0 0 200 96" class="w-44 h-auto" aria-hidden="true">
+                <circle cx="118" cy="48" r="28" fill="none" stroke="var(--border-hairline)" />
+                <circle
+                  cx="118"
+                  cy="48"
+                  r="28"
+                  fill="none"
+                  stroke="var(--accent)"
+                  stroke-dasharray="44 132"
+                  transform="rotate(-90 118 48)"
+                />
+                <circle cx="118" cy="20" r="2.5" fill="var(--accent)" />
+                <polygon points="118,40 126,48 118,56 110,48" fill="none" stroke="var(--accent)" />
+                <path d="M 34 28 C 58 28, 66 42, 88 46" fill="none" stroke="var(--border-strong)" />
+                <path d="M 34 48 H 88" fill="none" stroke="var(--border-hairline)" />
+                <path d="M 34 68 C 58 68, 66 54, 88 50" fill="none" stroke="var(--border-strong)" />
+              </svg>
+            )}
+
+            {item.motif === 'sandboxes' && (
+              <svg viewBox="0 0 200 96" class="w-44 h-auto" aria-hidden="true">
+                <rect x="36" y="16" width="64" height="64" fill="none" stroke="var(--border-hairline)" stroke-dasharray="4 4" />
+                <rect x="50" y="30" width="36" height="36" fill="none" stroke="var(--border-strong)" />
+                <rect x="112" y="30" width="36" height="36" fill="none" stroke="var(--border-hairline)" />
+                <rect x="120" y="38" width="20" height="20" fill="var(--accent-soft)" stroke="var(--accent)" />
+                <line x1="100" y1="48" x2="112" y2="48" stroke="var(--accent)" />
+              </svg>
+            )}
+
+            {item.motif === 'serving' && (
+              <svg viewBox="0 0 200 96" class="w-44 h-auto" aria-hidden="true">
+                <rect x="32" y="22" width="46" height="10" fill="none" stroke="var(--border-hairline)" />
+                <rect x="32" y="43" width="46" height="10" fill="none" stroke="var(--border-strong)" />
+                <rect x="32" y="64" width="46" height="10" fill="none" stroke="var(--border-hairline)" />
+                <line x1="78" y1="27" x2="120" y2="48" stroke="var(--border-strong)" />
+                <line x1="78" y1="48" x2="120" y2="48" stroke="var(--border-hairline)" />
+                <line x1="78" y1="69" x2="120" y2="48" stroke="var(--border-strong)" />
+                <circle cx="136" cy="48" r="15" fill="var(--accent-soft)" stroke="var(--accent)" />
+                <circle cx="136" cy="48" r="3" fill="var(--accent)" />
               </svg>
             )}
           </div>
 
-          <h3 class="t-body font-medium text-[var(--text-primary)]">{item.name}</h3>
-          <p class="mt-1 font-mono-tech t-meta text-[var(--text-muted)]">
+          <h3 class="t-body font-medium tracking-[-0.02em] text-[var(--text-primary)]">
+            {item.name}
+          </h3>
+          <p class="mt-1 t-meta text-[var(--text-muted)]">
             {item.tagline}
           </p>
-        </div>
+        </article>
       ))}
     </div>
   </div>
 </section>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.copy-trigger').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const value = button.dataset.copy ?? '';
+      if (!value) return;
+      try {
+        await navigator.clipboard.writeText(value);
+        const previous = button.textContent;
+        button.textContent = 'Copied';
+        button.style.color = 'var(--state-ok)';
+        window.setTimeout(() => {
+          button.textContent = previous;
+          button.style.color = '';
+        }, 1400);
+      } catch {
+        button.textContent = 'Press Cmd+C';
+      }
+    });
+  });
+</script>

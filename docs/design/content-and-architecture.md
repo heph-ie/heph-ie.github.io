@@ -2,17 +2,30 @@
 
 ## Narrative & Editorial Rules
 
-The `heph.ie` landing page communicates a macro thesis for customers and investors without reading like product documentation or a sales brochure:
+The `heph-ie.github.io` landing page communicates a macro thesis for customers and investors without reading like product documentation or a sales brochure:
 
-1. **Grand narrative first**: Open with the structural shift from human-paced compute to autonomous agent-paced compute; let interactive visuals prove how Heph solves it.
+1. **Grand narrative first**: Open with the structural shift from human-paced compute to autonomous agent-paced compute; let interactive data visuals prove how Heph solves it.
 2. **Zero redundant micro-copy**: Omit figure numbering (`FIG. 01`), helper instructions (`Click to...`), eyebrow kickers, status HUD bars, and decorative badges.
 3. **No trailing periods on titles or short intros**: Headings (`<h1>`, `<h2>`, `<h3>`), short taglines, and single-line descriptions omit trailing periods. Use periods only inside multi-sentence paragraphs.
 4. **No third-party product names**: Avoid naming external LLM clients, Kubernetes operators, container runtimes, or package managers in landing page copy or diagrams. Keep the language durable and first-party.
-5. **No placeholder sales CTAs**: Omit `Book a demo` or unbacked pricing tiers. Let the product craft, CLI snippet, and GitHub presence (`https://github.com/heph-ie`) invite direct engagement.
+5. **No placeholder sales CTAs**: Omit placeholder demo or pricing CTAs. Let the product craft, CLI snippet, and GitHub presence (`https://github.com/heph-ie`) invite direct engagement.
+
+## Page Architecture
+
+The single page is assembled in [`src/pages/index.astro`](../../src/pages/index.astro) from four frameless acts plus supporting chrome:
+
+| Anchor | Component | Role |
+| :--- | :--- | :--- |
+| `#top` | `HeroCluster.astro` | Hero claim + live GPU cluster allocation treemap |
+| `#experiments` | `ExperimentCurves.astro` | Six parallel ablation curves with crosshair and promotion |
+| `#loop` | `ResearchLoop.astro` | Directed diff → core → surfaces → artifacts flow |
+| `#suite` | `ProductSuite.astro` | Flagship Hephaestus + four planned suite products |
+
+`Navbar.astro`, `CommandPalette.astro`, and `Footer.astro` share the same four section links from [`src/data/site.ts`](../../src/data/site.ts). The command palette also exposes cluster replay, `theme:phosphor`, and `motion:reduce`.
 
 ## Multi-Product Extensibility
 
-`heph.ie` is structured as a multi-product house anchored by **Hephaestus**. All products rendered in [`src/components/ProductSuite.astro`](../../src/components/ProductSuite.astro) are driven by [`src/data/products.ts`](../../src/data/products.ts):
+The site is structured as a multi-product house anchored by **Hephaestus**. Everything rendered in [`src/components/ProductSuite.astro`](../../src/components/ProductSuite.astro) is driven by [`src/data/products.ts`](../../src/data/products.ts):
 
 ```ts
 export interface ProductEntry {
@@ -20,13 +33,15 @@ export interface ProductEntry {
   name: string;
   tagline: string;
   featured: boolean;
+  motif: ProductMotif;
   command?: string;
   repoUrl?: string;
 }
 ```
 
-- Entries with `featured: true` render in the wide flagship showcase with the isometric forge core emblem, optional copyable CLI command, and repository link.
-- Additional entries (`featured: false`) render automatically in the extensible multi-column grid below with bespoke minimal geometric motifs.
+- Exactly one entry has `featured: true`. It renders in the full-width flagship band with the isometric forge emblem, optional copyable CLI command, and repository link.
+- Additional entries (`featured: false`) render automatically in the 2×2 hairline grid. The `motif` key selects a bespoke geometric SVG: `workbench`, `eval`, `sandboxes`, or `serving`.
+- The current registry ships five products: `Hephaestus` (flagship), `Workbench`, `Eval Loop`, `Sandboxes`, and `Serving`.
 
 ## GitHub Links & Repository Policy
 
@@ -38,7 +53,8 @@ https://github.com/heph-ie
 
 ## Build & Deployment Contract (`main` → `gh-pages`)
 
-- **Framework**: Astro 5 (`output: 'static'`, `site: 'https://heph.ie'`) + Tailwind CSS v4 + `@astrojs/sitemap`.
+- **Framework**: Astro 5 (`output: 'static'`, `site: 'https://heph-ie.github.io'`) + Tailwind CSS v4 + `@astrojs/sitemap`.
 - **Source Branch**: `main` contains all source code, design specifications, and GitHub Actions workflows.
-- **Deployment Branch**: `.github/workflows/deploy.yml` runs `npm ci` and `ASTRO_TELEMETRY_DISABLED=1 npm run build` on pull requests and pushes to `main`. On pushes to `main`, `peaceiris/actions-gh-pages@v4` publishes `./dist` to the `gh-pages` branch with `cname: heph.ie` and `force_orphan: true`.
+- **Deployment Branch**: `.github/workflows/deploy.yml` runs `npm ci` and `ASTRO_TELEMETRY_DISABLED=1 npm run build` on pull requests and pushes to `main`. On pushes to `main`, the workflow force-publishes `dist/` to the orphan `gh-pages` branch.
+- **Domain**: `https://heph-ie.github.io` with no custom `CNAME`.
 - **Verification Gate**: Every change must pass `ASTRO_TELEMETRY_DISABLED=1 npm run build` (`astro check` + `astro build`) with `0 errors` and `0 warnings` before pushing.

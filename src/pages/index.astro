@@ -1,10 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import Navbar from '../components/Navbar.astro';
-import HeroStage from '../components/HeroStage.astro';
-import EraTimeline from '../components/EraTimeline.astro';
-import InteractiveToys from '../components/InteractiveToys.astro';
-import BlueprintCutaway from '../components/BlueprintCutaway.astro';
+import HeroCluster from '../components/HeroCluster.astro';
+import ExperimentCurves from '../components/ExperimentCurves.astro';
+import ResearchLoop from '../components/ResearchLoop.astro';
 import ProductSuite from '../components/ProductSuite.astro';
 import CommandPalette from '../components/CommandPalette.astro';
 import Footer from '../components/Footer.astro';
@@ -13,33 +12,11 @@ import Footer from '../components/Footer.astro';
 <Base>
   <Navbar />
   <main id="main-content">
-    <HeroStage />
-    <EraTimeline />
-    <InteractiveToys />
-    <BlueprintCutaway />
+    <HeroCluster />
+    <ExperimentCurves />
+    <ResearchLoop />
     <ProductSuite />
   </main>
   <Footer />
   <CommandPalette />
 </Base>
-
-<script>
-  document.querySelectorAll<HTMLButtonElement>('.copy-trigger').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const value = btn.dataset.copy ?? '';
-      if (!value) return;
-      try {
-        await navigator.clipboard.writeText(value);
-        const prev = btn.textContent;
-        btn.textContent = 'Copied';
-        btn.style.color = 'var(--state-ok)';
-        window.setTimeout(() => {
-          btn.textContent = prev;
-          btn.style.color = '';
-        }, 1400);
-      } catch {
-        btn.textContent = 'Press Cmd+C';
-      }
-    });
-  });
-</script>

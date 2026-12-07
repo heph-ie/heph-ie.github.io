@@ -31,15 +31,6 @@
   --state-deny: #f87171;
   --state-deny-soft: rgba(248, 113, 113, 0.14);
 
-  /* Spec Paper surface (Audit Architecture band) */
-  --paper-bg: #f4f5f6;
-  --paper-surface: #ffffff;
-  --paper-text: #111215;
-  --paper-secondary: #4a4d57;
-  --paper-border: rgba(17, 18, 21, 0.13);
-  --paper-accent: #c2410c;
-  --paper-accent-soft: rgba(194, 65, 12, 0.09);
-
   /* Typography: 2 families + strict 3-size body scale */
   --font-sans: "Geist Variable", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -54,6 +45,7 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 160ms;
   --dur-base: 220ms;
+  --dur-draw: 900ms;
 }
 
 /* Optional Phosphor mode toggled via the / command palette */
@@ -168,13 +160,6 @@ html.theme-phosphor .blueprint-grid {
   background-image: radial-gradient(rgba(61, 255, 127, 0.11) 1px, transparent 1px);
 }
 
-.paper-grid {
-  background-color: var(--paper-bg);
-  color: var(--paper-text);
-  background-image: radial-gradient(rgba(17, 18, 21, 0.085) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
 /* Forge radial illumination at top of hero */
 .hero-atmosphere {
   background-image:
@@ -279,40 +264,6 @@ html.theme-phosphor .hero-atmosphere {
   }
 }
 
-/* Range slider precision styling */
-input[type="range"].forge-slider {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  height: 4px;
-  background: var(--border-hairline);
-  outline: none;
-}
-
-input[type="range"].forge-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 14px;
-  height: 14px;
-  background: var(--accent);
-  border: 2px solid var(--bg-void);
-  cursor: pointer;
-  transition: transform var(--dur-fast) var(--ease-out);
-}
-
-input[type="range"].forge-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.15);
-}
-
-input[type="range"].forge-slider::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
-  border-radius: 0;
-  background: var(--accent);
-  border: 2px solid var(--bg-void);
-  cursor: pointer;
-}
-
 /* SVG stroke flow animation */
 @keyframes dash-flow {
   to {
@@ -377,7 +328,18 @@ html.theme-phosphor .site-header.is-scrolled {
   }
 }
 
+html.reduce-motion {
+  scroll-behavior: auto;
+}
+
 html.reduce-motion .svg-flow-active,
 html.reduce-motion .term-cursor {
   animation: none;
+}
+
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
 }

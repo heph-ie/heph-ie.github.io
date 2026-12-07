@@ -32,22 +32,17 @@
     <ul id="cmd-list" class="max-h-80 overflow-y-auto divide-y divide-[var(--border-hairline)] list-none p-0 m-0 font-mono-tech t-meta">
       <li>
         <button type="button" class="cmd-item w-full text-left px-4 py-3 flex items-center justify-between hover:bg-[var(--accent-soft)]" data-action="goto:#top">
-          <span>Forge</span>
+          <span>Cluster</span>
         </button>
       </li>
       <li>
-        <button type="button" class="cmd-item w-full text-left px-4 py-3 flex items-center justify-between hover:bg-[var(--accent-soft)]" data-action="goto:#vision">
-          <span>Vision</span>
+        <button type="button" class="cmd-item w-full text-left px-4 py-3 flex items-center justify-between hover:bg-[var(--accent-soft)]" data-action="goto:#experiments">
+          <span>Experiments</span>
         </button>
       </li>
       <li>
-        <button type="button" class="cmd-item w-full text-left px-4 py-3 flex items-center justify-between hover:bg-[var(--accent-soft)]" data-action="goto:#machines">
-          <span>Machines</span>
-        </button>
-      </li>
-      <li>
-        <button type="button" class="cmd-item w-full text-left px-4 py-3 flex items-center justify-between hover:bg-[var(--accent-soft)]" data-action="goto:#blueprint">
-          <span>Blueprint</span>
+        <button type="button" class="cmd-item w-full text-left px-4 py-3 flex items-center justify-between hover:bg-[var(--accent-soft)]" data-action="goto:#loop">
+          <span>Loop</span>
         </button>
       </li>
       <li>
@@ -57,7 +52,7 @@
       </li>
       <li>
         <button type="button" class="cmd-item w-full text-left px-4 py-3 flex items-center justify-between hover:bg-[var(--accent-soft)]" data-action="replay">
-          <span>Replay forge</span>
+          <span>Replay cluster</span>
           <span class="text-[var(--accent)]">↻</span>
         </button>
       </li>
@@ -109,8 +104,8 @@
       const target = document.querySelector(action.slice(5));
       target?.scrollIntoView({ behavior: 'smooth' });
     } else if (action === 'replay') {
-      document.getElementById('hero-stage')?.scrollIntoView({ behavior: 'smooth' });
-      window.dispatchEvent(new CustomEvent('heph:replay-hero'));
+      document.getElementById('top')?.scrollIntoView({ behavior: 'smooth' });
+      window.dispatchEvent(new CustomEvent('heph:replay-cluster'));
     } else if (action === 'toggle-phosphor') {
       const active = document.documentElement.classList.toggle('theme-phosphor');
       if (phosphorState) phosphorState.textContent = active ? 'on' : 'off';

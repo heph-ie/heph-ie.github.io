@@ -1,46 +1,51 @@
 # Motion & Interactive Diagrams Specification
 
-Every visual section on `heph.ie` replaces static prose with a bespoke, frameless interactive illustration built in native HTML5 Canvas or inline SVG. Total client JavaScript across all five interactive acts stays under `~2.5 kB` gzipped.
+Every visual section on `heph.ie` is a bespoke, frameless interactive illustration built with `d3-hierarchy`, `d3-scale`, `d3-shape`, and `motion`. There is no React runtime: each diagram ships as a small Astro/Vite-typed script island that computes real geometry in responsive pixel space (`viewBox` matches the rendered container width) so labels and hairlines stay crisp at every breakpoint.
 
-## 1. Living Isometric Silicon Canvas (`src/components/HeroStage.astro`)
+All motion honors both `@media (prefers-reduced-motion: reduce)` and the manual `html.reduce-motion` toggle exposed in the `/` command palette.
 
-- **Visual**: A `6×6` isometric diamond grid rendered at retina `devicePixelRatio` (`<= 2`) directly on the transparent `#09090B` ground.
+## 1. GPU Cluster Allocation Treemap (`src/components/HeroCluster.astro`, `#top`)
+
+- **Visual**: A two-level `d3-hierarchy` treemap (`treemap`, `treemapSquarify`) over four GPU nodes, each holding eight compute slices (`32` total). The outer layout proportions the four node regions; the inner layout proportions each node's slices. The diagram renders directly on `#09090B` with zero outer frame.
+- **Modes** (`Managed` default / `Unmanaged` segmented toggle):
+  - `Managed`: fractional slices labeled `TRAIN`, `DEVPOD`, `AGENT`, and `IDLE`. Molten `#FF5A1F` fills at stepped opacities communicate allocation; dark powered-down tiles carry idle capacity. Internal slice ticks expose the fractional subdivision.
+  - `Unmanaged`: coarse whole-card `BLOCKED` locks, monolithic `QUEUED` tasks, and fragmented `IDLE` blocks.
 - **Internalized Motion**:
-  - **Ambient loop**: Molten `#FF5A1F` diff sparks arc along quadratic Bezier curves onto dark silicon tiles; impacted tiles extrude upward (`lift * 16px`), glow molten (`DIFF` / `AGENT` / `HEPH`), emit an isometric shockwave ellipse, and smoothly cool back to dark idle state.
-  - **Pointer proximity**: Moving the pointer across the canvas softly heats nearby tiles within a `130px` radius.
-  - **Click dispatch**: Clicking anywhere fires dual expanding shockwave ripples and dispatches an 8-spark burst from the click origin.
-  - **Mode toggle (`Autonomous` / `Legacy`)**: Switching to `Legacy` replaces agile sparks with slow heavy gray `IMAGE` blocks that lock and clog the silicon grid.
+  - `motion` (`animate`) interpolates every rectangle's `x`, `y`, `width`, and `height` between layouts; role fills cross-fade through CSS transitions.
+  - Hovering a slice raises a crisp primary hairline outline and updates the quiet role readout (`TRAIN · node 02`).
+  - Clicking an idle slice dispatches an active run into it; the run auto-cools back to idle after `6200ms`. Clicking an active slice reclaims it immediately.
+  - Keyboard `Enter` / `Space` performs the same dispatch and reclaim actions.
+- **Reduced Motion**: Layout swaps instantly with no interpolation; role and label changes remain.
 
-## 2. Three Eras Isometric Cross-Fade (`src/components/EraTimeline.astro`)
+## 2. Parallel Ablation Convergence (`src/components/ExperimentCurves.astro`, `#experiments`)
 
-- **Visual**: Three layered `viewBox="0 0 880 280"` isometric vector drawings stacked in a single CSS grid cell (`grid-area: 1 / 1`) with `320ms` opacity + translateY cross-fade:
-  - `1990s`: 1 human terminal wired to 1 chunky server rack.
-  - `2010s`: Stacked red-rimmed container layers bottlenecked ahead of a waiting cluster.
-  - `Now`: Four symmetrically aligned left agent nodes (`y = 46, 102, 158, 214`) converging on the exact left vertex `(384, 130)` of the central `HEPH / DIFF` diamond, fanning out from `(496, 130)` directly onto the exact left vertices `(692, 92)`, `(620, 130)`, and `(692, 168)` of the `3×3` isometric silicon grid centered at `x = 724`.
-- **Internalized Motion**: Controlled via the minimal `1990s | 2010s | Now` tabs OR by clicking/pressing Enter directly on the graphic to cycle eras.
-
-## 3. Diff vs Container Race & Silicon Sandbox (`src/components/InteractiveToys.astro`)
-
-### Diff vs Container Race
-- **Visual**: Two parallel horizontal rails comparing a slow 8-layer `CONTAINER BUILD` pushing an `IMAGE` block against a single `HEPH DIFF` spark crossing `WARM CACHE` straight into `READY`.
-- **Internalized Motion**: Zero play buttons or scoreboards. Fires automatically when scrolled into view (`IntersectionObserver`, threshold `0.35`) and replays immediately on clicking anywhere on the stage.
-
-### Silicon Sandbox
-- **Visual**: Eight `2:1` isometric slices arranged inside a dashed molten `SANDBOX` perimeter beside two sealed towers (`API · SEALED`, `VAULT · SEALED`).
+- **Visual**: Six parallel ablation curves from step `0` to `100`, generated with `d3-scale` (`scaleLinear`) and `d3-shape` (`line` + `curveMonotoneX`) over a subtle obsidian coordinate grid. Curves are directly labeled at their endpoints (`lr`, `batch`, `rank`, `seed`, `wd`, `schedule`) with collision-aware label staggering.
 - **Internalized Motion**:
-  - Hovering or clicking any idle slice wakes and extrudes it `-10px` in molten `#FF5A1F`; clicking an active slice cools it immediately; untouched active slices auto-reclaim after `6000ms`.
-  - Hovering or clicking the right perimeter wall or sealed `API / VAULT` towers launches a red `ROGUE` diamond that rebounds off a kinetic `BLOCKED` shield pulse (`shield-bounce` keyframe).
-  - Self-demonstrates once on first scroll into view (`threshold: 0.45`).
+  - Draws smoothly on first scroll into view (`IntersectionObserver`, threshold `0.3`) by animating `strokeDashoffset` from full path length to zero with `motion` (`animate`), staggered per run.
+  - Pointer movement snaps a crisp vertical crosshair to `5`-step increments across the full plot and places a dot on every run at that step.
+  - Hovering, focusing, or clicking a curve highlights its parameter delta (`lr 3e-4`) and dims the others. Clicking pins the selection; clicking again releases it.
+  - The lowest-loss run is marked `PROMOTED` in `#FF5A1F`, representing promotion into the shared artifact pool.
+- **Reduced Motion**: Curves appear fully drawn; hover, crosshair, and promotion states remain interactive.
 
-## 4. Exploded Isometric Blueprint (`src/components/BlueprintCutaway.astro`)
+## 3. Directed R&D Loop (`src/components/ResearchLoop.astro`, `#loop`)
 
-- **Visual**: Four dark translucent isometric planes (`AGENTS & HUMANS`, `CONTROL PLANE`, `ELASTIC SILICON`, `SHARED MEMORY`) floating frameless beside a 4-row hairline legend.
+- **Visual**: A frameless directed flow diagram whose cubic Bezier links are generated with `d3-shape` (`linkHorizontal`): `Local Diff` enters the central `Hephaestus` hub, which fans out to `Workbench`, `Eval Loop`, `Sandboxes`, and `Serving`. A subtle `Artifacts` return curve feeds results back into `Hephaestus`. Desktop and compact mobile layouts are computed from the same node model.
 - **Internalized Motion**:
-  - Starts compactly stacked and smoothly fans out into an exploded cutaway (`expandedY = [16, 126, 236, 346]`) with staggered `55ms` per-layer delays when scrolled into view.
-  - Hovering any SVG plane or legend row lifts that plane `-8px` and illuminates it in molten `#FF5A1F`; clicking pins the active layer.
+  - The diagram draws its links on first scroll into view by animating `strokeDashoffset` with `motion`.
+  - Hovering, focusing, or clicking any node computes its upstream and downstream lineage via breadth-first traversal (the feedback edge is excluded from transitive closure to keep the loop legible) and illuminates the full lineage in `#FF5A1F` with animated flow strokes.
+  - Each surface carries a crisp inline 2–3 word cue (`edit and run`, `ablate and promote`, `isolate and expire`, `version and serve`) that brightens only for the active node.
+  - Clicking pins a node; clicking again releases it.
+- **Reduced Motion**: Links appear fully drawn and flow dashes stop animating; lineage highlighting remains instant and readable.
+
+## 4. Product Suite Motifs (`src/components/ProductSuite.astro`, `#suite`)
+
+- **Visual**: The flagship `Hephaestus` band pairs an isometric forge emblem with the copyable command `heph run --dirty -- train.py` and a canonical GitHub link. The four planned products render as a declarative 2×2 hairline grid from `src/data/products.ts`, each with a bespoke geometric SVG motif: a command surface (`Workbench`), a convergence ring (`Eval Loop`), nested sealed boundaries (`Sandboxes`), and versioned weight slabs feeding an endpoint (`Serving`).
+- **Motion**: Hover and focus transitions are limited to color and hairline emphasis; the copy trigger confirms with `Copied` for `1400ms`.
 
 ## Reduced Motion Contract
 
-Every animation honors both `@media (prefers-reduced-motion: reduce)` and the manual `html.reduce-motion` toggle in the `/` command palette:
+Every animation honors both `@media (prefers-reduced-motion: reduce)` and the manual `html.reduce-motion` toggle:
 - SVG dash flows and cursor blinks pause cleanly.
-- Hero Canvas stops continuous `requestAnimationFrame` loops and renders a crisp static isometric composition that still responds cleanly to single clicks.
+- `motion` draw and layout interpolations collapse to their final state.
+- CSS transitions and keyframe animations are reduced to `0.01ms` under the manual toggle.
+- Interactive states (hover outlines, lineage illumination, crosshair, promotion) remain fully functional without motion.
