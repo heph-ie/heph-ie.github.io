@@ -7,7 +7,7 @@
   hidden
   role="dialog"
   aria-modal="true"
-  aria-label="Heph command palette"
+  aria-label="Hephie command palette"
   class="cmd-backdrop fixed inset-0 z-50 flex items-start justify-center pt-[14vh] px-4 bg-black/70 backdrop-blur-sm"
 >
   <div class="cmd-dialog w-full max-w-lg border border-[var(--border-strong)] bg-[var(--bg-panel)] shadow-2xl">
@@ -36,11 +36,6 @@
         </button>
       </li>
       <li>
-        <button type="button" class="cmd-item w-full text-left px-4 py-3 flex items-center justify-between hover:bg-[var(--accent-soft)]" data-action="goto:#experiments">
-          <span>Experiments</span>
-        </button>
-      </li>
-      <li>
         <button type="button" class="cmd-item w-full text-left px-4 py-3 flex items-center justify-between hover:bg-[var(--accent-soft)]" data-action="goto:#loop">
           <span>Loop</span>
         </button>
@@ -57,9 +52,9 @@
         </button>
       </li>
       <li>
-        <button type="button" class="cmd-item w-full text-left px-4 py-3 flex items-center justify-between hover:bg-[var(--accent-soft)]" data-action="toggle-phosphor">
+        <button type="button" class="cmd-item w-full text-left px-4 py-3 flex items-center justify-between hover:bg-[var(--accent-soft)]" data-action="cycle-theme">
           <span>Theme</span>
-          <span class="text-[var(--text-muted)]" data-phosphor-state>off</span>
+          <span class="text-[var(--text-muted)]" data-theme-state>dark</span>
         </button>
       </li>
       <li>
@@ -78,8 +73,20 @@
   const closeBtn = document.getElementById('cmd-close');
   const triggerBtn = document.getElementById('cmd-palette-trigger');
   const items = Array.from(document.querySelectorAll<HTMLButtonElement>('.cmd-item'));
-  const phosphorState = document.querySelector<HTMLElement>('[data-phosphor-state]');
+  const themeState = document.querySelector<HTMLElement>('[data-theme-state]');
   const motionState = document.querySelector<HTMLElement>('[data-motion-state]');
+
+  const currentTheme = (): 'dark' | 'light' | 'phosphor' =>
+    document.documentElement.classList.contains('theme-light')
+      ? 'light'
+      : document.documentElement.classList.contains('theme-phosphor')
+        ? 'phosphor'
+        : 'dark';
+
+  const syncThemeLabel = () => {
+    if (themeState) themeState.textContent = currentTheme();
+  };
+  syncThemeLabel();
 
   let closeTimer = 0;
 
@@ -90,6 +97,7 @@
       closeTimer = 0;
     }
     palette.hidden = false;
+    syncThemeLabel();
     input.value = '';
     items.forEach((btn) => {
       const li = btn.closest('li');
@@ -117,9 +125,18 @@
     } else if (action === 'replay') {
       document.getElementById('top')?.scrollIntoView({ behavior: 'smooth' });
       window.dispatchEvent(new CustomEvent('heph:replay-cluster'));
-    } else if (action === 'toggle-phosphor') {
-      const active = document.documentElement.classList.toggle('theme-phosphor');
-      if (phosphorState) phosphorState.textContent = active ? 'on' : 'off';
+    } else if (action === 'cycle-theme') {
+      const order: Array<'dark' | 'light' | 'phosphor'> = ['dark', 'light', 'phosphor'];
+      const next = order[(order.indexOf(currentTheme()) + 1) % order.length] ?? 'dark';
+      const root = document.documentElement;
+      root.classList.toggle('theme-light', next === 'light');
+      root.classList.toggle('theme-phosphor', next === 'phosphor');
+      const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+      if (meta) meta.content = next === 'light' ? '#F3F1EC' : next === 'phosphor' ? '#030A05' : '#09090B';
+      try {
+        localStorage.setItem('heph-theme', next);
+      } catch {}
+      syncThemeLabel();
     } else if (action === 'toggle-motion') {
       const reduced = document.documentElement.classList.toggle('reduce-motion');
       if (motionState) motionState.textContent = reduced ? 'reduced' : 'auto';

@@ -12,16 +12,15 @@ The `heph-ie.github.io` landing page communicates a macro thesis for customers a
 
 ## Page Architecture
 
-The single page is assembled in [`src/pages/index.astro`](../../src/pages/index.astro) from four frameless acts plus supporting chrome:
+The single page is assembled in [`src/pages/index.astro`](../../src/pages/index.astro) as three frameless acts plus supporting chrome:
 
 | Anchor | Component | Role |
 | :--- | :--- | :--- |
-| `#top` | `HeroCluster.astro` | Hero claim + live GPU cluster allocation treemap |
-| `#experiments` | `ExperimentCurves.astro` | Six parallel ablation curves with crosshair and promotion |
-| `#loop` | `ResearchLoop.astro` | Directed diff → core → surfaces → artifacts flow |
-| `#suite` | `ProductSuite.astro` | Flagship Hephaestus + four planned suite products |
+| `#top` | `HeroCluster.astro` | Hero claim + auto-evolving four-phase compute treemap |
+| `#loop` | `ResearchLoop.astro` | Living research flywheel from code to GPU runs to saved models and live API |
+| `#suite` | `ProductSuite.astro` | Flagship Hephaestus + 1×4 suite of concrete isometric machines |
 
-`Navbar.astro`, `CommandPalette.astro`, and `Footer.astro` share the same four section links from [`src/data/site.ts`](../../src/data/site.ts). The command palette also exposes cluster replay, `theme:phosphor`, and `motion:reduce`.
+`Navbar.astro`, `CommandPalette.astro`, and `Footer.astro` share the same three act links from [`src/data/site.ts`](../../src/data/site.ts). The command palette also exposes compute-evolution replay, `theme:phosphor`, and `motion:reduce`. The footer is a single horizontal row: `heph` mark, `© 2026 Heph`, and `GitHub` + `Contact us`.
 
 ## Multi-Product Extensibility
 
@@ -39,9 +38,10 @@ export interface ProductEntry {
 }
 ```
 
-- Exactly one entry has `featured: true`. It renders in the full-width flagship band with the isometric forge emblem, optional copyable CLI command, and repository link.
-- Additional entries (`featured: false`) render automatically in the 2×2 hairline grid. The `motif` key selects a bespoke geometric SVG: `workbench`, `eval`, `sandboxes`, or `serving`.
-- The current registry ships five products: `Hephaestus` (flagship), `Workbench`, `Eval Loop`, `Sandboxes`, and `Serving`.
+- Exactly one entry has `featured: true`. It renders in the flagship band with a concrete isometric machine, optional copyable CLI command, and repository link.
+- Additional entries (`featured: false`) render automatically in the wide 1×4 hairline grid (`grid-cols-1 md:grid-cols-2 xl:grid-cols-4`). The `motif` key selects a concrete isometric scene: `workbench`, `eval`, `sandboxes`, or `serving`.
+- The current registry ships five products: `Hephaestus` (flagship), `Workbench`, `Evaluation`, `Sandboxes`, and `Serving`.
+- Product copy stays in human language: no internal development jargon or dirty-tree flags.
 
 ## GitHub Links & Repository Policy
 
@@ -50,6 +50,8 @@ All GitHub links across [`Navbar.astro`](../../src/components/Navbar.astro), [`F
 ```text
 https://github.com/heph-ie
 ```
+
+The footer pairs `GitHub` with `Contact us`, both resolving to that canonical repository.
 
 ## Build & Deployment Contract (`main` → `gh-pages`)
 

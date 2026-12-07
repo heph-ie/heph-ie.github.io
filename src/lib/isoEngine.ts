@@ -9,6 +9,7 @@
 
 export type Vec3 = [number, number, number];
 export type Vec2 = [number, number];
+export type Face = 'top' | 'left' | 'right';
 
 export interface BoxStyle {
   top?: string;
@@ -18,6 +19,26 @@ export interface BoxStyle {
   strokeAlpha?: number;
   lw?: number;
   alpha?: number;
+}
+
+export interface FaceStyle {
+  fill?: string;
+  stroke?: string;
+  lw?: number;
+  alpha?: number;
+  dash?: number[];
+}
+
+export interface DetailLineStyle {
+  color?: string;
+  lw?: number;
+  alpha?: number;
+  dash?: number[];
+  axis?: 'u' | 'v';
+  u0?: number;
+  u1?: number;
+  v0?: number;
+  v1?: number;
 }
 
 export interface WireStyle {
@@ -72,6 +93,7 @@ export class IsoEngine {
   oy = 0;
   private items: DrawItem[] = [];
   private under: ((ctx: CanvasRenderingContext2D) => void)[] = [];
+  private over: ((ctx: CanvasRenderingContext2D) => void)[] = [];
   private seq = 0;
   measuring = false;
   box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
@@ -92,6 +114,7 @@ export class IsoEngine {
   begin(): void {
     this.items = [];
     this.under = [];
+    this.over = [];
     this.seq = 0;
   }
 
@@ -280,6 +303,265 @@ export class IsoEngine {
     });
   }
 
+  private facePoint(
+    x: number,
+    y: number,
+    z: number,
+    dx: number,
+    dy: number,
+    dz: number,
+    which: Face,
+    u: number,
+    v: number,
+  ): Vec3 {
+    if (which === 'top') return [x + u * dx, y + v * dy, z + dz];
+    if (which === 'left') return [x + u * dx, y + dy, z + v * dz];
+    return [x + dx, y + u * dy, z + v * dz];
+  }
+
+  private faceDepth(
+    x: number,
+    y: number,
+    z: number,
+    dx: number,
+    dy: number,
+    dz: number,
+  ): number {
+    return x + dx * 0.5 + (y + dy * 0.5) + (z + dz * 0.5) * 1.5;
+  }
+
+  private pushFace(points: Vec3[], style: FaceStyle, depth: number): void {
+    const projected = points.map(([px, py, pz]) => this.p(px, py, pz));
+    if (this.measuring) return;
+    const alpha = style.alpha ?? 1;
+    if (alpha <= 0.005) return;
+
+    this.push(depth, (ctx) => {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      projected.forEach(([sx, sy], index) => {
+        if (index === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      });
+      ctx.closePath();
+      if (style.fill) {
+        ctx.fillStyle = style.fill;
+        ctx.fill();
+      }
+      if (style.stroke) {
+        ctx.strokeStyle = style.stroke;
+        ctx.lineWidth = style.lw ?? 1;
+        if (style.dash) ctx.setLineDash(style.dash);
+        ctx.stroke();
+      }
+      ctx.restore();
+    });
+  }
+
+  private pushSegments(segments: Array<[Vec3, Vec3]>, style: DetailLineStyle, depth: number): void {
+    const projected = segments.map(
+      ([a, b]) => [this.p(a[0], a[1], a[2]), this.p(b[0], b[1], b[2])] as [Vec2, Vec2],
+    );
+    if (this.measuring) return;
+    const alpha = style.alpha ?? 1;
+    if (alpha <= 0.005) return;
+
+    this.push(depth, (ctx) => {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = style.color ?? 'rgba(255,255,255,0.24)';
+      ctx.lineWidth = style.lw ?? 1;
+      if (style.dash) ctx.setLineDash(style.dash);
+      ctx.beginPath();
+      projected.forEach(([a, b]) => {
+        ctx.moveTo(a[0], a[1]);
+        ctx.lineTo(b[0], b[1]);
+      });
+      ctx.stroke();
+      ctx.restore();
+    });
+  }
+
+  /** Flat filled/stroked plane on one face of an implied prism volume */
+  face(
+    x: number,
+    y: number,
+    z: number,
+    dx: number,
+    dy: number,
+    dz: number,
+    which: Face,
+    style: FaceStyle = {},
+  ): void {
+    const points = (
+      [
+        [0, 0],
+        [1, 0],
+        [1, 1],
+        [0, 1],
+      ] as Array<[number, number]>
+    ).map(([u, v]) => this.facePoint(x, y, z, dx, dy, dz, which, u, v));
+    this.pushFace(points, style, this.faceDepth(x, y, z, dx, dy, dz) + 0.002);
+  }
+
+  /** Inset sub-rectangle on a face, useful for recessed doors, keys and trackpads */
+  panel(
+    x: number,
+    y: number,
+    z: number,
+    dx: number,
+    dy: number,
+    dz: number,
+    which: Face,
+    style: FaceStyle & { u0?: number; u1?: number; v0?: number; v1?: number } = {},
+  ): void {
+    const u0 = style.u0 ?? 0.08;
+    const u1 = style.u1 ?? 0.92;
+    const v0 = style.v0 ?? 0.08;
+    const v1 = style.v1 ?? 0.92;
+    const points = (
+      [
+        [u0, v0],
+        [u1, v0],
+        [u1, v1],
+        [u0, v1],
+      ] as Array<[number, number]>
+    ).map(([u, v]) => this.facePoint(x, y, z, dx, dy, dz, which, u, v));
+    this.pushFace(points, style, this.faceDepth(x, y, z, dx, dy, dz) + 0.003);
+  }
+
+  /** Parallel detail lines across a face (louvers, drive bays, key rows) */
+  lines(
+    x: number,
+    y: number,
+    z: number,
+    dx: number,
+    dy: number,
+    dz: number,
+    which: Face,
+    count: number,
+    style: DetailLineStyle = {},
+  ): void {
+    if (count < 1) return;
+    const axis = style.axis ?? 'u';
+    const u0 = style.u0 ?? 0.08;
+    const u1 = style.u1 ?? 0.92;
+    const v0 = style.v0 ?? 0.08;
+    const v1 = style.v1 ?? 0.92;
+    const segments: Array<[Vec3, Vec3]> = [];
+
+    for (let i = 0; i < count; i += 1) {
+      const f = (i + 1) / (count + 1);
+      if (axis === 'u') {
+        const v = v0 + (v1 - v0) * f;
+        segments.push([
+          this.facePoint(x, y, z, dx, dy, dz, which, u0, v),
+          this.facePoint(x, y, z, dx, dy, dz, which, u1, v),
+        ]);
+      } else {
+        const u = u0 + (u1 - u0) * f;
+        segments.push([
+          this.facePoint(x, y, z, dx, dy, dz, which, u, v0),
+          this.facePoint(x, y, z, dx, dy, dz, which, u, v1),
+        ]);
+      }
+    }
+
+    this.pushSegments(segments, style, this.faceDepth(x, y, z, dx, dy, dz) + 0.004);
+  }
+
+  /** Small circular detail on a face (LEDs, bolts, lock cores, fan hubs) */
+  dot(
+    x: number,
+    y: number,
+    z: number,
+    dx: number,
+    dy: number,
+    dz: number,
+    which: Face,
+    u: number,
+    v: number,
+    style: { r?: number; fill?: string; stroke?: string; lw?: number; alpha?: number } = {},
+  ): void {
+    const [px, py, pz] = this.facePoint(x, y, z, dx, dy, dz, which, u, v);
+    const [sx, sy] = this.p(px, py, pz);
+    if (this.measuring) return;
+    const alpha = style.alpha ?? 1;
+    if (alpha <= 0.005) return;
+
+    this.push(this.faceDepth(x, y, z, dx, dy, dz) + 0.005, (ctx) => {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.arc(sx, sy, style.r ?? 1.5, 0, Math.PI * 2);
+      if (style.fill) {
+        ctx.fillStyle = style.fill;
+        ctx.fill();
+      }
+      if (style.stroke) {
+        ctx.strokeStyle = style.stroke;
+        ctx.lineWidth = style.lw ?? 1;
+        ctx.stroke();
+      }
+      ctx.restore();
+    });
+  }
+
+  /** Animated code lines on a screen face */
+  screenLines(
+    x: number,
+    y: number,
+    z: number,
+    dx: number,
+    dy: number,
+    dz: number,
+    which: Face,
+    count: number,
+    phase: number,
+    style: { color?: string; lw?: number; alpha?: number } = {},
+  ): void {
+    const segments: Array<[Vec3, Vec3]> = [];
+    for (let i = 0; i < count; i += 1) {
+      const v = 0.12 + (i / Math.max(1, count - 1)) * 0.76;
+      const len = 0.24 + 0.5 * Math.abs(Math.sin(i * 2.7 + phase));
+      const u0 = 0.08 + 0.08 * Math.abs(Math.sin(i * 1.3 + phase * 0.3));
+      segments.push([
+        this.facePoint(x, y, z, dx, dy, dz, which, u0, v),
+        this.facePoint(x, y, z, dx, dy, dz, which, Math.min(0.92, u0 + len), v),
+      ]);
+    }
+
+    this.pushSegments(
+      segments,
+      { color: 'rgba(255,255,255,0.5)', lw: 1, ...style },
+      this.faceDepth(x, y, z, dx, dy, dz) + 0.006,
+    );
+  }
+
+  /** Dense louver bank on a rack face */
+  rackVents(
+    x: number,
+    y: number,
+    z: number,
+    dx: number,
+    dy: number,
+    dz: number,
+    which: Face,
+    rows: number,
+    style: DetailLineStyle = {},
+  ): void {
+    this.lines(x, y, z, dx, dy, dz, which, rows, {
+      axis: 'u',
+      u0: 0.5,
+      u1: 0.92,
+      v0: 0.1,
+      v1: 0.9,
+      color: 'rgba(255,255,255,0.22)',
+      ...style,
+    });
+  }
+
   /** Translucent perimeter fence / boundary frame (e.g. Sandboxes) */
   fence(x: number, y: number, z: number, dx: number, dy: number, dz: number, color: string, alpha = 0.65): void {
     this.p(x, y, z);
@@ -344,6 +626,164 @@ export class IsoEngine {
     });
   }
 
+  /** Arbitrary 3D polygon (for angled laptop screens, bezels, and tilted surfaces) */
+  quad3D(pts: Vec3[], style: FaceStyle = {}, depthOverride?: number): void {
+    if (pts.length < 3) return;
+    const projected = pts.map(([px, py, pz]) => this.p(px, py, pz));
+    if (this.measuring) return;
+    const alpha = style.alpha ?? 1;
+    if (alpha <= 0.005) return;
+
+    let cx = 0;
+    let cy = 0;
+    let cz = 0;
+    for (const [px, py, pz] of pts) {
+      cx += px;
+      cy += py;
+      cz += pz;
+    }
+    const n = pts.length;
+    const depth = depthOverride ?? cx / n + cy / n + (cz / n) * 1.5;
+
+    this.push(depth, (ctx) => {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      projected.forEach(([sx, sy], idx) => {
+        if (idx === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      });
+      ctx.closePath();
+      if (style.fill) {
+        ctx.fillStyle = style.fill;
+        ctx.fill();
+      }
+      if (style.stroke) {
+        ctx.strokeStyle = style.stroke;
+        ctx.lineWidth = style.lw ?? 1;
+        if (style.dash) ctx.setLineDash(style.dash);
+        ctx.stroke();
+      }
+      ctx.restore();
+    });
+  }
+
+  /** 3D polyline rendered either depth-sorted or cleanly in the foreground overlay */
+  polyLine3D(
+    pts: Vec3[],
+    style: WireStyle & { depth?: number; overlay?: boolean } = {},
+  ): void {
+    if (pts.length < 2) return;
+    const projected = pts.map(([px, py, pz]) => this.p(px, py, pz));
+    if (this.measuring) return;
+    const alpha = style.alpha ?? 1;
+    if (alpha <= 0.005) return;
+
+    const drawFn = (ctx: CanvasRenderingContext2D) => {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      projected.forEach(([sx, sy], idx) => {
+        if (idx === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      });
+      ctx.strokeStyle = style.color ?? 'rgba(255,255,255,0.28)';
+      ctx.lineWidth = style.lw ?? 1;
+      ctx.lineCap = 'butt';
+      ctx.lineJoin = 'miter';
+      ctx.miterLimit = 6;
+      if (style.dash) ctx.setLineDash(style.dash);
+      if (style.offset) ctx.lineDashOffset = style.offset;
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    if (style.overlay) {
+      this.over.push(drawFn);
+      return;
+    }
+
+    let cx = 0;
+    let cy = 0;
+    let cz = 0;
+    for (const [px, py, pz] of pts) {
+      cx += px;
+      cy += py;
+      cz += pz;
+    }
+    const n = pts.length;
+    const depth = style.depth ?? cx / n + cy / n + (cz / n) * 1.5;
+    this.push(depth, drawFn);
+  }
+
+  /** Glowing optical pulse / LED dot at a 3D point */
+  glowDot3D(
+    pt: Vec3,
+    r: number,
+    color: string,
+    opts: { alpha?: number; halo?: boolean; overlay?: boolean; depth?: number } = {},
+  ): void {
+    const [sx, sy] = this.p(pt[0], pt[1], pt[2]);
+    if (this.measuring) return;
+    const alpha = opts.alpha ?? 1;
+    if (alpha <= 0.005) return;
+
+    const drawFn = (ctx: CanvasRenderingContext2D) => {
+      ctx.save();
+      if (opts.halo) {
+        ctx.globalAlpha = alpha * 0.28;
+        ctx.beginPath();
+        ctx.arc(sx, sy, r * 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.arc(sx, sy, r, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.restore();
+    };
+
+    if (opts.overlay) {
+      this.over.push(drawFn);
+      return;
+    }
+    const depth = opts.depth ?? pt[0] + pt[1] + pt[2] * 1.5 + 0.02;
+    this.push(depth, drawFn);
+  }
+
+  /** Crisp foreground monospace annotation anchored to a 3D point */
+  label3D(
+    pt: Vec3,
+    text: string,
+    opts: {
+      color?: string;
+      size?: number;
+      align?: CanvasTextAlign;
+      baseline?: CanvasTextBaseline;
+      alpha?: number;
+      dx?: number;
+      dy?: number;
+    } = {},
+  ): void {
+    const [sx, sy] = this.p(pt[0], pt[1], pt[2]);
+    if (this.measuring) return;
+    const alpha = opts.alpha ?? 1;
+    if (alpha <= 0.005) return;
+
+    this.over.push((ctx) => {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.font = `500 ${opts.size ?? 10}px "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace`;
+      ctx.fillStyle = opts.color ?? '#a1a1aa';
+      ctx.textAlign = opts.align ?? 'left';
+      ctx.textBaseline = opts.baseline ?? 'middle';
+      ctx.fillText(text, sx + (opts.dx ?? 0), sy + (opts.dy ?? 0));
+      ctx.restore();
+    });
+  }
+
   flush(gridCanvas?: HTMLCanvasElement | null): void {
     if (this.measuring) return;
     const ctx = this.g;
@@ -351,6 +791,7 @@ export class IsoEngine {
     for (const fn of this.under) fn(ctx);
     this.items.sort((a, b) => a.d - b.d || a.s - b.s);
     for (const item of this.items) item.f(ctx);
+    for (const fn of this.over) fn(ctx);
   }
 }
 
@@ -362,6 +803,7 @@ export function buildFloorGrid(
   yMin: number,
   xMax: number,
   yMax: number,
+  gridColor = 'rgba(255,255,255,0.095)',
 ): HTMLCanvasElement | null {
   const c = document.createElement('canvas');
   c.width = Math.max(1, Math.round(iso.w * dpr));
@@ -370,7 +812,7 @@ export function buildFloorGrid(
   if (!ctx) return null;
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.strokeStyle = 'rgba(255,255,255,0.095)';
+  ctx.strokeStyle = gridColor;
   ctx.lineWidth = 1;
   ctx.beginPath();
 

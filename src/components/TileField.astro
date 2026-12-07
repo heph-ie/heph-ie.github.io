@@ -9,6 +9,7 @@ const { class: className = '' } = Astro.props;
 <canvas
   aria-hidden="true"
   data-tile-field
+  data-parallax-bg
   class:list={['pointer-events-none absolute inset-0 h-full w-full block', className]}
 ></canvas>
 
@@ -63,7 +64,14 @@ const { class: className = '' } = Astro.props;
     const getAccentRgb = (): [number, number, number] =>
       document.documentElement.classList.contains('theme-phosphor')
         ? [61, 255, 127]
-        : [255, 90, 31];
+        : document.documentElement.classList.contains('theme-light')
+          ? [232, 74, 18]
+          : [255, 90, 31];
+
+    const getInkRgb = (): [number, number, number] =>
+      document.documentElement.classList.contains('theme-light')
+        ? [20, 20, 23]
+        : [255, 255, 255];
 
     const distToBoxes = (px: number, py: number): number => {
       if (boxes.length === 0) return Infinity;
@@ -165,6 +173,7 @@ const { class: className = '' } = Astro.props;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
       const [ar, ag, ab] = getAccentRgb();
+      const [ir, ig, ib] = getInkRgb();
 
       for (const t of tiles) {
         const g = t.glow;
@@ -172,13 +181,13 @@ const { class: className = '' } = Astro.props;
         drawTileShape(t);
 
         if (accentMix > 0.015) {
-          ctx.fillStyle = `rgba(${ar}, ${ag}, ${ab}, ${(accentMix * 0.28).toFixed(3)})`;
+          ctx.fillStyle = `rgba(${ar}, ${ag}, ${ab}, ${(accentMix * 0.24).toFixed(3)})`;
           ctx.fill();
           ctx.strokeStyle = `rgba(${ar}, ${ag}, ${ab}, ${(0.18 + accentMix * 0.58).toFixed(3)})`;
         } else {
-          ctx.fillStyle = `rgba(255, 255, 255, ${(t.baseAlpha * 0.07).toFixed(3)})`;
+          ctx.fillStyle = `rgba(${ir}, ${ig}, ${ib}, ${(t.baseAlpha * 0.07).toFixed(3)})`;
           ctx.fill();
-          ctx.strokeStyle = `rgba(255, 255, 255, ${(t.baseAlpha * 0.24).toFixed(3)})`;
+          ctx.strokeStyle = `rgba(${ir}, ${ig}, ${ib}, ${(t.baseAlpha * 0.24).toFixed(3)})`;
         }
         ctx.lineWidth = 1;
         ctx.stroke();

@@ -2,7 +2,6 @@
 import Base from '../layouts/Base.astro';
 import Navbar from '../components/Navbar.astro';
 import HeroCluster from '../components/HeroCluster.astro';
-import ExperimentCurves from '../components/ExperimentCurves.astro';
 import ResearchLoop from '../components/ResearchLoop.astro';
 import ProductSuite from '../components/ProductSuite.astro';
 import CommandPalette from '../components/CommandPalette.astro';
@@ -11,10 +10,12 @@ import Footer from '../components/Footer.astro';
 
 <Base>
   <Navbar />
-  <main id="main-content">
+  <main id="main-content" class="relative">
+    <div id="top" class="parallax-anchor" aria-hidden="true"></div>
     <HeroCluster />
-    <ExperimentCurves />
+    <div id="loop" class="parallax-anchor" aria-hidden="true"></div>
     <ResearchLoop />
+    <div id="suite" class="parallax-anchor" aria-hidden="true"></div>
     <ProductSuite />
   </main>
   <Footer />

@@ -1,659 +1,684 @@
 ---
 ---
 
-<section id="loop" class="py-20 sm:py-28 border-b border-[var(--border-hairline)]">
+<section
+  class="parallax-layer parallax-layer-loop relative lg:sticky lg:top-0 lg:z-10 bg-[var(--bg-void)] py-20 sm:py-28 lg:flex lg:flex-col lg:justify-center lg:py-0 lg:pt-20 lg:pb-10"
+  data-parallax-layer="loop"
+>
   <div class="container-shell">
-    <h2 class="t-section text-[var(--text-primary)] max-w-3xl" data-reveal>
-      One compute core across the full R&amp;D loop
-    </h2>
+    <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between" data-parallax-fg>
+      <h2 class="t-section text-[var(--text-primary)] max-w-3xl">
+        From idea to better models, in one loop
+      </h2>
 
-    <div id="research-loop" class="mt-10 sm:mt-14" data-loop-stage data-reveal style="--reveal-delay: 80ms;">
-      <svg
-        id="loop-svg"
-        class="block w-full select-none"
-        role="group"
-        aria-label="Directed flow from a local diff into the Hephaestus compute core, fanning out to Workbench, Eval Loop, Sandboxes and Serving, with artifacts returning to the core. Hover or focus any node to illuminate its lineage."
-      ></svg>
+      <div class="segmented shrink-0 self-start sm:self-auto" role="group" aria-label="Research workload topology">
+        <button type="button" class="segmented-item press" data-loop-mode="parallel" aria-pressed="true">
+          Parallel Runs
+        </button>
+        <button type="button" class="segmented-item press" data-loop-mode="ddp" aria-pressed="false">
+          DDP Training
+        </button>
+      </div>
+    </div>
+  </div>
+
+  {/* Full-bleed viewport-adaptive 2.5D stage */}
+  <div id="research-loop" class="mt-6 sm:mt-8 w-full" data-loop-stage data-parallax-stage>
+    <canvas
+      id="loop-canvas"
+      class="block w-full h-[clamp(320px,64dvh,800px)] select-none"
+      role="img"
+      aria-label="2.5D isometric research loop switching between Parallel Runs across four independent GPU servers with live converging curves and DDP Training with synchronized Ring All-Reduce across all four GPU servers."
+    ></canvas>
+
+    <div class="container-shell mt-3">
+      <div class="h-px w-full overflow-hidden bg-[var(--border-hairline)]" aria-hidden="true">
+        <div
+          data-loop-progress
+          class="h-px w-full origin-left bg-[var(--accent)]"
+          style="transform: scaleX(0);"
+        ></div>
+      </div>
     </div>
   </div>
 </section>
 
-<style is:global>
-  #research-loop .loop-edge {
-    fill: none;
-    stroke: var(--border-hairline);
-    stroke-width: 1;
-    transition:
-      stroke 200ms var(--ease-out),
-      stroke-opacity 200ms var(--ease-out),
-      stroke-width 200ms var(--ease-out);
-  }
-
-  #research-loop .loop-edge[data-active="true"] {
-    stroke: var(--accent);
-    stroke-width: 1.5;
-  }
-
-  #research-loop .loop-edge[data-dim="true"] {
-    stroke-opacity: 0.16;
-  }
-
-  #research-loop .rail-flow {
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  #research-loop .rail-flow[data-active="true"] {
-    opacity: 1;
-  }
-
-  #research-loop .loop-node {
-    cursor: pointer;
-    transition: opacity 200ms var(--ease-out);
-  }
-
-  #research-loop .loop-node[data-dim="true"] {
-    opacity: 0.26;
-  }
-
-  #research-loop .loop-marker {
-    fill: var(--bg-panel);
-    stroke: var(--border-strong);
-    stroke-width: 1;
-    transition:
-      fill 200ms var(--ease-out),
-      stroke 200ms var(--ease-out);
-  }
-
-  #research-loop .loop-node[data-lit="true"] .loop-marker {
-    fill: var(--accent-soft);
-    stroke: var(--accent);
-  }
-
-  #research-loop .hub-marker {
-    fill: var(--accent-soft);
-    stroke: var(--accent-border);
-    stroke-width: 1;
-    transition: stroke 200ms var(--ease-out);
-  }
-
-  #research-loop .loop-node[data-lit="true"] .hub-marker {
-    stroke: var(--accent);
-  }
-
-  #research-loop .hub-core {
-    fill: var(--accent);
-  }
-
-  #research-loop .loop-label {
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    letter-spacing: 0.04em;
-    fill: var(--text-secondary);
-    transition: fill 200ms var(--ease-out);
-  }
-
-  #research-loop .loop-node[data-lit="true"] .loop-label {
-    fill: var(--text-primary);
-  }
-
-  #research-loop .hub-label {
-    font-family: var(--font-sans);
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    fill: var(--text-primary);
-  }
-
-  #research-loop .loop-cue {
-    font-family: var(--font-mono);
-    font-size: 9px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    fill: var(--text-muted);
-    transition: fill 200ms var(--ease-out);
-  }
-
-  #research-loop .loop-node[data-active="true"] .loop-cue {
-    fill: var(--accent);
-  }
-
-  #research-loop .loop-node:focus-visible {
-    outline: none;
-  }
-
-  #research-loop .loop-node:focus-visible .loop-marker,
-  #research-loop .loop-node:focus-visible .hub-marker {
-    stroke: var(--accent);
-    stroke-width: 2;
-  }
-
-  @media (max-width: 719px) {
-    #research-loop .loop-cue {
-      display: none;
-    }
-
-    #research-loop .hub-label {
-      font-size: 9.5px;
-    }
-  }
-</style>
-
 <script>
-  import { linkHorizontal } from 'd3-shape';
-  import { animate } from 'motion';
+  import { IsoEngine, buildFloorGrid, rgba, smooth, type Vec3 } from '../lib/isoEngine';
+  import {
+    clamp01,
+    drawGpuServer,
+    drawLaptop,
+    drawModelRack,
+    drawOpticalRail,
+    getIsoPalette,
+    lerp,
+    travel,
+  } from '../lib/isoHardware';
 
-  type NodeId =
-    | 'diff'
-    | 'hub'
-    | 'workbench'
-    | 'eval'
-    | 'sandboxes'
-    | 'serving'
-    | 'artifacts';
+  type LoopMode = 'parallel' | 'ddp';
 
-  type NodeKind = 'input' | 'hub' | 'surface' | 'artifact';
+  const MODES: LoopMode[] = ['parallel', 'ddp'];
+  const CYCLE_SEC = 7.6;
+  const BEST_RUN = 2;
 
-  interface NodeMeta {
-    label: string;
-    cue: string;
-    kind: NodeKind;
-  }
-
-  interface NodeLayout {
-    x: number;
-    y: number;
-    labelDx: number;
-    labelDy: number;
-    cueDx: number;
-    cueDy: number;
-    anchor: 'start' | 'middle' | 'end';
-  }
-
-  interface Layout {
-    height: number;
-    hubRadius: number;
-    nodes: Record<NodeId, NodeLayout>;
-    surfaces: Array<{ id: NodeId; y: number }>;
-    surfaceX: number;
-    busY: number;
-    railX: number;
-    artifactsX: number;
-    diffPort: [number, number];
-    hubLeft: [number, number];
-    hubRight: [number, number];
-    hubReturn: [number, number];
-  }
-
-  const NS = 'http://www.w3.org/2000/svg';
-  const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
-
-  const NODE_META: Record<NodeId, NodeMeta> = {
-    diff: { label: 'Local Diff', cue: 'one local change', kind: 'input' },
-    hub: { label: 'Hephaestus', cue: 'schedule and isolate', kind: 'hub' },
-    workbench: { label: 'Workbench', cue: 'edit and run', kind: 'surface' },
-    eval: { label: 'Eval Loop', cue: 'ablate and promote', kind: 'surface' },
-    sandboxes: { label: 'Sandboxes', cue: 'isolate and expire', kind: 'surface' },
-    serving: { label: 'Serving', cue: 'version and serve', kind: 'surface' },
-    artifacts: { label: 'Artifacts', cue: 'reuse next run', kind: 'artifact' },
-  };
-
-  const SURFACES: NodeId[] = ['workbench', 'eval', 'sandboxes', 'serving'];
-
-  const LINEAGE: Array<[NodeId, NodeId]> = [
-    ['diff', 'hub'],
-    ['hub', 'workbench'],
-    ['hub', 'eval'],
-    ['hub', 'sandboxes'],
-    ['hub', 'serving'],
-    ['workbench', 'artifacts'],
-    ['eval', 'artifacts'],
-    ['sandboxes', 'artifacts'],
-    ['serving', 'artifacts'],
+  const RUN_PROFILES = [
+    { final: 0.38, phase: 0.4 },
+    { final: 0.54, phase: 1.8 },
+    { final: 0.14, phase: 3.1 },
+    { final: 0.62, phase: 4.3 },
   ];
 
-  const FEEDBACK: [NodeId, NodeId] = ['artifacts', 'hub'];
-
-  const stage = document.querySelector<HTMLElement>('[data-loop-stage]');
-  const svg = document.getElementById('loop-svg') as SVGSVGElement | null;
-
-  const reduceMotion = () =>
+  const isReduced = () =>
     window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
     document.documentElement.classList.contains('reduce-motion');
 
-  const forward = new Map<NodeId, NodeId[]>();
-  const reverse = new Map<NodeId, NodeId[]>();
-  const addEdge = (map: Map<NodeId, NodeId[]>, from: NodeId, to: NodeId) => {
-    const list = map.get(from) ?? [];
-    list.push(to);
-    map.set(from, list);
+  const lossAt = (runIdx: number, p: number): number => {
+    const cfg = RUN_PROFILES[runIdx] ?? RUN_PROFILES[0]!;
+    const start = 0.88;
+    const eased = 1 - Math.pow(1 - p, 2.8);
+    const ripple = Math.sin(p * 8.5 + cfg.phase) * 0.032 * (1 - p);
+    return Math.max(0.06, Math.min(0.96, start - (start - cfg.final) * eased + ripple));
   };
-  LINEAGE.forEach(([from, to]) => {
-    addEdge(forward, from, to);
-    addEdge(reverse, to, from);
-  });
 
-  const collect = (start: NodeId, graph: Map<NodeId, NodeId[]>): Set<NodeId> => {
-    const seen = new Set<NodeId>();
-    const queue: NodeId[] = [start];
-    while (queue.length > 0) {
-      const node = queue.shift();
-      if (!node) continue;
-      (graph.get(node) ?? []).forEach((neighbor) => {
-        if (neighbor !== start && !seen.has(neighbor)) {
-          seen.add(neighbor);
-          queue.push(neighbor);
-        }
-      });
+  function drawLoopScene(
+    iso: IsoEngine,
+    t: number,
+    mode: LoopMode,
+    cycleCount: number,
+  ): void {
+    const pal = getIsoPalette();
+    const accent = pal.accent;
+    const u = (t % CYCLE_SEC) / CYCLE_SEC;
+
+    const lapOx = -0.8;
+    const lapOy = 1.55;
+
+    const srvX = 2.0;
+    const srvW = 1.28;
+    const srvD = 0.96;
+    const srvH = 1.3;
+    const serverYs = [1.45, -0.45, -2.35, -4.25];
+
+    const rackOx = 5.45;
+    const rackOy = -2.35;
+    const rackW = 1.22;
+    const rackD = 1.0;
+
+    const apiOx = 5.45;
+    const apiOy = -4.25;
+    const apiW = 0.96;
+    const apiD = 0.88;
+
+    const dispatchP = travel(u, 0.02, 0.16);
+    const runU = clamp01((u - 0.16) / 0.52);
+    const settled = smooth((u - 0.68) / 0.09);
+    const promoteP = travel(u, 0.72, 0.16);
+    const serveP = travel(u, 0.84, 0.12);
+    const returnP = travel(u, 0.86, 0.13);
+    const version = (cycleCount % 3) + (u >= 0.85 ? 2 : 1);
+
+    const lapAct = dispatchP >= 0 ? 1 : returnP >= 0 ? 0.85 : 0.45;
+    drawLaptop(iso, lapOx, lapOy, t, accent, { scale: 1.0, activity: lapAct });
+
+    if (mode === 'ddp') {
+      const gx0 = srvX - 0.3;
+      const gx1 = srvX + srvW + 0.3;
+      const gy0 = serverYs[3]! - 0.3;
+      const gy1 = serverYs[0]! + srvD + 0.3;
+      iso.polyLine3D(
+        [
+          [gx0, gy0, 0.02],
+          [gx1, gy0, 0.02],
+          [gx1, gy1, 0.02],
+          [gx0, gy1, 0.02],
+          [gx0, gy0, 0.02],
+        ],
+        {
+          color: rgba(accent, 0.35),
+          lw: 1,
+          dash: [5, 4],
+        },
+      );
     }
-    return seen;
-  };
 
-  if (stage && svg) {
-    const edgesGroup = document.createElementNS(NS, 'g');
-    const nodesGroup = document.createElementNS(NS, 'g');
-    svg.append(edgesGroup, nodesGroup);
+    const ddpStepPhase = (runU * 2) % 1;
+    const ddpComputeBeat =
+      mode === 'ddp' && runU > 0 && runU < 1
+        ? smooth(Math.sin(clamp01(ddpStepPhase / 0.48) * Math.PI))
+        : 0;
+    const ddpRingBeat =
+      mode === 'ddp' && runU > 0 && runU < 1
+        ? smooth(Math.sin(clamp01((ddpStepPhase - 0.42) / 0.55) * Math.PI))
+        : 0;
 
-    const edgeEls = new Map<string, SVGPathElement>();
-    const nodeEls = new Map<
-      NodeId,
-      { g: SVGGElement; label: SVGTextElement; cue: SVGTextElement }
-    >();
-    const drawPaths: SVGPathElement[] = [];
+    serverYs.forEach((sy, i) => {
+      let bladeLevels: number[];
+      let dim = 0;
 
-    let railBase: SVGPathElement | null = null;
-    let railFlow: SVGPathElement | null = null;
-    let busPath: SVGPathElement | null = null;
-    let hovered: NodeId | null = null;
-    let pinned: NodeId | null = null;
-    let layout: Layout | null = null;
-    let width = 0;
-    let revealed = false;
-
-    const makeEdge = (key: string, className = 'loop-edge'): SVGPathElement => {
-      const path = document.createElementNS(NS, 'path');
-      path.setAttribute('class', className);
-      path.setAttribute('data-edge', key);
-      edgesGroup.append(path);
-      edgeEls.set(key, path);
-      drawPaths.push(path);
-      return path;
-    };
-
-    const link = linkHorizontal();
-
-    const computeLayout = (w: number): Layout => {
-      if (w < 720) {
-        const height = 430;
-        const hubX = Math.round(w * 0.4);
-        const hubY = 104;
-        const hubRadius = 30;
-        const surfaceX = w - 116;
-        const surfaceYs = [196, 254, 312, 370];
-        const busY = 404;
-        const artifactsX = Math.round(w * 0.46);
-        const diffX = 22;
-        const diffY = 34;
-
-        const nodes = {
-          diff: { x: diffX, y: diffY, labelDx: 14, labelDy: 0, cueDx: 14, cueDy: 15, anchor: 'start' },
-          hub: { x: hubX, y: hubY, labelDx: 0, labelDy: 3, cueDx: 0, cueDy: hubRadius + 16, anchor: 'middle' },
-          artifacts: { x: artifactsX, y: busY, labelDx: 0, labelDy: -12, cueDx: 0, cueDy: -24, anchor: 'middle' },
-        } as Record<NodeId, NodeLayout>;
-
-        SURFACES.forEach((id, index) => {
-          nodes[id] = {
-            x: surfaceX,
-            y: surfaceYs[index] ?? 0,
-            labelDx: 13,
-            labelDy: 0,
-            cueDx: 13,
-            cueDy: 14,
-            anchor: 'start',
-          };
-        });
-
-        return {
-          height,
-          hubRadius,
-          nodes,
-          surfaces: SURFACES.map((id, index) => ({ id, y: surfaceYs[index] ?? 0 })),
-          surfaceX,
-          busY,
-          railX: surfaceX,
-          artifactsX,
-          diffPort: [diffX + 80, diffY],
-          hubLeft: [hubX - hubRadius, hubY],
-          hubRight: [hubX + hubRadius, hubY],
-          hubReturn: [hubX - hubRadius * 0.4, hubY + hubRadius * 0.85],
-        };
-      }
-
-      const height = 400;
-      const hubX = Math.round(w * 0.42);
-      const hubY = 188;
-      const hubRadius = 46;
-      const surfaceX = Math.round(w * 0.69);
-      const surfaceYs = [64, 148, 232, 316];
-      const busY = 374;
-      const artifactsX = Math.round(w * 0.56);
-      const diffX = 24;
-      const diffY = hubY;
-
-      const nodes = {
-        diff: { x: diffX, y: diffY, labelDx: 14, labelDy: 0, cueDx: 14, cueDy: 16, anchor: 'start' },
-        hub: { x: hubX, y: hubY, labelDx: 0, labelDy: 4, cueDx: 0, cueDy: hubRadius + 18, anchor: 'middle' },
-        artifacts: { x: artifactsX, y: busY, labelDx: 0, labelDy: -12, cueDx: 0, cueDy: -25, anchor: 'middle' },
-      } as Record<NodeId, NodeLayout>;
-
-      SURFACES.forEach((id, index) => {
-        nodes[id] = {
-          x: surfaceX,
-          y: surfaceYs[index] ?? 0,
-          labelDx: 14,
-          labelDy: 0,
-          cueDx: 14,
-          cueDy: 15,
-          anchor: 'start',
-        };
-      });
-
-      return {
-        height,
-        hubRadius,
-        nodes,
-        surfaces: SURFACES.map((id, index) => ({ id, y: surfaceYs[index] ?? 0 })),
-        surfaceX,
-        busY,
-        railX: surfaceX,
-        artifactsX,
-        diffPort: [diffX + 104, diffY],
-        hubLeft: [hubX - hubRadius, hubY],
-        hubRight: [hubX + hubRadius, hubY],
-        hubReturn: [hubX - hubRadius * 0.35, hubY + hubRadius * 0.82],
-      };
-    };
-
-    const makeMarker = (kind: NodeKind, radius: number): SVGGElement => {
-      const group = document.createElementNS(NS, 'g');
-
-      if (kind === 'hub') {
-        const outer = document.createElementNS(NS, 'polygon');
-        outer.setAttribute('class', 'hub-marker');
-        outer.setAttribute(
-          'points',
-          `0,${-radius} ${radius},0 0,${radius} ${-radius},0`,
-        );
-        const inner = document.createElementNS(NS, 'polygon');
-        inner.setAttribute('class', 'hub-core');
-        inner.setAttribute(
-          'points',
-          `0,${-radius * 0.34} ${radius * 0.34},0 0,${radius * 0.34} ${-radius * 0.34},0`,
-        );
-        group.append(outer, inner);
-        return group;
-      }
-
-      const rect = document.createElementNS(NS, 'rect');
-      rect.setAttribute('class', 'loop-marker');
-      if (kind === 'input') {
-        rect.setAttribute('x', '-4.5');
-        rect.setAttribute('y', '-4.5');
-        rect.setAttribute('width', '9');
-        rect.setAttribute('height', '9');
-        rect.setAttribute('transform', 'rotate(45)');
-      } else if (kind === 'surface') {
-        rect.setAttribute('x', '-3.5');
-        rect.setAttribute('y', '-3.5');
-        rect.setAttribute('width', '7');
-        rect.setAttribute('height', '7');
-      } else {
-        rect.setAttribute('x', '-3');
-        rect.setAttribute('y', '-3');
-        rect.setAttribute('width', '6');
-        rect.setAttribute('height', '6');
-        rect.setAttribute('transform', 'rotate(45)');
-      }
-      group.append(rect);
-      return group;
-    };
-
-    (Object.keys(NODE_META) as NodeId[]).forEach((id) => {
-      const meta = NODE_META[id];
-      const g = document.createElementNS(NS, 'g');
-      g.setAttribute('class', id === 'hub' ? 'loop-node loop-node--hub' : 'loop-node');
-      g.setAttribute('data-node', id);
-      g.setAttribute('tabindex', '0');
-      g.setAttribute('role', 'button');
-      g.setAttribute('aria-label', `${meta.label}: ${meta.cue}`);
-
-      const marker = makeMarker(meta.kind, layout?.hubRadius ?? 46);
-      marker.setAttribute('data-marker', 'true');
-
-      const label = document.createElementNS(NS, 'text');
-      label.setAttribute('class', id === 'hub' ? 'loop-label hub-label' : 'loop-label');
-      label.setAttribute('dominant-baseline', 'middle');
-      label.textContent = meta.label;
-
-      const cue = document.createElementNS(NS, 'text');
-      cue.setAttribute('class', 'loop-cue');
-      cue.setAttribute('dominant-baseline', 'middle');
-      cue.textContent = meta.cue;
-
-      g.append(marker, label, cue);
-      nodesGroup.append(g);
-
-      nodeEls.set(id, { g, label, cue });
-
-      g.addEventListener('pointerenter', () => {
-        hovered = id;
-        syncActive();
-      });
-      g.addEventListener('pointerleave', () => {
-        if (hovered === id) hovered = null;
-        syncActive();
-      });
-      g.addEventListener('focus', () => {
-        hovered = id;
-        syncActive();
-      });
-      g.addEventListener('blur', () => {
-        if (hovered === id) hovered = null;
-        syncActive();
-      });
-      g.addEventListener('click', () => {
-        pinned = pinned === id ? null : id;
-        syncActive();
-      });
-      g.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          pinned = pinned === id ? null : id;
-          syncActive();
+      if (mode === 'parallel') {
+        const localU = clamp01((runU - i * 0.04) / 0.84);
+        const running = localU > 0 && localU < 1;
+        const isWinner = i === BEST_RUN;
+        if (settled > 0.05) {
+          dim = isWinner ? 0 : settled * 0.55;
+          bladeLevels = isWinner
+            ? [0.92, 0.88, 0.95, 0.85]
+            : [0.15, 0.1, 0.12, 0.08].map((v) => v * (1 - settled * 0.7));
+        } else {
+          bladeLevels = [0, 1, 2, 3].map((b) =>
+            running ? 0.38 + 0.55 * Math.abs(Math.sin(t * 2.4 + i * 1.3 + b * 0.9)) : 0.08,
+          );
         }
+      } else {
+        const syncLvl =
+          runU > 0 && runU < 1
+            ? Math.max(0.28, ddpComputeBeat * 0.95 + ddpRingBeat * 0.38)
+            : settled > 0.1
+              ? 0.45 * (1 - settled * 0.4)
+              : 0.12;
+        bladeLevels = [0, 1, 2, 3].map((b) =>
+          clamp01(syncLvl * (0.86 + 0.14 * Math.sin(t * 3 + b))),
+        );
+      }
+
+      drawGpuServer(iso, srvX, sy, accent, {
+        w: srvW,
+        d: srvD,
+        h: srvH,
+        blades: 4,
+        bladeLevels,
+        dim,
+      });
+
+      if (mode === 'parallel') {
+        const localU = clamp01((runU - i * 0.04) / 0.84);
+        const isWinner = i === BEST_RUN;
+        const cardZ0 = 1.54;
+        const cardH = 0.7;
+        const cardY = sy + srvD;
+        const cx0 = srvX + 0.02;
+        const cx1 = srvX + srvW - 0.02;
+        const cardDepth = srvX + srvW * 0.5 + cardY + (cardZ0 + cardH * 0.5) * 1.5;
+
+        iso.polyLine3D(
+          [
+            [srvX + srvW * 0.5, cardY, srvH],
+            [srvX + srvW * 0.5, cardY, cardZ0],
+          ],
+          { color: pal.ink(0.22), lw: 0.8, depth: cardDepth - 0.02 },
+        );
+
+        const borderAlpha = isWinner && settled > 0.25 ? 0.4 + settled * 0.55 : 0.24;
+        iso.quad3D(
+          [
+            [cx0, cardY, cardZ0],
+            [cx1, cardY, cardZ0],
+            [cx1, cardY, cardZ0 + cardH],
+            [cx0, cardY, cardZ0 + cardH],
+          ],
+          {
+            fill: isWinner && settled > 0.35 ? rgba(accent, 0.13) : pal.panelRecess,
+            stroke: isWinner && settled > 0.25 ? rgba(accent, borderAlpha) : pal.ink(0.24),
+            lw: isWinner && settled > 0.35 ? 1.15 : 0.85,
+            alpha: isWinner ? 1 : 1 - settled * 0.55,
+          },
+          cardDepth,
+        );
+
+        const ptsCount = Math.max(2, Math.round(localU * 20));
+        if (localU > 0.02) {
+          const curvePts: Vec3[] = [];
+          for (let k = 0; k < ptsCount; k += 1) {
+            const p = k / 19;
+            const loss = lossAt(i, p);
+            curvePts.push([
+              lerp(cx0 + 0.1, cx1 - 0.1, p),
+              cardY + 0.008,
+              lerp(cardZ0 + 0.12, cardZ0 + cardH - 0.14, loss),
+            ]);
+          }
+          iso.polyLine3D(curvePts, {
+            color:
+              isWinner && settled > 0.35
+                ? rgba(accent, 1)
+                : isWinner
+                  ? rgba(accent, 0.85)
+                  : pal.ink(0.55),
+            lw: isWinner && settled > 0.35 ? 2 : 1.35,
+            alpha: isWinner ? 1 : 1 - settled * 0.55,
+            depth: cardDepth + 0.015,
+          });
+          const lastPt = curvePts[curvePts.length - 1]!;
+          iso.glowDot3D(
+            lastPt,
+            isWinner ? 2.1 : 1.5,
+            isWinner ? rgba(accent, 1) : pal.ink(0.7),
+            {
+              halo: isWinner && settled > 0.2,
+              alpha: isWinner ? 1 : 1 - settled * 0.6,
+              depth: cardDepth + 0.02,
+            },
+          );
+        }
+
+        iso.label3D(
+          [cx0 + 0.05, cardY, cardZ0 + cardH + 0.14],
+          isWinner && settled > 0.45 ? `RUN 0${i + 1} · BEST` : `RUN 0${i + 1}`,
+          {
+            color: isWinner && settled > 0.45 ? rgba(accent, 1) : pal.labelMuted,
+            size: 9.5,
+            align: 'left',
+            alpha: isWinner ? 1 : 1 - settled * 0.5,
+          },
+        );
+      }
+    });
+
+    if (mode === 'ddp') {
+      const rxFront = srvX + srvW * 0.72;
+      const rxBack = srvX + srvW * 0.28;
+      const rz = 1.62;
+      const yFirst = serverYs[0]! + srvD * 0.5;
+      const yLast = serverYs[3]! + srvD * 0.5;
+
+      serverYs.forEach((sy) => {
+        iso.polyLine3D(
+          [
+            [rxFront, sy + srvD * 0.5, srvH],
+            [rxFront, sy + srvD * 0.5, rz],
+          ],
+          { color: pal.ink(0.24), lw: 1, overlay: true },
+        );
+      });
+
+      const ringLoop: Vec3[] = [
+        [rxFront, yFirst, rz],
+        [rxFront, yLast, rz],
+        [rxBack, yLast, rz],
+        [rxBack, yFirst, rz],
+        [rxFront, yFirst, rz],
+      ];
+
+      iso.polyLine3D(ringLoop, {
+        color:
+          ddpRingBeat > 0.1
+            ? rgba(accent, 0.32 + ddpRingBeat * 0.52)
+            : pal.ink(0.24),
+        lw: ddpRingBeat > 0.1 ? 1.45 : 1.0,
+        dash: ddpRingBeat > 0.1 ? undefined : [4, 3],
+        overlay: true,
+      });
+
+      if (ddpRingBeat > 0.05) {
+        const ringPhase = (t * 0.9) % 1;
+        for (let shard = 0; shard < 4; shard += 1) {
+          const p = (ringPhase + shard * 0.25) % 1;
+          drawOpticalRail(iso, ringLoop, {
+            baseColor: 'rgba(0,0,0,0)',
+            hotColor: shard % 2 === 0 ? rgba(accent, 0.98) : pal.cyan(0.95),
+            progress: p,
+            tail: 0.14,
+            lw: 1.65,
+            overlay: true,
+            dotRadius: 2.7,
+          });
+        }
+      }
+
+      iso.label3D(
+        [rxBack - 0.15, (yFirst + yLast) * 0.5, rz + 0.68],
+        ddpRingBeat > 0.25 ? 'RING ALL-REDUCE · SYNCING GRADIENTS' : 'DDP GANG · 4× GPU LOCKED',
+        {
+          color: ddpRingBeat > 0.25 ? rgba(accent, 1) : pal.labelMuted,
+          size: 10,
+          align: 'center',
+        },
+      );
+    }
+
+    drawModelRack(
+      iso,
+      rackOx,
+      rackOy,
+      accent,
+      2,
+      promoteP >= 0 ? smooth(promoteP) : u >= 0.84 ? 1 : 0,
+      { w: rackW, d: rackD, h: 1.24 },
+    );
+
+    iso.prism(apiOx, apiOy, 0, apiW, apiD, 0.68, {
+      ...pal.chassis,
+      stroke: serveP >= 0 ? pal.green(0.7) : pal.chassis.stroke,
+      lw: 1,
+    });
+    iso.panel(apiOx, apiOy, 0, apiW, apiD, 0.68, 'left', {
+      u0: 0.14,
+      u1: 0.86,
+      v0: 0.2,
+      v1: 0.8,
+      fill: pal.panelRecess,
+      stroke: pal.ink(0.22),
+    });
+    iso.glowDot3D(
+      [apiOx + apiW * 0.5, apiOy + apiD + 0.01, 0.34],
+      2.2,
+      serveP >= 0 ? pal.green(1) : pal.green(0.45),
+      { halo: serveP >= 0, overlay: true },
+    );
+
+    // Strictly axis-aligned optical bus (pure ±X / ±Y)
+    const BUS_X = 4.25;
+    const lapOutY = lapOy + 0.56;
+    const lapOutPort: Vec3 = [lapOx + 1.65, lapOutY, 0.04];
+    const lapFrontY = serverYs[0]! + srvD + 0.52;
+
+    const srvPort = (i: number): Vec3 => [srvX + srvW, serverYs[i]! + srvD * 0.5, 0.04];
+    const srvBus = (i: number): Vec3 => [BUS_X, serverYs[i]! + srvD * 0.5, 0.04];
+
+    const rackInY = rackOy + rackD * 0.5;
+    const rackInPort: Vec3 = [rackOx, rackInY, 0.04];
+    const rackBusPt: Vec3 = [BUS_X, rackInY, 0.04];
+
+    const apiY = apiOy + apiD * 0.5;
+    const apiRightX = rackOx + rackW + 0.55;
+
+    const baseStyle = { color: pal.ink(0.22), lw: 1.05, overlay: true };
+
+    iso.polyLine3D(
+      [lapOutPort, [lapOutPort[0], lapFrontY, 0.04], [BUS_X, lapFrontY, 0.04], srvBus(3)],
+      baseStyle,
+    );
+
+    serverYs.forEach((_, i) => {
+      iso.polyLine3D([srvBus(i), srvPort(i)], baseStyle);
+      iso.glowDot3D(srvBus(i), 1.5, pal.ink(0.32), { overlay: true });
+    });
+
+    iso.polyLine3D([rackBusPt, rackInPort], baseStyle);
+    iso.glowDot3D(rackBusPt, 1.5, pal.ink(0.32), { overlay: true });
+
+    const servePath: Vec3[] = [
+      [rackOx + rackW, rackInY, 0.04],
+      [apiRightX, rackInY, 0.04],
+      [apiRightX, apiY, 0.04],
+      [apiOx + apiW, apiY, 0.04],
+    ];
+    iso.polyLine3D(servePath, baseStyle);
+
+    const outerX = apiRightX + 0.5;
+    const outerY = lapFrontY + 0.85;
+    const lapInX = lapOx + 0.82;
+    const feedbackPath: Vec3[] = [
+      [apiOx + apiW, apiY, 0.04],
+      [outerX, apiY, 0.04],
+      [outerX, outerY, 0.04],
+      [lapInX, outerY, 0.04],
+      [lapInX, lapOy + 1.12, 0.04],
+    ];
+    drawOpticalRail(iso, feedbackPath, {
+      baseColor: pal.ink(0.16),
+      hotColor: pal.green(0.95),
+      progress: returnP,
+      tail: 0.22,
+      lw: 1.0,
+      dash: [4, 5],
+      overlay: true,
+      dotRadius: 2.5,
+    });
+
+    serverYs.forEach((_, i) => {
+      const localDispatch = mode === 'parallel' ? travel(u, 0.02 + i * 0.025, 0.15) : dispatchP;
+      if (localDispatch < 0) return;
+      const path: Vec3[] = [
+        lapOutPort,
+        [lapOutPort[0], lapFrontY, 0.04],
+        [BUS_X, lapFrontY, 0.04],
+        srvBus(i),
+        srvPort(i),
+      ];
+      drawOpticalRail(iso, path, {
+        baseColor: 'rgba(0,0,0,0)',
+        hotColor: rgba(accent, 0.98),
+        progress: localDispatch,
+        tail: 0.26,
+        lw: 1.4,
+        overlay: true,
+        dotRadius: 2.7,
       });
     });
 
-    railBase = makeEdge('rail');
-    railFlow = document.createElementNS(NS, 'path');
-    railFlow.setAttribute('class', 'loop-edge rail-flow');
-    railFlow.setAttribute('data-edge', 'rail-flow');
-    edgesGroup.append(railFlow);
-    busPath = makeEdge('bus');
-
-    const ensureEdge = (key: string): SVGPathElement => {
-      const existing = edgeEls.get(key);
-      if (existing) return existing;
-      return makeEdge(key);
-    };
-
-    const setPathData = (path: SVGPathElement | null, d: string | null) => {
-      if (path) path.setAttribute('d', d ?? '');
-    };
-
-    const renderLayout = () => {
-      if (!layout) return;
-      const current = layout;
-      svg.setAttribute('viewBox', `0 0 ${width} ${current.height}`);
-      svg.setAttribute('height', String(current.height));
-
-      nodeEls.forEach((els, id) => {
-        const node = current.nodes[id];
-        if (!node) return;
-        els.g.setAttribute('transform', `translate(${node.x} ${node.y})`);
-        els.label.setAttribute('x', String(node.labelDx));
-        els.label.setAttribute('y', String(node.labelDy));
-        els.label.setAttribute('text-anchor', node.anchor);
-        els.cue.setAttribute('x', String(node.cueDx));
-        els.cue.setAttribute('y', String(node.cueDy));
-        els.cue.setAttribute('text-anchor', node.anchor);
-      });
-
-      setPathData(
-        ensureEdge('diff-hub'),
-        link({ source: current.diffPort, target: current.hubLeft }),
-      );
-
-      current.surfaces.forEach((surface) => {
-        setPathData(
-          ensureEdge(`hub-${surface.id}`),
-          link({ source: current.hubRight, target: [current.surfaceX - 7, surface.y] }),
-        );
-      });
-
-      setPathData(railBase, `M${current.railX} ${current.surfaces[0]?.y ?? 0}V${current.busY}`);
-      setPathData(busPath, `M${current.railX} ${current.busY}H${current.artifactsX}`);
-      setPathData(
-        ensureEdge('artifacts-hub'),
-        link({ source: [current.artifactsX, current.busY], target: current.hubReturn }),
-      );
-    };
-
-    const lineage = (id: NodeId) => {
-      const up = collect(id, reverse);
-      const down = collect(id, forward);
-      const lit = new Set<NodeId>([id, ...up, ...down]);
-      const edges = new Set<string>();
-      LINEAGE.forEach(([from, to]) => {
-        if (lit.has(from) && lit.has(to)) edges.add(`${from}-${to}`);
-      });
-      if (lit.has(FEEDBACK[0]) && lit.has(FEEDBACK[1])) {
-        edges.add(`${FEEDBACK[0]}-${FEEDBACK[1]}`);
-      }
-      return { lit, edges };
-    };
-
-    const syncActive = () => {
-      const active = hovered ?? pinned;
-      const result = active ? lineage(active) : null;
-
-      nodeEls.forEach((els, id) => {
-        const lit = result?.lit.has(id) ?? false;
-        els.g.setAttribute('data-lit', String(lit));
-        els.g.setAttribute('data-active', String(id === active));
-        els.g.setAttribute('data-dim', String(active !== null && !lit));
-        els.g.setAttribute('aria-pressed', String(pinned === id));
-      });
-
-      edgeEls.forEach((path, key) => {
-        if (key === 'rail-flow') return;
-        const isActive = result?.edges.has(key) ?? false;
-        path.setAttribute('data-active', String(isActive));
-        path.setAttribute('data-dim', String(active !== null && !isActive));
-        path.classList.toggle('svg-flow-active', isActive);
-      });
-
-      if (busPath) {
-        const busActive = result
-          ? result.lit.has('artifacts') && SURFACES.some((surface) => result.lit.has(surface))
-          : false;
-        busPath.setAttribute('data-active', String(busActive));
-        busPath.setAttribute('data-dim', String(active !== null && !busActive));
-        busPath.classList.toggle('svg-flow-active', busActive);
-      }
-
-      if (!railFlow || !layout) return;
-
-      const litSurfaceYs = layout.surfaces
-        .filter((surface) => result?.lit.has(surface.id))
-        .map((surface) => surface.y);
-      const railTop = litSurfaceYs.length > 0 ? Math.min(...litSurfaceYs) : null;
-
-      if (result && railTop !== null) {
-        railFlow.setAttribute('d', `M${layout.railX} ${railTop}V${layout.busY}`);
-        railFlow.setAttribute('data-active', 'true');
-        railFlow.classList.add('svg-flow-active');
-      } else {
-        railFlow.setAttribute('data-active', 'false');
-        railFlow.classList.remove('svg-flow-active');
-      }
-    };
-
-    const prepareDraw = () => {
-      if (revealed) {
-        drawPaths.forEach((path) => {
-          path.style.strokeDasharray = '';
-          path.style.strokeDashoffset = '';
+    if (promoteP >= 0) {
+      const sources = mode === 'parallel' ? [BEST_RUN] : [0, 1, 2, 3];
+      sources.forEach((idx) => {
+        const path: Vec3[] = [srvPort(idx), srvBus(idx), rackBusPt, rackInPort];
+        drawOpticalRail(iso, path, {
+          baseColor: 'rgba(0,0,0,0)',
+          hotColor: rgba(accent, 1),
+          progress: promoteP,
+          tail: 0.34,
+          lw: 1.45,
+          overlay: true,
+          dotRadius: idx === 3 || mode === 'parallel' ? 3.0 : 2.1,
         });
-      }
-    };
-
-    const draw = () => {
-      if (revealed) return;
-      revealed = true;
-      if (reduceMotion()) return;
-      drawPaths.forEach((path, index) => {
-        const length = path.getTotalLength();
-        path.style.strokeDasharray = `${length}`;
-        path.style.strokeDashoffset = `${length}`;
-        animate(
-          path,
-          { strokeDashoffset: 0 },
-          {
-            duration: 0.9,
-            delay: index * 0.05,
-            ease: EASE,
-            onComplete: () => {
-              path.style.strokeDasharray = '';
-              path.style.strokeDashoffset = '';
-            },
-          },
-        );
       });
-    };
+    }
 
-    const measure = () => {
-      const w = Math.max(320, stage.clientWidth);
-      if (w === width && layout) return;
-      width = w;
-      layout = computeLayout(w);
+    if (serveP >= 0) {
+      drawOpticalRail(iso, servePath, {
+        baseColor: 'rgba(0,0,0,0)',
+        hotColor: pal.green(0.98),
+        progress: serveP,
+        tail: 0.48,
+        lw: 1.4,
+        overlay: true,
+        dotRadius: 2.6,
+      });
+    }
 
-      const hubMarker = nodeEls.get('hub')?.g.querySelector('[data-marker]');
-      if (hubMarker) {
-        hubMarker.remove();
-        const marker = makeMarker('hub', layout.hubRadius);
-        marker.setAttribute('data-marker', 'true');
-        nodeEls.get('hub')?.g.prepend(marker);
-      }
+    iso.label3D([lapOx + 0.1, lapOy + 1.55, 0], 'YOUR CODE', {
+      color: pal.labelMuted,
+      size: 9.5,
+      align: 'center',
+      dy: 8,
+    });
+    iso.label3D([rackOx + rackW * 0.5, rackOy + rackD + 0.72, 0], `SAVED MODELS · v${version}`, {
+      color: pal.labelMuted,
+      size: 9.5,
+      align: 'center',
+      dy: 8,
+    });
+    iso.label3D([apiOx + apiW * 0.5, apiOy - 0.38, 0.72], 'LIVE API', {
+      color: pal.labelMuted,
+      size: 9.5,
+      align: 'center',
+    });
+  }
 
-      renderLayout();
-      prepareDraw();
-      if (hovered || pinned) syncActive();
-    };
+  const stage = document.querySelector<HTMLElement>('[data-loop-stage]');
+  const canvas = document.getElementById('loop-canvas') as HTMLCanvasElement | null;
+  const progress = stage?.querySelector<HTMLElement>('[data-loop-progress]') ?? null;
+  const modeButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-loop-mode]'),
+  );
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          draw();
-          observer.disconnect();
+  if (stage && canvas) {
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const iso = new IsoEngine(ctx);
+      let dpr = 1;
+      let gridCanvas: HTMLCanvasElement | null = null;
+      let modeIndex = 0;
+      let mode: LoopMode = MODES[0] ?? 'parallel';
+      let auto = !isReduced();
+      let hovering = false;
+      let visible = false;
+      let elapsed = 0;
+      let cycleCount = 0;
+      let rafId = 0;
+      let lastTs = 0;
+
+      const syncButtons = () => {
+        modeButtons.forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.loopMode === mode));
+        });
+      };
+
+      const updateProgress = () => {
+        if (!progress) return;
+        const ratio = auto && !isReduced() ? Math.min(1, (elapsed % CYCLE_SEC) / CYCLE_SEC) : 0;
+        progress.style.transform = `scaleX(${ratio.toFixed(4)})`;
+      };
+
+      const renderFrame = (timeSec: number) => {
+        if (!iso.w || !iso.h) return;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, iso.w, iso.h);
+        iso.begin();
+        drawLoopScene(iso, timeSec, mode, cycleCount);
+        iso.flush(gridCanvas);
+      };
+
+      const layout = () => {
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        iso.w = rect.width;
+        iso.h = rect.height;
+
+        iso.k = 1;
+        iso.ox = 0;
+        iso.oy = 0;
+        iso.measure();
+        for (const m of MODES) {
+          for (const sample of [0.1, 0.45, 0.8]) {
+            iso.begin();
+            drawLoopScene(iso, sample * CYCLE_SEC, m, 0);
+          }
         }
-      },
-      { threshold: 0.3 },
-    );
-    observer.observe(stage);
+        iso.stopMeasure();
 
-    new ResizeObserver(measure).observe(stage);
-    measure();
-    syncActive();
+        const { x0, y0, x1, y1 } = iso.box;
+        const padX = Math.max(24, rect.width * 0.04);
+        const padTop = 32;
+        const padBot = 24;
+        const bw = Math.max(1e-3, x1 - x0);
+        const bh = Math.max(1e-3, y1 - y0);
+        const scale = Math.min((rect.width - padX * 2) / bw, (rect.height - padTop - padBot) / bh);
+
+        iso.k = scale;
+        iso.ox = padX + (rect.width - padX * 2 - bw * scale) * 0.5 - x0 * scale;
+        iso.oy = padTop + (rect.height - padTop - padBot - bh * scale) * 0.5 - y0 * scale;
+
+        const c0 = iso.ground(0, 0);
+        const c1 = iso.ground(rect.width, 0);
+        const c2 = iso.ground(rect.width, rect.height);
+        const c3 = iso.ground(0, rect.height);
+        gridCanvas = buildFloorGrid(
+          iso,
+          dpr,
+          Math.min(c0[0], c1[0], c2[0], c3[0]),
+          Math.min(c0[1], c1[1], c2[1], c3[1]),
+          Math.max(c0[0], c1[0], c2[0], c3[0]),
+          Math.max(c0[1], c1[1], c2[1], c3[1]),
+          getIsoPalette().gridColor,
+        );
+
+        renderFrame(isReduced() ? CYCLE_SEC * 0.78 : elapsed);
+      };
+
+      const setMode = (idx: number) => {
+        modeIndex = (idx + MODES.length) % MODES.length;
+        mode = MODES[modeIndex] ?? 'parallel';
+        elapsed = 0;
+        syncButtons();
+        updateProgress();
+        renderFrame(isReduced() ? CYCLE_SEC * 0.78 : elapsed);
+      };
+
+      const tick = (ts: number) => {
+        rafId = 0;
+        const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0;
+        lastTs = ts;
+
+        if (visible && !document.hidden && !isReduced()) {
+          elapsed += dt;
+          if (elapsed >= CYCLE_SEC) {
+            elapsed -= CYCLE_SEC;
+            cycleCount += 1;
+            if (auto && !hovering) {
+              modeIndex = (modeIndex + 1) % MODES.length;
+              mode = MODES[modeIndex] ?? 'parallel';
+              syncButtons();
+            }
+          }
+          renderFrame(elapsed);
+          updateProgress();
+          rafId = window.requestAnimationFrame(tick);
+        }
+      };
+
+      const start = () => {
+        if (rafId || !visible || document.hidden || isReduced()) return;
+        lastTs = 0;
+        rafId = window.requestAnimationFrame(tick);
+      };
+
+      const stop = () => {
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      };
+
+      modeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.loopMode as LoopMode | undefined;
+          if (!next) return;
+          auto = false;
+          setMode(MODES.indexOf(next));
+        });
+      });
+
+      stage.addEventListener('pointerenter', () => {
+        hovering = true;
+      });
+      stage.addEventListener('pointerleave', () => {
+        hovering = false;
+        start();
+      });
+
+      new ResizeObserver(layout).observe(canvas);
+      new IntersectionObserver(
+        ([entry]) => {
+          visible = entry?.isIntersecting ?? false;
+          if (visible) start();
+          else stop();
+        },
+        { threshold: 0.08 },
+      ).observe(stage);
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stop();
+        else start();
+      });
+
+      new MutationObserver(() => {
+        // Re-bake floor grid & colors whenever theme or reduce-motion class changes
+        layout();
+        if (isReduced()) {
+          stop();
+          renderFrame(CYCLE_SEC * 0.78);
+          updateProgress();
+        } else {
+          start();
+        }
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+      syncButtons();
+      layout();
+    }
   }
 </script>

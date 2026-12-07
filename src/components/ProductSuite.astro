@@ -1,109 +1,156 @@
 ---
 import { products } from '../data/products';
-import IsoScene from './IsoScene.astro';
 
 const flagship = products.find((product) => product.featured);
-const suite = products.filter((product) => !product.featured);
 ---
 
-<section id="suite" class="py-20 sm:py-28 border-b border-[var(--border-hairline)]">
-  <div class="container-shell">
-    <h2 class="t-section text-[var(--text-primary)]" data-reveal>
-      Built at Heph
-    </h2>
+<section
+  class="parallax-layer parallax-layer-suite relative z-20 bg-[var(--bg-void)] lg:h-[420vh]"
+  data-parallax-layer="suite"
+  data-system-track
+>
+  <div class="relative overflow-hidden lg:sticky lg:top-0 lg:h-[100dvh] lg:flex lg:flex-col lg:justify-center py-20 sm:py-24 lg:py-0">
+    {/* Full-bleed 100vw x 100dvh living 2.5D system backdrop on desktop; clean top canvas on mobile */}
+    <div class="w-full h-[22rem] sm:h-[27rem] lg:absolute lg:inset-0 lg:h-full" data-parallax-stage>
+      <canvas
+        id="heph-system-canvas"
+        class="block w-full h-full select-none"
+        role="img"
+        aria-label="Interactive 2.5D isometric blueprint of the complete Hephaestus system. Scrolling pans and zooms smoothly from the full system overview into Workbench, Evaluation, Sandboxes, and Serving."
+      ></canvas>
+    </div>
 
+    {/* Subtle left gradient veil on desktop so floating typography stays crisp over the full-bleed 2.5D canvas */}
     <div
-      class="mt-10 sm:mt-14 border border-[var(--border-hairline)] bg-[var(--border-hairline)] grid grid-cols-1 gap-px"
-      data-reveal
-      style="--reveal-delay: 70ms;"
-    >
-      {/* Flagship Row: Asymmetric 5/7 text + living 3D isometric Hephaestus cluster */}
-      {flagship && (
-        <div class="bg-[var(--bg-void)] grid grid-cols-1 lg:grid-cols-12 items-stretch">
-          <div class="lg:col-span-5 p-7 sm:p-10 flex flex-col justify-between gap-8">
-            <div>
-              <h3 class="t-body font-medium tracking-[-0.02em] text-[var(--text-primary)]">
-                {flagship.name}
-              </h3>
-              <p class="mt-2.5 t-body text-[var(--text-secondary)] max-w-md">
-                {flagship.tagline}
-              </p>
-            </div>
+      class="pointer-events-none hidden lg:block absolute inset-y-0 left-0 w-[44vw] max-w-[660px] z-[5] suite-left-veil"
+      aria-hidden="true"
+    ></div>
 
-            <div class="space-y-4">
-              {flagship.command && (
-                <div class="flex items-center justify-between gap-4 border border-[var(--border-hairline)] bg-[#0c0c10] px-4 py-3 font-mono-tech t-meta max-w-md">
-                  <code class="text-[var(--text-primary)] overflow-x-auto whitespace-nowrap">
-                    <span class="text-[var(--accent)] mr-2">$</span>{flagship.command}
-                  </code>
-                  <button
-                    type="button"
-                    class="copy-trigger press text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 transition-colors duration-150"
-                    data-copy={flagship.command}
-                  >
-                    Copy
-                  </button>
-                </div>
-              )}
+    {/* Floating editorial stepper + CLI anchored cleanly inside the fluid container shell */}
+    <div class="container-shell relative z-10 mt-8 lg:mt-0 lg:pt-12 pointer-events-none">
+      <div class="lg:w-[360px] xl:w-[410px] pointer-events-auto" data-suite-panel data-parallax-fg>
+        <h2 class="t-section text-[var(--text-primary)]">
+          Try Now
+        </h2>
 
-              {flagship.repoUrl && (
-                <a
-                  href={flagship.repoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center gap-2 font-mono-tech t-meta text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors duration-150"
-                >
-                  <span>GitHub</span>
-                  <span aria-hidden="true">↗</span>
-                </a>
-              )}
-            </div>
-          </div>
-
-          <div class="lg:col-span-7 flex items-center justify-center px-2 py-4 sm:px-6 sm:py-6">
-            <IsoScene
-              scene="hephaestus"
-              label="Animated 3D isometric workstation connected by pulsing floor rails to three multi-slice GPU compute trays"
-              class="h-[17rem] sm:h-[21rem] w-full"
-            />
-          </div>
-        </div>
-      )}
-
-      {/* 2x2 Living 3D Isometric Suite Grid */}
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-px bg-[var(--border-hairline)]">
-        {suite.map((item, idx) => (
-          <article
-            class="bg-[var(--bg-void)] p-7 sm:p-9 flex flex-col justify-between gap-6"
-            data-reveal
-            style={`--reveal-delay: ${60 + idx * 60}ms;`}
-          >
-            <div class="-mx-2 sm:-mx-3">
-              {item.motif && (
-                <IsoScene
-                  scene={item.motif}
-                  label={`Animated 3D isometric illustration for ${item.name}`}
-                  class="h-[13.5rem] sm:h-[15rem] w-full"
-                />
-              )}
-            </div>
-
-            <div>
-              <h3 class="t-body font-medium tracking-[-0.02em] text-[var(--text-primary)]">
+        <div
+          class="mt-6 lg:mt-8 border-l border-[var(--border-hairline)]"
+          role="tablist"
+          aria-label="Hephaestus system modules"
+        >
+          {products.map((item, idx) => (
+            <button
+              type="button"
+              role="tab"
+              class="chapter-row group block w-full text-left pl-5 py-3 relative border-0 bg-transparent transition-opacity duration-200"
+              data-chapter-btn={item.id}
+              data-chapter-index={idx}
+              aria-selected={idx === 0 ? 'true' : 'false'}
+            >
+              <span class="chapter-bar" aria-hidden="true"></span>
+              <span class="block t-body font-medium tracking-[-0.02em] text-[var(--text-primary)]">
                 {item.name}
-              </h3>
-              <p class="mt-1.5 t-meta text-[var(--text-secondary)]">
+              </span>
+              <span class="mt-0.5 block t-meta text-[var(--text-secondary)] max-w-sm">
                 {item.tagline}
-              </p>
-            </div>
-          </article>
-        ))}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        {flagship && (
+          <div class="space-y-3 pt-6">
+            {flagship.command && (
+              <div class="flex items-center justify-between gap-4 border border-[var(--border-hairline)] bg-[var(--surface-code)] px-4 py-3 font-mono-tech t-meta">
+                <code class="text-[var(--text-primary)] overflow-x-auto whitespace-nowrap">
+                  <span class="text-[var(--accent)] mr-2">$</span>{flagship.command}
+                </code>
+                <button
+                  type="button"
+                  class="copy-trigger press text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 transition-colors duration-150"
+                  data-copy={flagship.command}
+                >
+                  Copy
+                </button>
+              </div>
+            )}
+
+            {flagship.repoUrl && (
+              <a
+                href={flagship.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 font-mono-tech t-meta text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors duration-150"
+              >
+                <span>GitHub</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            )}
+          </div>
+        )}
       </div>
     </div>
   </div>
 </section>
 
+<style is:global>
+  .suite-left-veil {
+    background: linear-gradient(
+      90deg,
+      var(--bg-void) 0%,
+      var(--bg-void) 64%,
+      transparent 100%
+    );
+  }
+
+  [data-system-track] .chapter-row {
+    opacity: 0.42;
+  }
+
+  [data-system-track] .chapter-row:hover {
+    opacity: 0.82;
+  }
+
+  [data-system-track] .chapter-row[aria-selected="true"] {
+    opacity: 1;
+  }
+
+  [data-system-track] .chapter-bar {
+    position: absolute;
+    left: -1px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background-color: transparent;
+    transition: background-color 200ms var(--ease-out);
+  }
+
+  [data-system-track] .chapter-row[aria-selected="true"] .chapter-bar {
+    background-color: var(--accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-system-track] {
+      height: auto !important;
+    }
+  }
+
+  html.reduce-motion [data-system-track] {
+    height: auto !important;
+  }
+</style>
+
 <script>
+  import { IsoEngine } from '../lib/isoEngine';
+  import { getIsoPalette } from '../lib/isoHardware';
+  import {
+    CHAPTER_CAMERAS,
+    SYSTEM_CHAPTERS,
+    drawCompleteSystem,
+    weightsAtProgress,
+    type SystemChapterId,
+  } from '../lib/isoSystemScene';
+
   document.querySelectorAll<HTMLButtonElement>('.copy-trigger').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const value = btn.dataset.copy ?? '';
@@ -122,4 +169,316 @@ const suite = products.filter((product) => !product.featured);
       }
     });
   });
+
+  const COS30 = Math.cos(Math.PI / 6);
+  const SIN30 = 0.5;
+  const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+  const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+
+  const isReduced = () =>
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    document.documentElement.classList.contains('reduce-motion');
+
+  const isScrollTourEnabled = () =>
+    !isReduced() && window.innerWidth >= 1024 && window.innerHeight >= 700;
+
+  /** Smooth radially faded isometric floor grid adapted to dark/light/phosphor void */
+  function drawLiveFloorGrid(
+    ctx: CanvasRenderingContext2D,
+    iso: IsoEngine,
+    cx: number,
+    cy: number,
+    focusSx: number,
+    focusSy: number,
+  ): void {
+    const pal = getIsoPalette();
+    const [vr, vg, vb] = pal.voidRgb;
+    const span = 14;
+    const x0 = Math.floor(cx - span);
+    const x1 = Math.ceil(cx + span);
+    const y0 = Math.floor(cy - span);
+    const y1 = Math.ceil(cy + span);
+
+    ctx.save();
+    ctx.lineWidth = 1;
+    for (let x = x0; x <= x1; x += 1) {
+      const dist = Math.abs(x - cx) / span;
+      const a = Math.max(0, (1 - dist * dist) * 0.085);
+      if (a < 0.008) continue;
+      const p0 = iso.p(x, y0, 0);
+      const p1 = iso.p(x, y1, 0);
+      ctx.strokeStyle = pal.ink(a);
+      ctx.beginPath();
+      ctx.moveTo(p0[0], p0[1]);
+      ctx.lineTo(p1[0], p1[1]);
+      ctx.stroke();
+    }
+    for (let y = y0; y <= y1; y += 1) {
+      const dist = Math.abs(y - cy) / span;
+      const a = Math.max(0, (1 - dist * dist) * 0.085);
+      if (a < 0.008) continue;
+      const p0 = iso.p(x0, y, 0);
+      const p1 = iso.p(x1, y, 0);
+      ctx.strokeStyle = pal.ink(a);
+      ctx.beginPath();
+      ctx.moveTo(p0[0], p0[1]);
+      ctx.lineTo(p1[0], p1[1]);
+      ctx.stroke();
+    }
+
+    const rMax = Math.max(iso.w, iso.h) * 0.62;
+    const grad = ctx.createRadialGradient(focusSx, focusSy, rMax * 0.16, focusSx, focusSy, rMax);
+    grad.addColorStop(0, `rgba(${vr},${vg},${vb},0)`);
+    grad.addColorStop(0.72, `rgba(${vr},${vg},${vb},0.32)`);
+    grad.addColorStop(1, `rgba(${vr},${vg},${vb},0.96)`);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, iso.w, iso.h);
+    ctx.restore();
+  }
+
+  const track = document.querySelector<HTMLElement>('[data-system-track]');
+  const panel = document.querySelector<HTMLElement>('[data-suite-panel]');
+  const canvas = document.getElementById('heph-system-canvas') as HTMLCanvasElement | null;
+  const chapterBtns = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-chapter-btn]'),
+  );
+
+  if (track && canvas) {
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const iso = new IsoEngine(ctx);
+      let dpr = 1;
+      let baseK = 36;
+      let focusSx = 0;
+      let focusSy = 0;
+      let visible = false;
+      let rafId = 0;
+      let lastTs = 0;
+      let elapsed = 2.8;
+
+      let targetProgress = 0;
+      let smoothProgress = 0;
+      let manualIndex = 0;
+      let activeIdx = 0;
+
+      const initCam = CHAPTER_CAMERAS.hephaestus;
+      let camX = initCam.cx;
+      let camY = initCam.cy;
+      let camZ = initCam.cz;
+      let camZoom = initCam.zoom;
+
+      const syncActiveUI = (idx: number) => {
+        if (idx === activeIdx) return;
+        activeIdx = idx;
+        chapterBtns.forEach((btn, i) => {
+          btn.setAttribute('aria-selected', String(i === idx));
+        });
+      };
+
+      const cameraAtProgress = (p: number) => {
+        const clamped = clamp(p, 0, SYSTEM_CHAPTERS.length - 1);
+        const i0 = Math.floor(clamped);
+        const i1 = Math.min(SYSTEM_CHAPTERS.length - 1, i0 + 1);
+        const f = clamped - i0;
+        const sf = f * f * (3 - 2 * f);
+        const c0 = CHAPTER_CAMERAS[SYSTEM_CHAPTERS[i0]!]!;
+        const c1 = CHAPTER_CAMERAS[SYSTEM_CHAPTERS[i1]!]!;
+        return {
+          cx: lerp(c0.cx, c1.cx, sf),
+          cy: lerp(c0.cy, c1.cy, sf),
+          cz: lerp(c0.cz, c1.cz, sf),
+          zoom: lerp(c0.zoom, c1.zoom, sf),
+        };
+      };
+
+      const computeScrollProgress = (): number => {
+        if (!isScrollTourEnabled()) return manualIndex;
+        const rect = track.getBoundingClientRect();
+        const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
+        const raw = clamp(-rect.top / scrollable, 0, 1);
+        const mapped = clamp((raw - 0.04) / 0.92, 0, 1);
+        return mapped * (SYSTEM_CHAPTERS.length - 1);
+      };
+
+      const renderFrame = (timeSec: number) => {
+        if (!iso.w || !iso.h) return;
+        const idx = clamp(Math.round(smoothProgress), 0, SYSTEM_CHAPTERS.length - 1);
+        syncActiveUI(idx);
+        const chapterId: SystemChapterId = SYSTEM_CHAPTERS[idx] ?? 'hephaestus';
+        const pal = getIsoPalette();
+
+        iso.k = baseK * camZoom;
+        iso.ox = focusSx - (camX - camY) * COS30 * iso.k;
+        iso.oy = focusSy - ((camX + camY) * SIN30 - camZ) * iso.k;
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, iso.w, iso.h);
+        drawLiveFloorGrid(ctx, iso, camX, camY, focusSx, focusSy);
+
+        iso.begin();
+        drawCompleteSystem(
+          iso,
+          timeSec,
+          pal.accent,
+          weightsAtProgress(smoothProgress),
+          chapterId,
+        );
+        iso.flush(null);
+      };
+
+      const layout = () => {
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        iso.w = rect.width;
+        iso.h = rect.height;
+
+        // Compute open stage area (right of floating editorial column on desktop)
+        const isDesk = window.innerWidth >= 1024;
+        const panelRight =
+          isDesk && panel ? Math.max(0, panel.getBoundingClientRect().right - rect.left + 24) : 0;
+        const openW = Math.max(300, rect.width - panelRight);
+        const openH = Math.max(260, rect.height - (isDesk ? 72 : 24));
+        focusSx = isDesk ? panelRight + openW * 0.5 : rect.width * 0.5;
+        focusSy = isDesk ? 48 + openH * 0.5 : rect.height * 0.52;
+
+        // Measure full overview bounds to compute adaptive baseK filling the open viewport
+        iso.k = 1;
+        iso.ox = 0;
+        iso.oy = 0;
+        iso.measure();
+        iso.begin();
+        drawCompleteSystem(iso, 2.8, getIsoPalette().accent, weightsAtProgress(0), 'hephaestus');
+        iso.stopMeasure();
+
+        const { x0, y0, x1, y1 } = iso.box;
+        const bw = Math.max(1e-3, x1 - x0);
+        const bh = Math.max(1e-3, y1 - y0);
+        const padX = Math.max(20, openW * 0.05);
+        const padY = Math.max(20, openH * 0.07);
+        baseK = Math.min((openW - padX * 2) / bw, (openH - padY * 2) / bh);
+
+        targetProgress = computeScrollProgress();
+        smoothProgress = targetProgress;
+        const cam = cameraAtProgress(smoothProgress);
+        camX = cam.cx;
+        camY = cam.cy;
+        camZ = cam.cz;
+        camZoom = cam.zoom;
+        renderFrame(isReduced() ? 2.8 : elapsed);
+      };
+
+      const jumpToChapter = (idx: number) => {
+        manualIndex = clamp(idx, 0, SYSTEM_CHAPTERS.length - 1);
+        if (isScrollTourEnabled()) {
+          const trackTop = track.getBoundingClientRect().top + window.scrollY;
+          const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
+          const frac = manualIndex / Math.max(1, SYSTEM_CHAPTERS.length - 1);
+          const targetY = trackTop + (0.04 + frac * 0.92) * scrollable;
+          window.scrollTo({ top: targetY, behavior: 'smooth' });
+        } else {
+          targetProgress = manualIndex;
+          if (isReduced()) {
+            smoothProgress = targetProgress;
+            const cam = cameraAtProgress(smoothProgress);
+            camX = cam.cx;
+            camY = cam.cy;
+            camZ = cam.cz;
+            camZoom = cam.zoom;
+            renderFrame(2.8);
+          }
+        }
+      };
+
+      chapterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          jumpToChapter(Number(btn.dataset.chapterIndex ?? 0));
+        });
+      });
+
+      const tick = (ts: number) => {
+        rafId = 0;
+        const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+        lastTs = ts;
+
+        if (visible && !document.hidden && !isReduced()) {
+          elapsed += dt;
+          targetProgress = computeScrollProgress();
+          const alpha = 1 - Math.exp(-dt * 8.5);
+          smoothProgress = lerp(smoothProgress, targetProgress, alpha);
+          const cam = cameraAtProgress(smoothProgress);
+          camX = lerp(camX, cam.cx, alpha);
+          camY = lerp(camY, cam.cy, alpha);
+          camZ = lerp(camZ, cam.cz, alpha);
+          camZoom = lerp(camZoom, cam.zoom, alpha);
+
+          renderFrame(elapsed);
+          rafId = window.requestAnimationFrame(tick);
+        }
+      };
+
+      const start = () => {
+        if (rafId || !visible || document.hidden || isReduced()) return;
+        lastTs = 0;
+        rafId = window.requestAnimationFrame(tick);
+      };
+
+      const stop = () => {
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      };
+
+      window.addEventListener(
+        'scroll',
+        () => {
+          targetProgress = computeScrollProgress();
+          if (isReduced()) {
+            smoothProgress = targetProgress;
+            const cam = cameraAtProgress(smoothProgress);
+            camX = cam.cx;
+            camY = cam.cy;
+            camZ = cam.cz;
+            camZoom = cam.zoom;
+            renderFrame(2.8);
+          }
+        },
+        { passive: true },
+      );
+
+      new ResizeObserver(layout).observe(canvas);
+      window.addEventListener('resize', layout, { passive: true });
+      new IntersectionObserver(
+        ([entry]) => {
+          visible = entry?.isIntersecting ?? false;
+          if (visible) {
+            if (isReduced()) renderFrame(2.8);
+            else start();
+          } else {
+            stop();
+          }
+        },
+        { threshold: 0.02 },
+      ).observe(track);
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stop();
+        else start();
+      });
+
+      new MutationObserver(() => {
+        layout();
+        if (isReduced()) {
+          stop();
+        } else {
+          start();
+        }
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+      layout();
+    }
+  }
 </script>

@@ -7,8 +7,8 @@ interface Props {
 }
 
 const {
-  title = 'Heph: Forge Infrastructure for Autonomous Software',
-  description = 'Heph builds agent-native compute infrastructure. Starting with Hephaestus: isolated GPU jobs, DevPods, and pipelines directly from local Git diffs over MCP and CLI.',
+  title = 'Hephie: Forge Infrastructure for Autonomous Intelligence',
+  description = 'Hephie builds agent-native compute infrastructure for research teams. Run training, workspaces, and pipelines on your own GPUs.',
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://heph-ie.github.io');
@@ -18,7 +18,7 @@ const jsonLd = {
   '@graph': [
     {
       '@type': 'Organization',
-      name: 'Heph',
+      name: 'Hephie',
       url: 'https://heph-ie.github.io',
       description: 'Agent-native compute and engineering infrastructure.',
     },
@@ -54,6 +54,13 @@ const jsonLd = {
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="theme-color" content="#09090B" />
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem('heph-theme');
+        if (saved === 'light') document.documentElement.classList.add('theme-light');
+        else if (saved === 'phosphor') document.documentElement.classList.add('theme-phosphor');
+      } catch {}
+    </script>
 
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
@@ -120,6 +127,70 @@ const jsonLd = {
         );
 
         window.requestAnimationFrame(sweep);
+      }
+
+      // Layered depth parallax driver (desktop >= 1024x700 only, zero scroll hijacking)
+      const heroLayer = document.querySelector<HTMLElement>('[data-parallax-layer="hero"]');
+      const loopLayer = document.querySelector<HTMLElement>('[data-parallax-layer="loop"]');
+      const suiteLayer = document.querySelector<HTMLElement>('[data-parallax-layer="suite"]');
+      const topAnchor = document.getElementById('top');
+      const loopAnchor = document.getElementById('loop');
+      const suiteAnchor = document.getElementById('suite');
+
+      if (heroLayer && loopLayer && suiteLayer && topAnchor && loopAnchor && suiteAnchor) {
+        const clamp = (v: number) => Math.max(0, Math.min(1, v));
+        let pRaf = 0;
+
+        const resetParallax = () => {
+          [heroLayer, loopLayer, suiteLayer].forEach((el) => {
+            el.style.removeProperty('--p-enter');
+            el.style.removeProperty('--p-exit');
+            el.style.pointerEvents = '';
+          });
+        };
+
+        const updateParallax = () => {
+          pRaf = 0;
+          if (reduce() || window.innerWidth < 1024 || window.innerHeight < 700) {
+            resetParallax();
+            return;
+          }
+
+          const y = window.scrollY;
+          const yTop = topAnchor.offsetTop;
+          const yLoop = loopAnchor.offsetTop;
+          const ySuite = suiteAnchor.offsetTop;
+
+          const span1 = Math.max(1, yLoop - yTop);
+          const span2 = Math.max(1, ySuite - yLoop);
+
+          const smooth = (t: number) => t * t * (3 - 2 * t);
+          const p1 = smooth(clamp((y - yTop) / span1));
+          const p2 = smooth(clamp((y - yLoop) / span2));
+
+          heroLayer.style.setProperty('--p-enter', '1');
+          heroLayer.style.setProperty('--p-exit', p1.toFixed(4));
+          heroLayer.style.pointerEvents = p1 > 0.96 ? 'none' : '';
+
+          loopLayer.style.setProperty('--p-enter', p1.toFixed(4));
+          loopLayer.style.setProperty('--p-exit', p2.toFixed(4));
+          loopLayer.style.pointerEvents = p2 > 0.96 ? 'none' : '';
+
+          suiteLayer.style.setProperty('--p-enter', p2.toFixed(4));
+          suiteLayer.style.setProperty('--p-exit', '0');
+        };
+
+        const scheduleParallax = () => {
+          if (!pRaf) pRaf = window.requestAnimationFrame(updateParallax);
+        };
+
+        window.addEventListener('scroll', scheduleParallax, { passive: true });
+        window.addEventListener('resize', scheduleParallax, { passive: true });
+        new MutationObserver(scheduleParallax).observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ['class'],
+        });
+        scheduleParallax();
       }
     </script>
   </body>

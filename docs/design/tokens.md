@@ -49,23 +49,35 @@ Loaded locally from `@fontsource-variable/geist` and `@fontsource-variable/geist
 | `.t-body` (`--text-body`) | Geist Variable | `1.0625rem` (`17px`) | `400` | `1.62` | `0` |
 | `.t-meta` (`--text-meta`) | Geist Mono Variable | `0.875rem` (`14px`) | `400` | `1.5` | `0` (`tabular-nums`) |
 
+## Layout Tokens
+
+| Utility | Value | Role |
+| :--- | :--- | :--- |
+| `.container-shell` | `max-width: min(92vw, 1600px)` + `padding-inline: clamp(1.25rem, 3vw, 3rem)` | Wide-screen page shell used by every act, navbar, and footer |
+| Section band | `py-20 sm:py-28` + `1px` `--border-hairline` | Vertical rhythm between the three acts |
+| Anchor offset | `scroll-margin-top: 4rem` | Fixed-header landing offset |
+
 ## Diagram Role Tokens
 
 Interactive data visuals reuse the core palette instead of introducing diagram-only colors:
 
 | Role | Fill / Stroke | Meaning |
 | :--- | :--- | :--- |
-| `TRAIN` | `--accent` at full fill | Active training allocation |
-| `DEVPOD` | `--accent` at `52%` fill opacity | Interactive workspace allocation |
-| `AGENT` | `--accent` at `26%` fill opacity | Agent execution allocation |
-| `IDLE` | `--bg-panel` + `--border-hairline` | Powered-down capacity |
-| `BLOCKED` | `--state-deny-soft` + `--state-deny` | Whole-card lock |
+| `1990s` chassis | `--bg-panel` slabs + `--border-hairline` bay lines | Monolithic single-user server |
+| `2010s` `BUILD` | Faint white fill + strong hairline + dashed stall lines | Heavy waiting build block |
+| `BLOCKED` | `--state-deny-soft` + `--state-deny` | Whole-card lock on unmanaged GPUs |
 | `QUEUED` | `--bg-panel-elevated` + dashed `--accent-border` | Waiting task |
-| Promoted / active lineage | `--accent` stroke | Best run, selected path, crosshair target |
+| `IDLE` | `--bg-panel` + `--border-hairline` | Powered-down capacity |
+| `TRAIN` | `--accent` at full fill | Active training allocation |
+| `WORKSPACE` | `--accent` at `55%` fill opacity | Interactive workspace allocation |
+| `AGENT` | `--accent` at `28%` fill opacity | Agent execution allocation |
+| Promoted / active lineage | `--accent` stroke | Best run, selected path, scanner target |
+| Sealed boundary | `--state-ok` stroke | Vault perimeter and approved results |
+| Rogue probe | `--state-deny` fill | Blocked breakout attempt |
 
 ## Motion & Layering Tokens
 
 - **Easing**: `--ease-out: cubic-bezier(0.22, 1, 0.36, 1)`
-- **Durations**: `--dur-fast: 160ms` (hovers, segmented toggles), `--dur-base: 220ms` (header reveal, role cross-fades), `--dur-draw: 900ms` (SVG path draw-in)
+- **Durations**: `--dur-fast: 150ms` (hovers, segmented toggles), `--dur-base: 220ms` (header reveal, role cross-fades), `--dur-reveal: 640ms` (scroll reveals), `--dur-draw: 900ms` (SVG path draw-in)
 - **CSS Cascade Rule**: Custom component utilities (`.plate-frame`, `.segmented`, `.segmented-item`, `.ctrl-btn`) MUST remain inside `@layer components` in `src/styles/global.css` so Tailwind v4 responsive utilities (`lg:hidden`, `hidden`, `sm:inline-flex`) always take precedence.
 - **Reduced Motion**: Both `@media (prefers-reduced-motion: reduce)` and `html.reduce-motion` collapse transitions, keyframes, and `motion` interpolations to their final state.

@@ -7,7 +7,7 @@ import { navLinks } from '../data/site';
     <a
       href="#top"
       class="inline-flex items-center gap-2.5 text-[var(--text-primary)] no-underline shrink-0 group"
-      aria-label="Heph home"
+      aria-label="Hephie home"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -23,12 +23,12 @@ import { navLinks } from '../data/site';
           width="120"
           height="120"
           rx="26"
-          fill="#111115"
-          stroke="rgba(255,255,255,0.18)"
+          fill="var(--bg-panel)"
+          stroke="var(--border-strong)"
           stroke-width="4"
         />
-        <rect x="35" y="32" width="14" height="64" rx="3" fill="#FAFAFA" />
-        <rect x="79" y="32" width="14" height="64" rx="3" fill="#FAFAFA" />
+        <rect x="35" y="32" width="14" height="64" rx="3" fill="var(--text-primary)" />
+        <rect x="79" y="32" width="14" height="64" rx="3" fill="var(--text-primary)" />
         <rect
           x="55"
           y="57"
@@ -42,7 +42,7 @@ import { navLinks } from '../data/site';
         class="font-semibold tracking-[-0.03em]"
         style="font-size: var(--text-wordmark); line-height: 1;"
       >
-        heph
+        hephie
       </span>
     </a>
 
@@ -67,6 +67,19 @@ import { navLinks } from '../data/site';
         <span>GitHub</span>
         <span aria-hidden="true" class="font-mono-tech text-[var(--text-muted)]">↗</span>
       </a>
+
+      <button
+        type="button"
+        id="theme-toggle"
+        class="inline-flex h-8 w-8 items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors duration-150"
+        aria-label="Switch color theme"
+        title="Switch color theme"
+      >
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+          <circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.3" />
+          <path d="M8 1.75A6.25 6.25 0 0 1 8 14.25Z" fill="currentColor" />
+        </svg>
+      </button>
 
       <button
         type="button"
@@ -121,6 +134,19 @@ import { navLinks } from '../data/site';
   const header = document.getElementById('site-header');
   const mobileToggle = document.getElementById('mobile-nav-toggle');
   const mobileDrawer = document.getElementById('mobile-nav-drawer');
+  const themeToggle = document.getElementById('theme-toggle');
+
+  themeToggle?.addEventListener('click', () => {
+    const root = document.documentElement;
+    const nextLight = !root.classList.contains('theme-light');
+    root.classList.remove('theme-phosphor');
+    root.classList.toggle('theme-light', nextLight);
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (meta) meta.content = nextLight ? '#F3F1EC' : '#09090B';
+    try {
+      localStorage.setItem('heph-theme', nextLight ? 'light' : 'dark');
+    } catch {}
+  });
 
   const syncHeader = () => {
     if (!header) return;

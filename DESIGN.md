@@ -49,8 +49,8 @@ typography:
     lineHeight: 1.5
     fontVariantNumeric: "tabular-nums"
 spacing:
-  gutter: "clamp(1.25rem, 4vw, 2.5rem)"
-  container-max: "1200px"
+  gutter: "clamp(1.25rem, 3vw, 3rem)"
+  container-max: "min(92vw, 1600px)"
   section-y: "clamp(5rem, 8vw, 7rem)"
   grid-dot: "24px"
 rounded:
@@ -106,10 +106,11 @@ Two local variable font families (`Geist Variable` and `Geist Mono Variable`, bu
 
 ## Layout
 
-- **Container**: Centered `max-width: 1200px` (`.container-shell`) with fluid horizontal gutters `clamp(1.25rem, 4vw, 2.5rem)`.
+- **Container**: Centered `max-width: min(92vw, 1600px)` (`.container-shell`) with fluid horizontal gutters `clamp(1.25rem, 3vw, 3rem)`.
+- **Three-Act Architecture**: The page is a clean three-act narrative: `#top` (compute evolution hero), `#loop` (living research flywheel), and `#suite` (the product house). No intermediate acts.
 - **Vertical Rhythm**: Generous `py-20 sm:py-28` section bands separated by crisp `1px` hairlines (`--border-hairline`) and `scroll-margin-top: 4rem` for clean fixed-header anchor landings.
-- **Hero Spatial Model**: Non-split centered monumental headline + single tagline bleeding from `y = 0` under a subtle radial forge illumination (`.hero-atmosphere`), flowing directly into a full-width frameless GPU cluster treemap.
-- **Responsive Breakpoints**: Desktop navigation activates at `lg` (`1024px`) so intermediate tablet widths never crowd links; all interactive SVGs scale fluidly via `viewBox` with zero rigid `min-width` clipping.
+- **Hero Spatial Model**: Non-split centered monumental headline + single tagline bleeding from `y = 0` under a subtle radial forge illumination (`.hero-atmosphere`), flowing directly into a full-width frameless compute-evolution treemap with a quiet 4-phase segmented control.
+- **Responsive Breakpoints**: Desktop navigation activates at `lg` (`1024px`) so intermediate tablet widths never crowd links; all interactive SVGs compute their layout in responsive pixel space with zero rigid `min-width` clipping.
 
 ## Elevation & Depth
 
@@ -123,15 +124,17 @@ Heph communicates depth through **layered SVG geometry and hairline contrast** r
 
 - **Razor-Sharp Geometry (`0px` Radius)**: Diagrams, segmented controls, command bars, modals, and product frames use crisp `0px` square corners to project precision engineering.
 - **Data Geometry**: Shared visual family comes from proportional treemap rectangles, monotone convergence curves, and horizontally linked cubic Bezier flows. Every diagram is computed in responsive pixel space (`viewBox` matches rendered width) so labels stay crisp at any breakpoint.
+- **Concrete Hardware Imagery**: Diagrams draw recognizable machines (laptop lids and key decks, multi-U server racks, GPU cards, vault doors, barrier planes) from composed prisms and face-level detail primitives rather than empty boxes.
 - **Brand Mark Exception**: Only the standalone geometric `H` app icon tile uses rounded outer corners (`rx="26"` on `128×128` viewBox) to match the Hephaestus product icon.
 
 ## Components
 
-- **Navbar (`Navbar.astro`)**: Borderless single-line navigation (`heph` mark + 4 section links + `GitHub ↗` + quiet `/` command trigger). No boxed buttons on desktop.
-- **Segmented Control (`.segmented`)**: The sole chrome control permitted inside visual stages (e.g., `Managed | Unmanaged` in the Hero cluster). Sharp `0px` frame, active item differentiated via `#18181E` fill and inset strong hairline.
-- **Interactive Diagrams**: Self-explanatory, frameless visual stages (`HeroCluster`, `ExperimentCurves`, `ResearchLoop`) built with `d3-hierarchy`, `d3-scale`, `d3-shape`, and `motion`, detailed in [`docs/design/motion-and-diagrams.md`](./docs/design/motion-and-diagrams.md).
-- **Product Suite (`ProductSuite.astro`)**: Multi-product grid driven declaratively by `src/data/products.ts`; the flagship `Hephaestus` spans full width with an isometric forge emblem, copyable CLI snippet, and GitHub link; four planned suite products (`Workbench`, `Eval Loop`, `Sandboxes`, `Serving`) sit below in a 2×2 hairline grid with bespoke geometric motifs.
-- **Command Palette (`CommandPalette.astro`)**: Keyboard-first dialog (`/` or `⌘K`) enabling section navigation, cluster replay, `theme:phosphor` toggle, and `motion:reduce` toggle.
+- **Navbar (`Navbar.astro`)**: Borderless single-line navigation (`heph` mark + 3 section links + `GitHub ↗` + quiet `/` command trigger). No boxed buttons on desktop.
+- **Segmented Control (`.segmented`)**: The sole chrome control permitted inside visual stages (the Hero's `1990s | 2010s | Unmanaged | With Heph` compute-evolution tabs). Sharp `0px` frame, active item differentiated via `#18181E` fill and inset strong hairline.
+- **Interactive Diagrams**: Self-explanatory, frameless visual stages (`HeroCluster`, `ResearchLoop`) built with `d3-hierarchy`, `d3-scale`, `d3-shape`, and `motion`, detailed in [`docs/design/motion-and-diagrams.md`](./docs/design/motion-and-diagrams.md).
+- **Product Suite (`ProductSuite.astro`)**: Multi-product grid driven declaratively by `src/data/products.ts`; the flagship `Hephaestus` spans a 5/7 text-plus-machine row with copyable CLI snippet and GitHub link; four suite products (`Workbench`, `Evaluation`, `Sandboxes`, `Serving`) sit below in a wide 1×4 hairline grid, each with a concrete animated isometric machine.
+- **Footer (`Footer.astro`)**: One crisp horizontal row inside `.container-shell`: `heph` mark on the left, `© 2026 Heph` centered, and `GitHub` + `Contact us` on the right.
+- **Command Palette (`CommandPalette.astro`)**: Keyboard-first dialog (`/` or `⌘K`) enabling 3-act navigation, compute-evolution replay, `theme:phosphor` toggle, and `motion:reduce` toggle.
 
 ## Do's and Don'ts
 

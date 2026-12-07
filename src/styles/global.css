@@ -31,6 +31,15 @@
   --state-deny: #f87171;
   --state-deny-soft: rgba(248, 113, 113, 0.14);
 
+  /* Curtain shadow & header glass */
+  --curtain-shadow: rgba(0, 0, 0, 0.78);
+  --header-bg: rgba(9, 9, 11, 0.92);
+  --hero-glow: rgba(255, 90, 31, 0.14);
+  --hero-glow-mid: rgba(255, 90, 31, 0.03);
+  --grid-dot: rgba(255, 255, 255, 0.07);
+  --surface-code: #0c0c10;
+  --ink-on-accent: #09090b;
+
   /* Typography: 2 families + strict 3-size body scale */
   --font-sans: "Geist Variable", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -49,6 +58,40 @@
   --dur-draw: 900ms;
 }
 
+/* Optional Warm Rice-White / Alabaster Light Theme */
+html.theme-light {
+  color-scheme: light;
+
+  --bg-void: #f3f1ec;
+  --bg-panel: #eae6de;
+  --bg-panel-elevated: #e0dbd0;
+
+  --text-primary: #141417;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
+
+  --border-hairline: rgba(20, 20, 23, 0.12);
+  --border-strong: rgba(20, 20, 23, 0.28);
+
+  --accent: #e84a12;
+  --accent-hover: #d13d09;
+  --accent-soft: rgba(232, 74, 18, 0.11);
+  --accent-border: rgba(232, 74, 18, 0.44);
+
+  --state-ok: #0d9468;
+  --state-ok-soft: rgba(13, 148, 104, 0.12);
+  --state-deny: #dc2626;
+  --state-deny-soft: rgba(220, 38, 38, 0.11);
+
+  --curtain-shadow: rgba(20, 20, 23, 0.11);
+  --header-bg: rgba(243, 241, 236, 0.97);
+  --hero-glow: rgba(232, 74, 18, 0.1);
+  --hero-glow-mid: rgba(232, 74, 18, 0.025);
+  --grid-dot: rgba(20, 20, 23, 0.085);
+  --surface-code: #e7e3da;
+  --ink-on-accent: #faf8f4;
+}
+
 /* Optional Phosphor mode toggled via the / command palette */
 html.theme-phosphor {
   --bg-void: #030a05;
@@ -63,6 +106,12 @@ html.theme-phosphor {
   --accent-hover: #6effa0;
   --accent-soft: rgba(61, 255, 127, 0.12);
   --accent-border: rgba(61, 255, 127, 0.45);
+  --header-bg: rgba(3, 10, 5, 0.94);
+  --hero-glow: rgba(61, 255, 127, 0.14);
+  --hero-glow-mid: rgba(61, 255, 127, 0.03);
+  --grid-dot: rgba(61, 255, 127, 0.09);
+  --surface-code: #06120a;
+  --ink-on-accent: #030a05;
 }
 
 @layer base {
@@ -86,7 +135,7 @@ html.theme-phosphor {
 
   ::selection {
     background-color: var(--accent);
-    color: #09090b;
+    color: var(--ink-on-accent);
   }
 
   button,
@@ -100,8 +149,87 @@ html.theme-phosphor {
     cursor: pointer;
   }
 
-  section[id] {
+  section[id],
+  .parallax-anchor {
     scroll-margin-top: 4rem;
+  }
+
+  .parallax-anchor {
+    height: 0;
+    pointer-events: none;
+  }
+
+  @media (min-width: 1024px) and (min-height: 700px) {
+    section[id],
+    .parallax-anchor {
+      scroll-margin-top: 0;
+    }
+
+    .parallax-layer-hero {
+      position: sticky;
+      top: 0;
+      z-index: 0;
+      min-height: 100dvh;
+    }
+
+    .parallax-layer-loop {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      min-height: 100dvh;
+      background-color: var(--bg-void);
+    }
+
+    .parallax-layer-suite {
+      position: relative;
+      z-index: 20;
+      background-color: var(--bg-void);
+    }
+
+    /* Feathered top edge so incoming curtains dissolve smoothly over the outgoing act */
+    .parallax-layer-loop::before,
+    .parallax-layer-suite::before {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      top: -110px;
+      height: 110px;
+      pointer-events: none;
+      background: linear-gradient(to bottom, transparent 0%, var(--bg-void) 100%);
+    }
+
+    .parallax-footer {
+      position: relative;
+      z-index: 20;
+    }
+
+    .parallax-layer [data-parallax-bg] {
+      transform: translate3d(0, calc(var(--p-exit, 0) * 44px), 0);
+      opacity: calc(1 - var(--p-exit, 0) * 0.85);
+      will-change: transform, opacity;
+    }
+
+    .parallax-layer [data-parallax-fg] {
+      transform: translate3d(
+        0,
+        calc(var(--p-exit, 0) * -44px + (1 - var(--p-enter, 1)) * 36px),
+        0
+      ) scale(calc(0.97 + var(--p-enter, 1) * 0.03 - var(--p-exit, 0) * 0.04));
+      opacity: calc((0.12 + var(--p-enter, 1) * 0.88) * (1 - var(--p-exit, 0) * 0.86));
+      transform-origin: center 42%;
+      will-change: transform, opacity;
+    }
+
+    .parallax-layer [data-parallax-stage] {
+      transform: translate3d(
+        0,
+        calc(var(--p-exit, 0) * -18px + (1 - var(--p-enter, 1)) * 52px),
+        0
+      ) scale(calc(0.975 + var(--p-enter, 1) * 0.025 - var(--p-exit, 0) * 0.025));
+      opacity: calc((0.14 + var(--p-enter, 1) * 0.86) * (1 - var(--p-exit, 0) * 0.84));
+      transform-origin: center 45%;
+      will-change: transform, opacity;
+    }
   }
 
   :focus-visible {
@@ -113,9 +241,9 @@ html.theme-phosphor {
 /* Layout & Typography Helpers */
 .container-shell {
   width: 100%;
-  max-width: 1200px;
+  max-width: min(94vw, 1920px);
   margin-inline: auto;
-  padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+  padding-inline: clamp(1.25rem, 3vw, 3.5rem);
 }
 
 .font-mono-tech {
@@ -153,26 +281,16 @@ html.theme-phosphor {
 
 /* Blueprint dot matrix background for hero and interactive stages */
 .blueprint-grid {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
   background-size: 24px 24px;
-}
-
-html.theme-phosphor .blueprint-grid {
-  background-image: radial-gradient(rgba(61, 255, 127, 0.11) 1px, transparent 1px);
 }
 
 /* Forge radial illumination at top of hero */
 .hero-atmosphere {
   background-image:
-    radial-gradient(64% 46% at 50% 0%, rgba(255, 90, 31, 0.14) 0%, rgba(255, 90, 31, 0.03) 48%, transparent 78%),
-    radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+    radial-gradient(64% 46% at 50% 0%, var(--hero-glow) 0%, var(--hero-glow-mid) 48%, transparent 78%),
+    radial-gradient(var(--grid-dot) 1px, transparent 1px);
   background-size: 100% 100%, 24px 24px;
-}
-
-html.theme-phosphor .hero-atmosphere {
-  background-image:
-    radial-gradient(64% 46% at 50% 0%, rgba(61, 255, 127, 0.14) 0%, rgba(61, 255, 127, 0.03) 48%, transparent 78%),
-    radial-gradient(rgba(61, 255, 127, 0.09) 1px, transparent 1px);
 }
 
 @layer components {
@@ -371,19 +489,33 @@ html[data-anim] [data-reveal]:focus-within {
 }
 
 .site-header.is-scrolled {
-  background-color: rgba(9, 9, 11, 0.96);
+  background-color: var(--header-bg);
   backdrop-filter: blur(12px);
-  border-bottom-color: var(--border-hairline);
-}
-
-html.theme-phosphor .site-header.is-scrolled {
-  background-color: rgba(3, 10, 5, 0.96);
 }
 
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .parallax-layer-hero,
+  .parallax-layer-loop,
+  .parallax-layer-suite {
+    position: relative !important;
+    box-shadow: none !important;
+  }
+
+  .parallax-layer-loop::before,
+  .parallax-layer-suite::before {
+    display: none !important;
+  }
+
+  .parallax-layer [data-parallax-bg],
+  .parallax-layer [data-parallax-fg],
+  .parallax-layer [data-parallax-stage] {
+    transform: none !important;
+    opacity: 1 !important;
   }
 
   .svg-flow-active,
@@ -412,6 +544,25 @@ html.theme-phosphor .site-header.is-scrolled {
 
 html.reduce-motion {
   scroll-behavior: auto;
+}
+
+html.reduce-motion .parallax-layer-hero,
+html.reduce-motion .parallax-layer-loop,
+html.reduce-motion .parallax-layer-suite {
+  position: relative !important;
+  box-shadow: none !important;
+}
+
+html.reduce-motion .parallax-layer-loop::before,
+html.reduce-motion .parallax-layer-suite::before {
+  display: none !important;
+}
+
+html.reduce-motion .parallax-layer [data-parallax-bg],
+html.reduce-motion .parallax-layer [data-parallax-fg],
+html.reduce-motion .parallax-layer [data-parallax-stage] {
+  transform: none !important;
+  opacity: 1 !important;
 }
 
 html.reduce-motion .press:active {
