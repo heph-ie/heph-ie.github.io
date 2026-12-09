@@ -2,6 +2,7 @@
 import { products } from '../data/products';
 
 const flagship = products.find((product) => product.featured);
+const initialCommand = products[0]?.command ?? '';
 ---
 
 <section
@@ -45,34 +46,18 @@ const flagship = products.find((product) => product.featured);
             Agents write code at machine speed, your infrastructure should keep up
           </p>
 
-          {flagship && (
-            <div class="mt-6 flex flex-wrap items-center justify-center gap-4">
-              {flagship.command && (
-                <div class="inline-flex items-center gap-4 border border-[var(--border-hairline)] bg-[var(--surface-code)] px-4 py-2.5 font-mono-tech t-meta">
-                  <code class="text-[var(--text-primary)] whitespace-nowrap">
-                    <span class="text-[var(--accent)] mr-2">$</span>{flagship.command}
-                  </code>
-                  <button
-                    type="button"
-                    class="copy-trigger press text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 transition-colors duration-150"
-                    data-copy={flagship.command}
-                  >
-                    Copy
-                  </button>
-                </div>
-              )}
-
-              {flagship.repoUrl && (
-                <a
-                  href={flagship.repoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1.5 font-mono-tech t-meta text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors duration-150"
-                >
-                  <span>GitHub</span>
-                  <span aria-hidden="true">↗</span>
-                </a>
-              )}
+          {flagship?.installCommand && (
+            <div class="mt-6 inline-flex max-w-full items-center gap-4 border border-[var(--border-hairline)] bg-[var(--surface-code)] px-4 py-2.5 text-left font-mono-tech t-meta">
+              <code class="text-[var(--text-primary)] break-all sm:whitespace-nowrap">
+                <span class="text-[var(--accent)] mr-2">$</span>{flagship.installCommand}
+              </code>
+              <button
+                type="button"
+                class="copy-trigger press text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 transition-colors duration-150"
+                data-copy={flagship.installCommand}
+              >
+                Copy
+              </button>
             </div>
           )}
         </div>
@@ -106,6 +91,7 @@ const flagship = products.find((product) => product.featured);
               class="chapter-row group block w-full text-left pl-5 py-3 relative border-0 bg-transparent transition-opacity duration-200"
               data-chapter-btn={item.id}
               data-chapter-index={idx}
+              data-chapter-command={item.command}
               aria-selected={idx === 0 ? 'true' : 'false'}
             >
               <span class="chapter-bar" aria-hidden="true"></span>
@@ -121,15 +107,19 @@ const flagship = products.find((product) => product.featured);
 
         {flagship && (
           <div class="space-y-3 pt-6">
-            {flagship.command && (
-              <div class="flex items-center justify-between gap-4 border border-[var(--border-hairline)] bg-[var(--surface-code)] px-4 py-2.5 font-mono-tech t-meta">
-                <code class="text-[var(--text-primary)] overflow-x-auto whitespace-nowrap">
-                  <span class="text-[var(--accent)] mr-2">$</span>{flagship.command}
+            {initialCommand && (
+              <div
+                class="flex items-center justify-between gap-4 border border-[var(--border-hairline)] bg-[var(--surface-code)] px-4 py-2.5 font-mono-tech t-meta"
+                data-panel-command-box
+              >
+                <code class="text-[var(--text-primary)] break-all">
+                  <span class="text-[var(--accent)] mr-2">$</span><span data-panel-command>{initialCommand}</span>
                 </code>
                 <button
                   type="button"
                   class="copy-trigger press text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 transition-colors duration-150"
-                  data-copy={flagship.command}
+                  data-copy={initialCommand}
+                  data-panel-copy
                 >
                   Copy
                 </button>
@@ -231,33 +221,18 @@ const flagship = products.find((product) => product.featured);
           Agents write code at machine speed, your infrastructure should keep up
         </p>
 
-        {flagship && (
-          <div class="mt-6 flex flex-wrap items-center justify-center gap-4">
-            {flagship.command && (
-              <div class="inline-flex items-center gap-4 border border-[var(--border-hairline)] bg-[var(--surface-code)] px-4 py-2.5 font-mono-tech t-meta">
-                <code class="text-[var(--text-primary)] whitespace-nowrap">
-                  <span class="text-[var(--accent)] mr-2">$</span>{flagship.command}
-                </code>
-                <button
-                  type="button"
-                  class="copy-trigger press text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 transition-colors duration-150"
-                  data-copy={flagship.command}
-                >
-                  Copy
-                </button>
-              </div>
-            )}
-            {flagship.repoUrl && (
-              <a
-                href={flagship.repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1.5 font-mono-tech t-meta text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors duration-150"
-              >
-                <span>GitHub</span>
-                <span aria-hidden="true">↗</span>
-              </a>
-            )}
+        {flagship?.installCommand && (
+          <div class="mt-6 inline-flex max-w-full items-center gap-4 border border-[var(--border-hairline)] bg-[var(--surface-code)] px-4 py-2.5 text-left font-mono-tech t-meta">
+            <code class="text-[var(--text-primary)] break-all sm:whitespace-nowrap">
+              <span class="text-[var(--accent)] mr-2">$</span>{flagship.installCommand}
+            </code>
+            <button
+              type="button"
+              class="copy-trigger press text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 transition-colors duration-150"
+              data-copy={flagship.installCommand}
+            >
+              Copy
+            </button>
           </div>
         )}
       </div>
@@ -506,6 +481,10 @@ const flagship = products.find((product) => product.featured);
   const tourPanelWrap = document.querySelector<HTMLElement>('[data-tour-panel-wrap]');
   const tourVeil = document.querySelector<HTMLElement>('[data-tour-veil]');
   const panel = document.querySelector<HTMLElement>('[data-suite-panel]');
+  const panelCommandBox = document.querySelector<HTMLElement>('[data-panel-command-box]');
+  const panelCommand = document.querySelector<HTMLElement>('[data-panel-command]');
+  const panelCopy = document.querySelector<HTMLButtonElement>('[data-panel-copy]');
+  let panelCommandIdx = -1;
   const evoChrome = document.querySelector<HTMLElement>('[data-evo-chrome]');
   const wlChrome = document.querySelector<HTMLElement>('[data-wl-chrome]');
 
@@ -721,6 +700,14 @@ const flagship = products.find((product) => product.featured);
         const sysP = clamp(p / 0.38, 0, 1) * (SYSTEM_CHAPTERS.length - 1);
         const chIdx = clamp(Math.round(sysP), 0, SYSTEM_CHAPTERS.length - 1);
         chapterBtns.forEach((b, i) => b.setAttribute('aria-selected', String(i === chIdx)));
+
+        if (chIdx !== panelCommandIdx) {
+          panelCommandIdx = chIdx;
+          const command = chapterBtns[chIdx]?.dataset.chapterCommand ?? '';
+          if (panelCommand) panelCommand.textContent = command;
+          if (panelCopy) panelCopy.dataset.copy = command;
+          if (panelCommandBox) panelCommandBox.hidden = !command;
+        }
 
         // 3. Evolution chrome (silky fade-in: 0.47..0.54, silky fade-out: 0.74..0.80)
         const evoIn = smoothstep((p - 0.47) / 0.07);

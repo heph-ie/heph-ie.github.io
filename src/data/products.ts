@@ -6,6 +6,7 @@ export interface ProductEntry {
   tagline: string;
   featured: boolean;
   motif: ProductMotif;
+  installCommand?: string;
   command?: string;
   repoUrl?: string;
 }
@@ -21,6 +22,7 @@ export const products: ProductEntry[] = [
     tagline: 'Agentic IaC for training, workspaces, and pipelines',
     featured: true,
     motif: 'hephaestus',
+    installCommand: 'curl -fsSL https://www.heph.ie/install | sudo bash',
     command: 'heph run -- python train.py',
     repoUrl: 'https://github.com/heph-ie',
   },
@@ -30,6 +32,7 @@ export const products: ProductEntry[] = [
     tagline: 'Bring your own agent (BYOA), backed by cluster compute',
     featured: false,
     motif: 'workbench',
+    command: 'heph skills install -a codex',
   },
   {
     id: 'evaluation',
@@ -37,6 +40,7 @@ export const products: ProductEntry[] = [
     tagline: 'Compare runs automatically and keep the best',
     featured: false,
     motif: 'eval',
+    command: 'heph get <run> --metrics',
   },
   {
     id: 'sandboxes',
@@ -44,6 +48,7 @@ export const products: ProductEntry[] = [
     tagline: 'On-demand isolated environments that stop when idle',
     featured: false,
     motif: 'sandboxes',
+    command: 'heph dev create studio',
   },
   {
     id: 'serving',

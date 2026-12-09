@@ -33,12 +33,14 @@ export interface ProductEntry {
   tagline: string;
   featured: boolean;
   motif: ProductMotif;
+  installCommand?: string;
   command?: string;
   repoUrl?: string;
 }
 ```
 
-- Exactly one entry has `featured: true`. It renders in the flagship band with a concrete isometric machine, optional copyable CLI command, and repository link.
+- Exactly one entry has `featured: true`. Its `installCommand` fills the hero command bar, its `command` is the copyable CLI line for the flagship band, and `repoUrl` renders the repository link.
+- Each product's `command` swaps into the System chapter panel when that chapter is active; a product without one (Serving) hides the bar.
 - Additional entries (`featured: false`) render automatically in the wide 1×4 hairline grid (`grid-cols-1 md:grid-cols-2 xl:grid-cols-4`). The `motif` key selects a concrete isometric scene: `workbench`, `eval`, `sandboxes`, or `serving`.
 - The current registry ships five products: `Hephaestus` (flagship), `Workbench`, `Evaluation`, `Sandboxes`, and `Serving`.
 - Product copy stays in human language: no internal development jargon or dirty-tree flags.
