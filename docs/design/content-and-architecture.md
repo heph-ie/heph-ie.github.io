@@ -40,7 +40,7 @@ The [footer](../../src/components/Footer.astro) groups the hephie wordmark, Prod
 1. Keep each workload's `id`, `name`, `headline`, `detail` and `stages` together in products.ts.
 2. Each stage pairs a start fraction with a short label. Begin at zero, increase monotonically and end with the result. Mark the active row with `aria-current="step"` and completed rows with a check.
 3. Match the scene and its representative still to the same phase. Carry the same checkpoint file from Workflows into Artifacts.
-4. Keep the command bubbles in [isoHardware.ts](../../src/lib/isoHardware.ts) and the copyable install command in the hero. The workload examples use stage lists.
+4. Keep the speech bubbles in [isoHardware.ts](../../src/lib/isoHardware.ts) and the copyable install command in the hero. The workload examples use stage lists.
 
 ## Build and publishing
 

@@ -38,6 +38,10 @@ The local variable fonts are Geist and Geist Mono. Use the sans family for prose
 
 Use medium weight for step titles. Keep commands legible at the meta size by wrapping long lines. Use a connected list with pending circles, an accent activity ring and completed checkmarks for workload progress.
 
+### Mascot dialogue
+
+Use Agent Pixel only for short, informal speech in the System scene. The local WOFF2 is a subset of [Fusion Pixel 12px proportional zh_hans, 2026.11.10](https://github.com/TakWolf/fusion-pixel-font/releases/tag/2026.11.10), displayed at 16px. Keep the [OFL license](../../public/fonts/agent-pixel/OFL.txt) and upstream notices with the file. When adding dialogue, include any new characters in the subset and check the stepped border and tail on phones.
+
 ## Layout and scale
 
 | Element | Layout |

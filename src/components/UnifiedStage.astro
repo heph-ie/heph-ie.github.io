@@ -41,7 +41,7 @@ const phases = [
 
     <div class="system-figure"></div>
     <canvas data-system role="img" aria-label={overview}></canvas>
-    <code data-speech class="font-mono-tech t-meta" aria-hidden="true" hidden></code>
+    <span data-speech aria-hidden="true" hidden></span>
   </div>
   <div class="container-shell">
     <div class="steps" role="group" aria-label="How Hephaestus runs code">
@@ -127,19 +127,39 @@ const phases = [
     position: absolute; inset: 0; z-index: -1; pointer-events: none;
     mask-image: linear-gradient(transparent, rgb(0 0 0 / .55) 12% 45%, black 65% 96%, transparent);
   }
-  [data-speech] {
-    position: absolute; pointer-events: none; width: max-content; max-width: min(25ch, 90vw);
-    left: var(--anchor); top: 0; padding: .24rem .6rem;
-    background: var(--surface-code); color: var(--text-primary);
-    border: 1px solid color-mix(in srgb, var(--speaker) 65%, var(--surface-code));
-    transform: translate(calc(-1 * var(--tip)), calc(var(--height) - 100%));
-    --tip: min(calc(100% - 1rem), calc(var(--anchor) - .65rem));
+  @font-face {
+    font-family: "Agent Pixel";
+    src: url("/fonts/agent-pixel/dialogue.woff2") format("woff2");
+    font-display: swap;
   }
-  [data-speech]::before { content: '$ '; color: var(--speaker); }
+  [data-speech] {
+    --tip: min(calc(100% - 13px), calc(var(--anchor) - 7px));
+    --paper: var(--surface-code);
+    position: absolute;
+    pointer-events: none;
+    width: max-content;
+    white-space: nowrap;
+    left: var(--anchor);
+    top: 0;
+    transform: translate(calc(-1 * var(--tip)), calc(var(--height) - 100%));
+    font: 16px/20px "Agent Pixel", monospace;
+    padding: 2px 6px 3px;
+    background: var(--paper);
+    color: var(--text-primary);
+    box-shadow: 2px 0 var(--paper), -2px 0 var(--paper),
+      4px 0 var(--speaker), -4px 0 var(--speaker),
+      0 2px var(--speaker), 0 -2px var(--speaker);
+  }
   [data-speech]::after {
-    content: ''; position: absolute; left: calc(var(--tip) - .35rem); bottom: -.36rem;
-    width: .65rem; height: .65rem; transform: rotate(45deg);
-    background: inherit; border-right: inherit; border-bottom: inherit;
+    content: '';
+    position: absolute;
+    left: calc(var(--tip) - 4px);
+    bottom: -2px;
+    width: 8px;
+    height: 2px;
+    background: var(--paper);
+    box-shadow: -2px 2px var(--speaker), 2px 2px var(--speaker),
+      0 4px var(--speaker), 0 6px 0 -1px var(--speaker);
   }
   .steps { display: grid; gap: .5rem; padding-block: .75rem 2rem; }
   .step {
@@ -378,9 +398,11 @@ const phases = [
       const { speaker, phase } = drawCompleteSystem(iso, t, systemIdx, systemIdx < 0 ? 0 : 1, still);
       speech.hidden = systemIdx > 0 || iso.k === 1;
       if (speech.hidden) return;
-      const { x, y, command } = submissions[speaker];
-      if (speech.textContent !== command) {
-        speech.textContent = command;
+      const { x, y, lang, lines } = submissions[speaker];
+      const line = lines[Math.floor(t / 16) % lines.length];
+      if (speech.textContent !== line) {
+        speech.lang = lang;
+        speech.textContent = line;
         speech.style.setProperty('--speaker', agents[speaker].color);
       }
       const anchor = iso.ox + (x - y) * COS30 * iso.k;
@@ -389,8 +411,8 @@ const phases = [
       const head = iso.oy + ((top.x + top.y) * SIN30 - 1.8) * iso.k;
       const fade = still ? 1 : Math.min(1, phase * 12, (1 - phase) * 8);
       speech.style.opacity = String(fade);
-      speech.style.setProperty('--anchor', anchor + 'px');
-      speech.style.setProperty('--height', Math.max(36, head - 12 + 5 * (1 - fade)) + 'px');
+      speech.style.setProperty('--anchor', Math.round(anchor) + 'px');
+      speech.style.setProperty('--height', Math.round(Math.max(46, head - 13 + 5 * (1 - fade))) + 'px');
     },
     OVERVIEW_CAMERA,
   );

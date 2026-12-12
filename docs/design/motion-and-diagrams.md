@@ -30,9 +30,9 @@ The diagrams illustrate what happens to a request. Their timings and results are
 
 [isoSystemScene.ts](../../src/lib/isoSystemScene.ts) follows four voxel agents, one scheduler, three nodes and a shared NAS. Give each agent a distinct local gesture while keeping its connection point stable. Represent MCP in the connection copy. The diagram connects agents directly to the scheduler.
 
-The 16-second loop shows overlapping work. Training uses two nodes while tests share the remaining node with a DevPod. The workflow waits for the model and a free node. After the checkpoint reaches storage, the workflow can reuse it. Keep the command bubble, incoming tile, scheduler pulse and blade occupancy on the same clock.
+The 16-second loop shows overlapping work. Training uses two nodes while tests share the remaining node with a DevPod. The workflow waits for the model and a free node. After the checkpoint reaches storage, the workflow can reuse it. Keep the speech bubble, incoming tile, scheduler pulse and blade occupancy on the same clock.
 
-Show one HTML command bubble at a time in the overview and connection step. Match its pointer and border to the speaking agent. Leave enough room above the whole group when a bubble would overlap a neighboring agent on a narrow screen.
+Show one HTML speech bubble at a time in the overview and connection step. Match its pointer and border to the speaking agent. Leave enough room above the whole group when a bubble would overlap a neighboring agent on a narrow screen.
 
 The three steps focus on submission, placement and reuse. Dim unrelated geometry without moving the camera. Keep the left rule neutral during hover and selection. Selecting the active step clears focus. The installation command remains above the diagram. Keep the area below the steps clear of command panels.
 

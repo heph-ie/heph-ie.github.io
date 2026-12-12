@@ -105,13 +105,13 @@ Use normal document scrolling throughout. Keep the headline, install command, ov
 
 Describe the capability in the heading and paragraph. Let the animation and stage list demonstrate one concrete project. For example, Workflow orchestration explains dependencies and parallel steps. The scene ends with an online training checkpoint that Artifacts saves and distributes.
 
-Keep explanatory text in HTML. A single command bubble can follow the speaking agent. Keep the first section's dividers neutral when a step is active. In Scheduling, the selected title and divider both take the accent. In Workloads, use a segmented control and synchronize the current stage with the scene.
+Keep explanatory text in HTML. A single speech bubble can follow the speaking agent. Keep the first section's dividers neutral when a step is active. In Scheduling, the selected title and divider both take the accent. In Workloads, use a segmented control and synchronize the current stage with the scene.
 
 Use native controls with visible focus, accessible names and explicit selection states. Honor both the system motion preference and the command palette’s reduced motion setting. Every scene needs a still frame that explains the relationship between its objects.
 
 ## Review a change
 
 1. Check the complete overview, each selected state and the return to the overview. Keep the title, installation command and diagram clear of one another.
-2. At phone, tablet and desktop widths, trace each route from source to destination. Check that command bubbles, stage names and controls stay inside the viewport.
+2. At phone, tablet and desktop widths, trace each route from source to destination. Check that speech bubbles, stage names and controls stay inside the viewport.
 3. Check the three themes and both motion settings. Verify that a keyboard user can navigate, switch examples and copy the install command.
 4. When changing shared visuals, compare both appearances of the scheduler and the handoff from Workflows to Artifacts. Update the relevant reference alongside the implementation.

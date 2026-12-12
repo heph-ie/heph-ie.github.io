@@ -717,10 +717,10 @@ export function drawArtifactPath(iso: IsoEngine, kind: ArtifactKind, path: Vec3[
 
 // Color identifies the submitting agent. Geometry identifies the workload.
 export const requests = [
-  { kind: 'job', command: 'make test' },
-  { kind: 'devpod', command: 'heph dev create lab' },
-  { kind: 'workflow', command: 'heph workflow submit --manifest checks.yaml' },
-  { kind: 'job', command: 'python train.py' },
+  { kind: 'job', lang: 'zh-Hans', lines: ['我来试试！', '咦？', '跑起来啦！'] },
+  { kind: 'devpod', lang: 'fr', lines: ['Ça marche !', 'Hop là !', 'Coucou !'] },
+  { kind: 'workflow', lang: 'ja', lines: ['よしっ！', 'ふむふむ…', 'できた！'] },
+  { kind: 'job', lang: 'en', lines: ['Here we go!', 'Ooh!', 'One more?'] },
 ] as const;
 
 export function drawRequest(iso: IsoEngine, owner: number, [x, y, z]: Vec3, size: number) {

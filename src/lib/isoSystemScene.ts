@@ -16,8 +16,8 @@ import {
 
 export const OVERVIEW_CAMERA = { cx: -0.24, cy: 0.54, cz: 0.65 };
 
-export const submissions = requests.map(({ command }, i) => ({
-  command,
+export const submissions = requests.map(({ lang, lines }, i) => ({
+  lang, lines,
   x: -5,
   y: 3.15 + (1.5 - i) * 2.05,
 }));
