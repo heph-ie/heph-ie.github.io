@@ -320,11 +320,14 @@ export class IsoEngine {
   // Apply the same focus to every part of a machine, including its lights and cables.
   private focus = 1;
 
-  withFocus(weight: number, draw: () => void) {
+  withFocus<T>(weight: number, draw: () => T): T {
     const previous = this.focus;
     this.focus *= weight;
-    draw();
-    this.focus = previous;
+    try {
+      return draw();
+    } finally {
+      this.focus = previous;
+    }
   }
 
   private put(

@@ -77,17 +77,14 @@ export function drawEvolutionScene(iso: IsoEngine, t: number, stageVal: number):
       });
       allocations.forEach((owners, i) => {
         const server = srvIn(i);
-        const port = outputs[i];
         // Back rows turn first. Shared jobs have separate adjacent tracks.
         owners.forEach((agent, j) => {
-          const offset = ((owners.length - 1) / 2 - j) * 0.23;
+          const { port, offset } = outputs[i][j];
           const turn = port[0] + 0.46 + (allocations.length - 1 - i) * 0.61 + offset;
-          const startY = port[1] + offset;
           const endY = server[1] + offset;
           const path: Vec3[] = [
             port,
-            [port[0], startY, port[2]],
-            [turn, startY, port[2]],
+            [turn, port[1], port[2]],
             [turn, endY, server[2]],
             [server[0], endY, server[2]],
           ];

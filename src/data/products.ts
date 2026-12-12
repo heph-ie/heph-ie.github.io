@@ -21,21 +21,19 @@ export const systemSteps = [
   },
 ] as const;
 
-const dataset = '--bind artifact:me/data@v1:/data:ro';
-const model = '--bind artifact:me/model@v1:/model:ro';
-
-// Each command is an array of shell lines. The demo clock selects a line of commentary.
+// Start fractions share the illustration clock. The last step is the result.
 export const workloads = [
   {
     id: 'devpods',
     name: 'DevPods',
     headline: 'Interactive development',
     detail: 'Sync local changes to a DevPod and build, test and debug your code in the same cluster environment.',
-    commands: [['heph dev create studio', dataset, '--on-idle stop'], ['heph sync studio . --watch']],
-    cues: [
-      [0, 0, 'Mounting data@v1'],
-      [0.17, 1, 'Syncing edits to studio'],
-      [0.81, 1, 'Stopping the idle workspace'],
+    stages: [
+      [0, 'Mount the dataset'],
+      [0.17, 'Sync local edits'],
+      [0.5, 'Review remote feedback'],
+      [0.81, 'Stop the idle workspace'],
+      [0.92, 'Workspace stopped'],
     ],
   },
   {
@@ -43,54 +41,38 @@ export const workloads = [
     name: 'Jobs',
     headline: 'Batch and distributed jobs',
     detail: 'Run batch jobs on a single node or distribute work across multiple nodes. Workers can share datasets and save checkpoints for later runs.',
-    commands: [
-      ['heph artifact create model --type model'],
-      [
-        'heph run --replicas 2 --flavor gpu-1x',
-        dataset,
-        '--bind artifact:me/model@v1:/model:rw',
-        '-- torchrun train.py',
-      ],
-    ],
-    cues: [
-      [0, 0, 'Preparing model@v1'],
-      [0.08, 1, 'Mounting the shared dataset'],
-      [0.24, 1, 'Running distributed training'],
-      [0.64, 1, 'Writing the checkpoint'],
-      [0.88, 1, 'Saved model@v1'],
+    stages: [
+      [0, 'Allocate workers'],
+      [0.08, 'Mount the shared dataset'],
+      [0.24, 'Run distributed training'],
+      [0.64, 'Write the checkpoint'],
+      [0.88, 'Checkpoint saved'],
     ],
   },
   {
     id: 'workflows',
     name: 'Workflows',
     headline: 'Workflow orchestration',
-    detail: 'Define dependencies between tasks and run independent steps in parallel. For example, run multiple trials with different hyperparameters, then compare their results to select the best model.',
-    commands: [['heph workflow submit', '--manifest search.yaml', dataset]],
-    cues: [
-      [0, 0, 'Sharing a dataset across trials'],
-      [0.2, 0, 'Running trials in parallel'],
-      [0.53, 0, 'Waiting for all trials to finish'],
-      [0.66, 0, 'Comparing validation accuracy'],
-      [0.83, 0, 'Selected the model with the highest validation accuracy'],
+    detail: 'Connect tasks in a dependency graph. Independent steps run in parallel, and each downstream task starts when its inputs are ready.',
+    stages: [
+      [0, 'Collect incoming data'],
+      [0.18, 'Preprocess features and validate data in parallel'],
+      [0.46, 'Check inputs before training'],
+      [0.58, 'Update the model with online training'],
+      [0.86, 'model.pth ready'],
     ],
   },
   {
     id: 'artifacts',
     name: 'Artifacts',
     headline: 'Warehouse for artifacts version control',
-    detail: 'Version datasets and models so DevPods, Jobs and Workflows can reuse them. Pin a specific version to keep running tasks on the same inputs when a new version becomes available.',
-    commands: [
-      ['heph artifact save "$BEST_JOB_UID"', '--name model --type model'],
-      ['heph dev create review', model],
-      ['heph run', model, '-- python predict.py'],
-      ['heph artifact save "$NEXT_BEST_JOB_UID"', '--name model --type model'],
-    ],
-    cues: [
-      [0, 0, 'Saving the winning trial as model@v1'],
-      [0.22, 1, 'Mounting model@v1 in the review DevPod'],
-      [0.4, 2, 'Reusing model@v1 for batch predictions'],
-      [0.6, 3, 'Saving the next winner as model@v2'],
-      [0.82, 3, 'Running tasks stay on model@v1'],
+    detail: 'Save model checkpoints as versioned artifacts. A serving job, your coding agent and your laptop can all use the same version.',
+    stages: [
+      [0, 'Save model.pth to shared storage'],
+      [0.22, 'Register model@v1'],
+      [0.32, 'Load model@v1 on the serving node'],
+      [0.54, 'Return the checkpoint to the agent and laptop'],
+      [0.84, 'Model deployed and shared'],
     ],
   },
 ] as const;

@@ -1,83 +1,60 @@
-# Design Tokens Reference
+# Design tokens
 
-Normative CSS custom properties defined in [`src/styles/global.css`](../../src/styles/global.css) and mapped directly from the YAML front matter in [`DESIGN.md`](../../DESIGN.md).
+[Design system](../../DESIGN.md) · [Motion and diagrams](motion-and-diagrams.md) · [Content and architecture](content-and-architecture.md)
 
-## Color Tokens
+Use [global.css](../../src/styles/global.css) for page styles, [UnifiedStage.astro](../../src/components/UnifiedStage.astro) for stage dimensions and [isoHardware.ts](../../src/lib/isoHardware.ts) for Three.js materials. The YAML in DESIGN.md summarizes these values. The site reads the implementation directly.
 
-### Forge Obsidian (Default)
+## Themes
 
-| Token | Value | Role |
-| :--- | :--- | :--- |
-| `--bg-void` | `#09090b` | Page canvas and frameless stage ground |
-| `--bg-panel` | `#111115` | Multi-part containers, modal surface, dark SVG tiles |
-| `--bg-panel-elevated` | `#18181e` | Active segmented control item |
-| `--text-primary` | `#fafafa` | Headings, active labels, primary foreground |
-| `--text-secondary` | `#a1a1aa` | Secondary taglines and body copy (~7.8:1 contrast) |
-| `--text-muted` | `#8b8b96` | Quiet cues and footer metadata (~5.5:1 contrast) |
-| `--border-hairline` | `rgba(255, 255, 255, 0.11)` | Section dividers and structural 1px rules |
-| `--border-strong` | `rgba(255, 255, 255, 0.24)` | Active strokes and dialog boundaries |
-| `--accent` | `#ff5a1f` | Molten Forge Orange signal color |
-| `--accent-hover` | `#ff703d` | Hover illumination |
-| `--accent-soft` | `rgba(255, 90, 31, 0.13)` | Active row and molten plane fill |
-| `--accent-border` | `rgba(255, 90, 31, 0.42)` | Sandbox perimeter and active frame strokes |
-| `--state-ok` | `#34d399` | Warm cache and sealed boundary indicator (diagrams only) |
-| `--state-deny` | `#f87171` | Legacy monolith and blocked breakout indicator (diagrams only) |
+Obsidian is the default. The navbar toggles dark and light. The command palette also offers phosphor. The layout restores the saved `heph-theme` before rendering.
 
-### Phosphor Mode (`html.theme-phosphor`)
+| CSS property | Obsidian | `html.theme-light` | `html.theme-phosphor` |
+| --- | --- | --- | --- |
+| `--bg-void` | #09090B | #F3F1EC | #030A05 |
+| `--bg-panel` | #111115 | #EAE6DE | #07140B |
+| `--bg-panel-elevated` | #18181E | #E0DBD0 | #0D2113 |
+| `--surface-code` | #0C0C10 | #E7E3DA | #06120A |
+| `--text-primary` | #FAFAFA | #141417 | #E6FFED |
+| `--text-secondary` | #A1A1AA | #52525B | #8BC49E |
+| `--text-muted` | #8B8B96 | #71717A | #6EA380 |
+| `--accent` | #FF5A1F | #E84A12 | #3DFF7F |
+| `--accent-hover` | #FF703D | #D13D09 | #6EFFA0 |
+| `--state-ok` | #34D399 | #0D9468 | #34D399 |
+| `--state-deny` | #F87171 | #DC2626 | #F87171 |
 
-Activated exclusively from the `/` command palette (`theme:phosphor`) as a diegetic terminal homage without altering the default Forge identity:
+Use `--border-hairline` for dividers and `--border-strong` for active control edges. Use `--surface-code` for the install strip and speech bubble. Keep the scene background continuous with `--bg-void`. Use `getIsoPalette()` for the hardware palette. Theme changes preserve the four agent colors and their ownership of tasks.
 
-| Token | Value |
-| :--- | :--- |
-| `--bg-void` | `#030a05` |
-| `--bg-panel` | `#07140b` |
-| `--bg-panel-elevated` | `#0d2113` |
-| `--text-primary` | `#e6ffed` |
-| `--text-secondary` | `#8bc49e` |
-| `--text-muted` | `#6ea380` |
-| `--accent` | `#3dff7f` |
+## Typography
 
-## Typography Tokens
+The local variable fonts are Geist and Geist Mono. Use the sans family for prose, navigation and headings. Apply `.font-mono-tech` for commands and technical values with tabular figures. The segmented control sets its own monospace family. The `.t-meta` utility sets size and line height and inherits the family.
 
-Loaded locally from `@fontsource-variable/geist` and `@fontsource-variable/geist-mono`:
+| Utility or role | Size | Weight | Line height | Tracking |
+| --- | --- | --- | --- | --- |
+| `.t-hero` | `clamp(2.75rem, 6.2vw, 5.15rem)` | 500 | 1.01 | -0.042em |
+| Wordmark | `1.25rem` | 600 | 1 | -0.03em |
+| `.t-section` | `clamp(1.75rem, 3.1vw, 2.4rem)` | 500 | 1.12 | -0.03em |
+| `.t-body` | `1.0625rem` | 400 | 1.62 | normal |
+| `.t-meta` | `0.875rem` | 400 | 1.5 | normal |
 
-| Utility / Token | Font Family | Size | Weight | Line Height | Tracking |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `.t-hero` (`--text-hero`) | Geist Variable | `clamp(2.75rem, 6.2vw, 5.15rem)` | `500` | `1.01` | `-0.042em` |
-| `--text-wordmark` | Geist Variable | `1.25rem` | `600` | `1.0` | `-0.03em` |
-| `.t-section` (`--text-section`) | Geist Variable | `clamp(1.75rem, 3.1vw, 2.4rem)` | `500` | `1.12` | `-0.03em` |
-| `.t-body` (`--text-body`) | Geist Variable | `1.0625rem` (`17px`) | `400` | `1.62` | `0` |
-| `.t-meta` (`--text-meta`) | Geist Mono Variable | `0.875rem` (`14px`) | `400` | `1.5` | `0` (`tabular-nums`) |
+Use medium weight for step titles. Keep commands legible at the meta size by wrapping long lines. Use a connected list with pending circles, an accent activity ring and completed checkmarks for workload progress.
 
-## Layout Tokens
+## Layout and scale
 
-| Utility | Value | Role |
-| :--- | :--- | :--- |
-| `.container-shell` | `max-width: min(92vw, 1600px)` + `padding-inline: clamp(1.25rem, 3vw, 3rem)` | Wide-screen page shell used by every act, navbar, and footer |
-| Section band | `py-20 sm:py-28` + `1px` `--border-hairline` | Vertical rhythm between the three acts |
-| Anchor offset | `scroll-margin-top: 4rem` | Fixed-header landing offset |
+| Element | Layout |
+| --- | --- |
+| `.container-shell` | Centered, full width up to `min(94vw, 1920px)`, inline padding `clamp(1.25rem, 3vw, 3.5rem)` |
+| Hero | Full-width canvas behind centered content. Reserve `clamp(13rem, 35vw, min(47svh, 27rem))` below the introduction for the model. |
+| System steps | Stack on phones and use three equal columns from 768px |
+| Scheduling and Workloads | 1px top rule, block padding `clamp(2rem, 4vw, 4rem)`, anchor offset `4rem` |
+| Scheduling figure | `clamp(16rem, 62vw, 24rem)` tall. From 1024px, use 54% width and 26rem height on the left, with 42% for copy on the right. |
+| Workload figure | `clamp(12rem, 46vw, 21rem)` tall. From 1024px, position on the right at 50% width. On smaller screens, place between the description and stage list. |
+| Workload selector | Four options in a row. Below 370px, switch to a two-column grid. |
 
-## Diagram Role Tokens
+The Three.js renderer fits measured bounds to the figure. Scale caps in CSS pixels per scene unit are 68 for System, 51 for Scheduling and 44 for Workloads. The renderer caps pixel density at 2. The hero shader spaces particles at 28 CSS pixels. This spacing is independent of the scene grid.
 
-Interactive data visuals reuse the core palette instead of introducing diagram-only colors:
+## Controls and transitions
 
-| Role | Fill / Stroke | Meaning |
-| :--- | :--- | :--- |
-| `1990s` chassis | `--bg-panel` slabs + `--border-hairline` bay lines | Monolithic single-user server |
-| `2010s` `BUILD` | Faint white fill + strong hairline + dashed stall lines | Heavy waiting build block |
-| `BLOCKED` | `--state-deny-soft` + `--state-deny` | Whole-card lock on unmanaged GPUs |
-| `QUEUED` | `--bg-panel-elevated` + dashed `--accent-border` | Waiting task |
-| `IDLE` | `--bg-panel` + `--border-hairline` | Powered-down capacity |
-| `TRAIN` | `--accent` at full fill | Active training allocation |
-| `WORKSPACE` | `--accent` at `55%` fill opacity | Interactive workspace allocation |
-| `AGENT` | `--accent` at `28%` fill opacity | Agent execution allocation |
-| Promoted / active lineage | `--accent` stroke | Best run, selected path, scanner target |
-| Sealed boundary | `--state-ok` stroke | Vault perimeter and approved results |
-| Rogue probe | `--state-deny` fill | Blocked breakout attempt |
-
-## Motion & Layering Tokens
-
-- **Easing**: `--ease-out: cubic-bezier(0.22, 1, 0.36, 1)`
-- **Durations**: `--dur-fast: 150ms` (hovers, segmented toggles), `--dur-base: 220ms` (header reveal, role cross-fades), `--dur-reveal: 640ms` (scroll reveals), `--dur-draw: 900ms` (SVG path draw-in)
-- **CSS Cascade Rule**: Custom component utilities (`.plate-frame`, `.segmented`, `.segmented-item`, `.ctrl-btn`) MUST remain inside `@layer components` in `src/styles/global.css` so Tailwind v4 responsive utilities (`lg:hidden`, `hidden`, `sm:inline-flex`) always take precedence.
-- **Reduced Motion**: Both `@media (prefers-reduced-motion: reduce)` and `html.reduce-motion` collapse transitions, keyframes, and `motion` interpolations to their final state.
+- Use a 2px accent focus outline with 2px offset. A selected segment uses `--bg-panel-elevated`, primary text and a 1px inset `--border-strong` rule.
+- Keep reusable control classes such as `.segmented` and `.ctrl-btn` inside `@layer components` so responsive utilities retain precedence.
+- Use `--ease-out` with `cubic-bezier(0.23, 1, 0.32, 1)`. The fast and base durations are 150ms and 220ms. The reveal and draw tokens are 640ms and 900ms. Scene playback uses its own clock.
+- Name transition properties explicitly. Respect `prefers-reduced-motion: reduce` and `html.reduce-motion` in CSS and animation code.

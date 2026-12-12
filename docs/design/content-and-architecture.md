@@ -1,64 +1,49 @@
-# Content, Multi-Product Architecture & Deployment
+# Content and page architecture
 
-## Narrative & Editorial Rules
+[Design system](../../DESIGN.md) · [Design tokens](tokens.md) · [Motion and diagrams](motion-and-diagrams.md)
 
-The `heph-ie.github.io` landing page communicates a macro thesis for customers and investors without reading like product documentation or a sales brochure:
+## Editorial direction
 
-1. **Grand narrative first**: Open with the structural shift from human-paced compute to autonomous agent-paced compute; let interactive data visuals prove how Heph solves it.
-2. **Zero redundant micro-copy**: Omit figure numbering (`FIG. 01`), helper instructions (`Click to...`), eyebrow kickers, status HUD bars, and decorative badges.
-3. **No trailing periods on titles or short intros**: Headings (`<h1>`, `<h2>`, `<h3>`), short taglines, and single-line descriptions omit trailing periods. Use periods only inside multi-sentence paragraphs.
-4. **No third-party product names**: Avoid naming external LLM clients, Kubernetes operators, container runtimes, or package managers in landing page copy or diagrams. Keep the language durable and first-party.
-5. **No placeholder sales CTAs**: Omit placeholder demo or pricing CTAs. Let the product craft, CLI snippet, and GitHub presence (`https://github.com/heph-ie`) invite direct engagement.
+Write for cluster users who already work with a coding agent. Introduce Hephaestus as an agent-native cluster scheduler. Explain how the MCP server connects their current project to cluster resources. Cover scientific computing, AI training and software development. Describe capacity in terms of CPUs, memory and GPUs.
 
-## Page Architecture
+Use the first screen for the overall interaction, Scheduling for resource placement and Workloads for individual capabilities. A reader should learn something new at each step.
 
-The single page is assembled in [`src/pages/index.astro`](../../src/pages/index.astro) as three frameless acts plus supporting chrome:
+| Layer | What to write | Example |
+| --- | --- | --- |
+| Heading | A stable product capability | Workflow orchestration |
+| Description | What a user can do across projects | Start each downstream task when its inputs are ready. |
+| Diagram | A concrete example of the capability | Preprocessing and validation run in parallel before online training. |
+| Stage list | Short actions in dependency order | Collect incoming data |
+| Follow-up | How another task can use the result | Share a saved checkpoint with a serving node, a coding agent and a laptop. |
 
-| Anchor | Component | Role |
-| :--- | :--- | :--- |
-| `#top` | `HeroCluster.astro` | Hero claim + auto-evolving four-phase compute treemap |
-| `#loop` | `ResearchLoop.astro` | Living research flywheel from code to GPU runs to saved models and live API |
-| `#suite` | `ProductSuite.astro` | Flagship Hephaestus + 1×4 suite of concrete isometric machines |
+Keep the specific file names and version numbers in the example where they help explain an action. Avoid implying a fixed product limit. Describe Artifacts as versioned datasets and models shared across workloads. Explain that pinning a version keeps a reader on its original inputs.
 
-`Navbar.astro`, `CommandPalette.astro`, and `Footer.astro` share the same three act links from [`src/data/site.ts`](../../src/data/site.ts). The command palette also exposes compute-evolution replay, `theme:phosphor`, and `motion:reduce`. The footer is a single horizontal row: `heph` mark, `© 2026 Heph`, and `GitHub` + `Contact us`.
+Use short headings and taglines without terminal periods. Use normal punctuation for explanatory sentences. Keep product copy free of vendor names, sales prompts, decorative badges, figure numbers, em dashes and redundant instructions. Use the names DevPods, Jobs, Workflows and Artifacts consistently.
 
-## Multi-Product Extensibility
+## Page structure
 
-The site is structured as a multi-product house anchored by **Hephaestus**. Everything rendered in [`src/components/ProductSuite.astro`](../../src/components/ProductSuite.astro) is driven by [`src/data/products.ts`](../../src/data/products.ts):
+[The entry page](../../src/pages/index.astro) assembles the shared [layout](../../src/layouts/Base.astro), navigation, main content, footer and command palette. [UnifiedStage.astro](../../src/components/UnifiedStage.astro) owns all three sections and the Common questions disclosure list.
 
-```ts
-export interface ProductEntry {
-  id: string;
-  name: string;
-  tagline: string;
-  featured: boolean;
-  motif: ProductMotif;
-  installCommand?: string;
-  command?: string;
-  repoUrl?: string;
-}
-```
+| Location | Content and behavior | Edit here |
+| --- | --- | --- |
+| System · `#top` | Hero, copyable install command, full-width scene and three focus buttons | Hero and canvas in UnifiedStage. Use `flagship` and `systemSteps` in [products.ts](../../src/data/products.ts) for the command and step copy. |
+| Scheduling · `#evolution` | Cluster scheduling introduction and three selectable policies | `phases` in UnifiedStage and [isoEvolutionScene.ts](../../src/lib/isoEvolutionScene.ts) |
+| Workloads · `#workloads` | Segmented selector, heading, paragraph, scene, stage list and progress indicators | `workloads` in products.ts, [WorkloadDemo.astro](../../src/components/WorkloadDemo.astro) and [isoWorkloadsScene.ts](../../src/lib/isoWorkloadsScene.ts) |
+| Common questions | Practical questions about connecting an agent, project changes, workspace lifetime and shared data | Native disclosure elements in UnifiedStage |
 
-- Exactly one entry has `featured: true`. Its `installCommand` fills the hero command bar, its `command` is the copyable CLI line for the flagship band, and `repoUrl` renders the repository link.
-- Each product's `command` swaps into the System chapter panel when that chapter is active; a product without one (Serving) hides the bar.
-- Additional entries (`featured: false`) render automatically in the wide 1×4 hairline grid (`grid-cols-1 md:grid-cols-2 xl:grid-cols-4`). The `motif` key selects a concrete isometric scene: `workbench`, `eval`, `sandboxes`, or `serving`.
-- The current registry ships five products: `Hephaestus` (flagship), `Workbench`, `Evaluation`, `Sandboxes`, and `Serving`.
-- Product copy stays in human language: no internal development jargon or dirty-tree flags.
+The [navbar](../../src/components/Navbar.astro) uses [site.ts](../../src/data/site.ts) for section links. The [command palette](../../src/components/CommandPalette.astro) defines its own matching targets. Update both when changing navigation. Open the palette with `/`, `⌘K` or `Ctrl+K`. It supports navigation, scheduling replay, theme cycling and reduced motion.
 
-## GitHub Links & Repository Policy
+The [footer](../../src/components/Footer.astro) groups the hephie wordmark, Product, Workloads and About Us. It lists Artifacts under Product and derives the remaining workload names from the example registry. Use [the Heph GitHub organization](https://github.com/heph-ie) for repository links and [contact@heph.ie](mailto:contact@heph.ie) for email.
 
-All GitHub links across [`Navbar.astro`](../../src/components/Navbar.astro), [`Footer.astro`](../../src/components/Footer.astro), and [`products.ts`](../../src/data/products.ts) point canonically to:
+## Maintaining examples
 
-```text
-https://github.com/heph-ie
-```
+1. Keep each workload's `id`, `name`, `headline`, `detail` and `stages` together in products.ts.
+2. Each stage pairs a start fraction with a short label. Begin at zero, increase monotonically and end with the result. Mark the active row with `aria-current="step"` and completed rows with a check.
+3. Match the scene and its representative still to the same phase. Carry the same checkpoint file from Workflows into Artifacts.
+4. Keep the command bubbles in [isoHardware.ts](../../src/lib/isoHardware.ts) and the copyable install command in the hero. The workload examples use stage lists.
 
-The footer pairs `GitHub` with `Contact us`, both resolving to that canonical repository.
+## Build and publishing
 
-## Build & Deployment Contract (`main` → `gh-pages`)
+[Astro configuration](../../astro.config.mjs) and [CNAME](../../public/CNAME) identify [www.heph.ie](https://www.heph.ie) as the production site. Run `npm run dev` for a preview on `0.0.0.0`. Verify changes with `ASTRO_TELEMETRY_DISABLED=1 npm run build`, which runs Astro checks and a static build.
 
-- **Framework**: Astro 5 (`output: 'static'`, `site: 'https://heph-ie.github.io'`) + Tailwind CSS v4 + `@astrojs/sitemap`.
-- **Source Branch**: `main` contains all source code, design specifications, and GitHub Actions workflows.
-- **Deployment Branch**: `.github/workflows/deploy.yml` runs `npm ci` and `ASTRO_TELEMETRY_DISABLED=1 npm run build` on pull requests and pushes to `main`. On pushes to `main`, the workflow force-publishes `dist/` to the orphan `gh-pages` branch.
-- **Domain**: `https://heph-ie.github.io` with no custom `CNAME`.
-- **Verification Gate**: Every change must pass `ASTRO_TELEMETRY_DISABLED=1 npm run build` (`astro check` + `astro build`) with `0 errors` and `0 warnings` before pushing.
+[Deployment](../../.github/workflows/deploy.yml) uses Node 22 and `npm ci`. Pull requests to main build for verification. Pushes to main and manual workflow runs publish the generated site to the orphan gh-pages branch. Keep generated output out of source changes.

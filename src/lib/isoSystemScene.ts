@@ -81,17 +81,10 @@ export function drawCompleteSystem(iso: IsoEngine, t: number, step: number, focu
 
   iso.withFocus(weight(1), () => {
     lanes.forEach((y, i) => {
-      const port = scheduler.outputs[lanes.length - 1 - i];
       routes[i].forEach((owner, j) => {
-        const shift = j * 0.24;
+        const { port, offset: shift } = scheduler.outputs[lanes.length - 1 - i][j];
         const turn = 0.7 + i * 0.42 + shift;
-        const path: Vec3[] = [
-          port,
-          [port[0], port[1] + shift, 0.04],
-          [turn, port[1] + shift, 0.04],
-          [turn, y + shift, 0.04],
-          [2.18, y + shift, 0.04],
-        ];
+        const path: Vec3[] = [port, [turn, port[1], 0.04], [turn, y + shift, 0.04], [2.18, y + shift, 0.04]];
         const progress = travel(clock, dispatch[owner], 1.2);
         const busy = owner === train ? training : owner === test ? testing : owner === pod ? session : checking;
         const color = agents[owner].color;

@@ -21,44 +21,70 @@ import { workloads } from '../data/products';
   ))}
   <slot />
   {workloads.map((mode, i) => (
-    <div class="example-shell t-meta font-mono-tech mt-6" data-shell={mode.id} hidden={i !== 0}>
-      {mode.commands.map((lines, idx) => (
-        <div class="example-command" data-command aria-current={idx === 0}>
-          <span aria-hidden="true">$</span>
-          <code>{lines.map((line, i) => <span>{i ? ' ' : ''}{line}</span>)}</code>
-          <button type="button" class="copy-trigger press" data-copy={lines.join(' ')}
-            aria-label={'Copy ' + lines[0]}>Copy</button>
-        </div>
+    <ol class="stages mt-6 t-meta" data-stages={mode.id} hidden={i !== 0}>
+      {mode.stages.map(([, label]) => (
+        <li><button type="button" aria-pressed="false"><span class="marker" aria-hidden="true"></span>{label}</button></li>
       ))}
-      <div class="mt-4 text-[var(--text-secondary)]" data-cue># {mode.cues[0][2]}</div>
-    </div>
+    </ol>
   ))}
 </div>
 
 <style>
   @layer components {
-    .example-shell {
-      border-block: 1px solid var(--border-hairline);
-      padding-block: 1.15rem;
-      background: var(--bg-void);
+    .stages li { position: relative; }
+    .stages button {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: baseline;
+      gap: .85rem;
+      padding: .48rem 0;
+      color: var(--text-muted);
+      transition: color var(--dur-base) var(--ease-out);
     }
-    .example-command {
-      display: grid;
-      grid-template-columns: auto 1fr auto;
-      gap: .65rem;
-      align-items: start;
-      color: var(--text-secondary);
+    .stages li:not(:last-child)::after {
+      pointer-events: none;
+      content: '';
+      position: absolute;
+      left: .47rem;
+      top: 1.76rem;
+      bottom: -.52rem;
+      width: 1px;
+      background: var(--border-strong);
     }
-    .example-command + .example-command { margin-top: .85rem; }
-    .example-command code { overflow-wrap: anywhere; word-break: keep-all; }
-    .example-command code span:not(:last-child)::after { content: " \\\a  "; white-space: pre; }
-    .example-command button { color: var(--text-secondary); }
-    .example-command[aria-current="true"] { color: var(--text-primary); }
-    .example-command[aria-current="true"] > span,
-    .example-command button:hover { color: var(--accent); }
+    .marker {
+      flex: none;
+      position: relative;
+      width: .95rem;
+      height: .95rem;
+      align-self: flex-start;
+      margin-top: .18rem;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+    }
+    .stages button[aria-current="step"] { color: var(--text-primary); font-weight: 500; }
+    .stages button[data-done] { color: var(--text-secondary); }
+    .stages button[data-done] .marker { border-color: transparent; }
+    .stages button[data-done] .marker::after {
+      content: '';
+      position: absolute;
+      inset: .06rem .23rem .18rem;
+      transform: rotate(45deg);
+      border: solid var(--state-ok);
+      border-width: 0 2px 2px 0;
+    }
+    .stages button[aria-current="step"]:not([data-done]) .marker {
+      border: 2px solid var(--accent);
+      border-right-color: var(--accent-soft);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      :global(html:not(.reduce-motion)) .stages button[aria-current="step"]:not([data-done]) .marker {
+        animation: stage-spin 1s linear infinite;
+      }
+    }
+    .stages button:is(:hover, [aria-pressed="true"]) { color: var(--accent); }
+    @keyframes stage-spin { to { transform: rotate(360deg); } }
     @media (max-width: 480px) {
-      .example-command code span:not(:last-child)::after { content: none; }
-      .example-command code { word-break: normal; text-wrap: pretty; }
       [data-demo] .segmented { display: flex; justify-content: space-between; }
       [data-demo] .segmented-item { padding-inline: .35rem; flex-grow: 1; }
     }

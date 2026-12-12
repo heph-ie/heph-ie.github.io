@@ -81,7 +81,7 @@ const phases = [
   <div class="band">
     <WorkloadDemo>
       <div class="work-figure">
-        <canvas data-wl role="img" aria-label="DevPods and Jobs share datasets. A workflow compares parallel trials, and other workloads reuse the selected model as a versioned artifact."></canvas>
+        <canvas data-wl role="img" aria-label="A workflow processes and validates incoming data before online training. A saved checkpoint reaches a serving node, a coding agent and a laptop."></canvas>
       </div>
     </WorkloadDemo>
   </div>
@@ -217,31 +217,51 @@ const phases = [
 
   function setupDemo(root: HTMLElement, restart: () => void) {
     const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-example]'));
-    const shells = Array.from(root.querySelectorAll<HTMLElement>('[data-shell]'));
+    const lists = Array.from(root.querySelectorAll<HTMLElement>('[data-stages]'));
     const scenes = Array.from(root.querySelectorAll<HTMLElement>('[data-scene]'));
     let active = 0;
-    let cue = '';
+    let stage = -1;
+    let selected = -1;
+    lists.forEach(list => {
+      list.querySelectorAll('button').forEach((button, index) => {
+        button.addEventListener('click', () => {
+          selected = selected === index ? -1 : index;
+          stage = -1;
+          restart();
+        });
+      });
+    });
     buttons.forEach((btn, idx) => btn.addEventListener('click', () => {
+      selected = -1;
       active = idx;
       buttons.forEach((other, i) => {
         other.setAttribute('aria-pressed', String(i === active));
-        shells[i].hidden = scenes[i].hidden = i !== active;
+        lists[i].hidden = scenes[i].hidden = i !== active;
       });
-      cue = '';
+      stage = -1;
       restart();
     }));
 
     return (iso: IsoEngine, elapsed: number) => {
       const mode = workloads[active];
       const still = { devpods: 0.68, jobs: 0.78, workflows: 0.96, artifacts: 0.92 };
-      const phase = isReduced() ? still[mode.id] : (elapsed / WORKLOAD_CYCLE_SEC) % 1;
-      const [, index, message] = mode.cues.findLast(([start]) => phase >= start)!;
-      if (message !== cue) {
-        cue = message;
-        const shell = shells[active];
-        shell.querySelector('[data-cue]')!.textContent = '# ' + cue;
-        shell.querySelectorAll('[data-command]').forEach((line, i) =>
-          line.setAttribute('aria-current', String(i === index)));
+      let phase = isReduced() ? still[mode.id] : (elapsed / WORKLOAD_CYCLE_SEC) % 1;
+      if (selected >= 0) {
+        const start = mode.stages[selected][0];
+        const end = mode.stages[selected + 1]?.[0] ?? 1;
+        const progress = isReduced() ? .6 : (elapsed / 2.6 + .15) % 1;
+        phase = start + (end - start) * progress;
+      }
+      const index = mode.stages.findLastIndex(([start]) => phase >= start);
+      if (stage !== index) {
+        stage = index;
+        const complete = index === mode.stages.length - 1;
+        lists[active].querySelectorAll('button').forEach((row, i) => {
+          row.toggleAttribute('data-done', complete || i < index);
+          row.setAttribute('aria-pressed', String(selected === i));
+          if (i === index) row.setAttribute('aria-current', 'step');
+          else row.removeAttribute('aria-current');
+        });
       }
       drawWorkModeScene(iso, phase * WORKLOAD_CYCLE_SEC, mode.id);
     };

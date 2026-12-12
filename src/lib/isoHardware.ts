@@ -784,25 +784,19 @@ export function drawScheduler(
   }
   iso.prism(center - 0.105, y - 0.078, 0.62, 0.21, 0.156, 0.015, { color: hot });
   if (pulse > 0) iso.glowDot3D([center, y, 0.64], 1 + 1.5 * pulse, hot, { halo: true, alpha: pulse });
-  const outputs = routes.map((owners, i): Vec3 => {
+  const outputs = routes.map((owners, i) => {
     const row = y + 0.9 - (1.8 * i) / (routes.length - 1);
     const edge = x + 1.3;
-    owners.forEach((owner, j) => {
-      const width = 0.36 / owners.length;
+    return owners.map((owner, j) => {
+      const offset = ((owners.length - 1) / 2 - j) * 0.22;
+      const line = row + offset;
       const color = agents[owner].color;
-      iso.prism(x + 0.91, row - 0.18 + j * width, 0.62, 0.31, width, 0.095, { color });
-      const line = row + 0.18 - (j + 0.5) * width;
-      iso.flowLine(
-        [
-          [x + 1.21, line, 0.66],
-          [edge, line, 0.66],
-          [edge, line, 0.04],
-          [edge, row, 0.04],
-        ],
-        { color, lw: 1.7 },
-      );
+      const width = owners.length === 1 ? 0.36 : 0.22;
+      iso.prism(x + 0.91, line - width / 2, 0.62, 0.31, width, 0.095, { color });
+      const port: Vec3 = [edge, line, 0.04];
+      iso.flowLine([[x + 1.21, line, 0.66], [edge, line, 0.66], port], { color, lw: 1.7 });
+      return { port, offset };
     });
-    return [edge, row, 0.04];
   });
   return { input: [x - 1.3, y, 0.04] as Vec3, outputs };
 }

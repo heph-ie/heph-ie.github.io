@@ -1,7 +1,7 @@
 ---
 name: Heph Forge Design System
-version: "1.0.0"
-domain: "heph.ie"
+version: "2.0.0"
+domain: "www.heph.ie"
 colors:
   primary: "#FF5A1F"
   primary-hover: "#FF703D"
@@ -17,6 +17,9 @@ colors:
   hairline-strong: "rgba(255, 255, 255, 0.24)"
   state-ok: "#34D399"
   state-deny: "#F87171"
+  surface-code: "#0C0C10"
+  light-background: "#F3F1EC"
+  light-primary: "#E84A12"
   phosphor-background: "#030A05"
   phosphor-primary: "#3DFF7F"
 typography:
@@ -43,16 +46,20 @@ typography:
     fontWeight: 400
     lineHeight: 1.62
   meta:
-    fontFamily: "Geist Mono Variable"
+    fontFamily: "Geist Variable"
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.5
+  code:
+    fontFamily: "Geist Mono Variable"
+    fontSize: "0.875rem"
+    lineHeight: 1.5
     fontVariantNumeric: "tabular-nums"
 spacing:
-  gutter: "clamp(1.25rem, 3vw, 3rem)"
-  container-max: "min(92vw, 1600px)"
-  section-y: "clamp(5rem, 8vw, 7rem)"
-  grid-dot: "24px"
+  gutter: "clamp(1.25rem, 3vw, 3.5rem)"
+  container-max: "min(94vw, 1920px)"
+  section-y: "clamp(2rem, 4vw, 4rem)"
+  hero-particle-pitch: "28px"
 rounded:
   none: "0px"
   mark: "26px"
@@ -66,83 +73,45 @@ motion:
 
 # Heph Forge Design System
 
-Normative design specification for **heph.ie** and its flagship compute platform **Hephaestus**, structured according to the `google-labs-code/design.md` standard. Companion deep dives live in [`docs/design/tokens.md`](./docs/design/tokens.md), [`docs/design/motion-and-diagrams.md`](./docs/design/motion-and-diagrams.md), and [`docs/design/content-and-architecture.md`](./docs/design/content-and-architecture.md).
+[Heph](https://www.heph.ie) introduces Hephaestus, an agent-native cluster scheduler. The page should make one sequence easy to follow. A coding agent submits work, the scheduler finds capacity, and other tasks reuse the results.
 
-## Overview
+| Design decision | Reference |
+| --- | --- |
+| Theme, typography, spacing and responsive dimensions | [Design tokens](docs/design/tokens.md) |
+| Hardware, task symbols, data flow and animation | [Motion and diagrams](docs/design/motion-and-diagrams.md) |
+| Page structure, writing and maintaining examples | [Content and architecture](docs/design/content-and-architecture.md) |
 
-Heph (`heph.ie`) embodies an industrial, obsidian-dark aesthetic named for the forge: **let interactive visual artifacts, generous dark negative space, and crisp architectural typography carry the entire story**. Instead of writing dense documentation walls or stacking marketing cards, every section stages a live data-driven graphic or tactile machine whose behavior explains itself through direct hover, click, and scroll interactions.
+## What each section explains
 
-Core design principles:
-- **Visual-first grand narrative**: Large-scale scientific data graphics and living silicon diagrams carry the thesis; headings stay short and unadorned without trailing periods.
-- **Frameless solo graphics**: When a section contains a single graphic or canvas, it floats directly in dark void space with zero outer box border or decorative corner brackets.
-- **Internalized motion**: Avoid clusters of control buttons; bind animations directly to pointer movement, clicks on diagram elements, and scroll entry (`IntersectionObserver`).
-- **Brand sovereignty**: Speak in timeless, first-party concepts (`Agent`, `Diff`, `Silicon`, `Sandbox`, `Vault`, `Forge`, `Hephaestus`) without cluttering the narrative with third-party vendor or operator names.
-- **Real data geometry**: Every diagram is computed from a real model (treemap allocation, ablation curves, directed flow) with mature libraries rather than decorative guesswork.
+Keep **The forge for autonomous intelligence** as the opening headline. The introduction names the product and explains how people can use their own coding agents for scientific computing, AI training and software development.
 
-## Colors
+| Section | Question | Visual answer | Interaction |
+| --- | --- | --- | --- |
+| System · `#top` | How does my project reach the cluster? | Follow a request from a voxel agent through one Heph scheduler to compute and storage. | Select a step to focus its path. Select it again for the overview. |
+| Scheduling · `#evolution` | How does placement affect available capacity? | Compare the same pool under Dedicated, Contended and Scheduled allocation. | Select one policy at a time. |
+| Workloads · `#workloads` | What can I run and reuse? | Show interactive editing, distributed jobs, task dependencies and versioned outputs. | Choose DevPods, Jobs, Workflows or Artifacts to replay an example. |
 
-The entire page operates on a single uninterrupted obsidian palette anchored by one high-energy molten orange signal color (`#FF5A1F`).
+Use normal document scrolling throughout. Keep the headline, install command, overview and three step controls together. Let the reader choose when to change focus. Keep all sections accessible by anchor link.
 
-- **Background (`#09090B`)**: Universal void ground across all sections, including every frameless diagram, preserving atmospheric continuity from top to footer.
-- **Surface (`#111115`) & Elevated (`#18181E`)**: Used strictly for multi-part product containers, active segmented controls, and dark diagram tiles.
-- **Primary Signal (`#FF5A1F`)**: Reserved exclusively for active compute states, molten diff sparks, promoted runs, illuminated lineage paths, the central bar of the `H` brand mark, and focused interactive borders. Never used as decorative background wash across prose.
-- **On-Surface Ink (`#FAFAFA` / `#A1A1AA` / `#8B8B96`)**: All primary and secondary text steps exceed WCAG AA (`4.5:1`) contrast on `#09090B`.
-- **Semantic Diagram States (`#34D399` / `#F87171`)**: Confined strictly to live execution semantics inside diagrams (warm cache / sealed boundary vs blocked breakout / heavy legacy image).
-- **Phosphor Easter Egg (`.theme-phosphor`)**: Optional terminal-green theme (`#030A05` ground + `#3DFF7F` accent) toggled solely through the hidden `/` command palette.
+## Visual language
 
-Detailed token mappings and CSS custom properties are documented in [`docs/design/tokens.md`](./docs/design/tokens.md).
+- **Page surfaces** use an uninterrupted obsidian background, Geist typography, square controls and thin separators. Use the same hierarchy in light and phosphor themes. Keep standalone diagrams frameless.
+- **Depth** comes from physical Three.js geometry, bevels, recessed details, directional light and soft contact shadows. Keep the surrounding interface flat. Reserve rounded tiles for the brand mark.
+- **Identity** comes from the split H. On the scheduler, align a small, shallow metal inlay with the top face. Its accent crossbar lights during dispatch. Reuse this model in both System and Scheduled.
+- **Meaning** travels with the object. Agent color shows ownership, a flat task tile shows workload type, and occupied blades show placement. Dashed paths and moving objects show transfer. Use shared endpoints, right-angle turns and no arrowheads.
+- **Hierarchy** keeps the background quieter than the subject. Extend the isometric grid and particles behind the hero title and introduction, with reduced contrast under the copy. Keep the agents, task queue and storage readable at a glance.
 
-## Typography
+## Content and interaction
 
-Two local variable font families (`Geist Variable` and `Geist Mono Variable`, bundled via `@fontsource-variable` for zero network latency or flash) with strict scale discipline:
+Describe the capability in the heading and paragraph. Let the animation and stage list demonstrate one concrete project. For example, Workflow orchestration explains dependencies and parallel steps. The scene ends with an online training checkpoint that Artifacts saves and distributes.
 
-- **Hero Display (`--text-hero`) & Brand Wordmark (`--text-wordmark`)**: Exempt from the body scale so the opening headline (`clamp(2.75rem, 6.2vw, 5.15rem)`, weight `500`, tracking `-0.042em`) commands full architectural presence above the living GPU cluster.
-- **Strict 3-Size Body Scale**: Below the hero, all content locks to exactly three steps:
-  1. **Section Heading (`--text-section`)**: `clamp(1.75rem, 3.1vw, 2.4rem)`, weight `500`, line-height `1.12`, tracking `-0.03em`.
-  2. **Body (`--text-body`)**: `1.0625rem` (`17px`), line-height `1.62`.
-  3. **Meta & Technical Mono (`--text-meta`)**: `0.875rem` (`14px`), `Geist Mono Variable` with `font-variant-numeric: tabular-nums`.
-- **Zero `< 13px` UI Copy**: Never place micro-labels below `14px` in interactive UI chrome; inside crisp vector diagrams, minimal 1–2 word mono labels (`10–11px` SVG user units) are permitted only where spatially integrated into geometric planes.
-- **Punctuation Discipline**: Never place trailing periods on headings, short taglines, or single-line introductions. Reserve periods strictly for genuine multi-sentence paragraphs.
+Keep explanatory text in HTML. A single command bubble can follow the speaking agent. Keep the first section's dividers neutral when a step is active. In Scheduling, the selected title and divider both take the accent. In Workloads, use a segmented control and synchronize the current stage with the scene.
 
-## Layout
+Use native controls with visible focus, accessible names and explicit selection states. Honor both the system motion preference and the command palette’s reduced motion setting. Every scene needs a still frame that explains the relationship between its objects.
 
-- **Container**: Centered `max-width: min(92vw, 1600px)` (`.container-shell`) with fluid horizontal gutters `clamp(1.25rem, 3vw, 3rem)`.
-- **Three-Act Architecture**: The page is a clean three-act narrative: `#top` (compute evolution hero), `#loop` (living research flywheel), and `#suite` (the product house). No intermediate acts.
-- **Vertical Rhythm**: Generous `py-20 sm:py-28` section bands separated by crisp `1px` hairlines (`--border-hairline`) and `scroll-margin-top: 4rem` for clean fixed-header anchor landings.
-- **Hero Spatial Model**: Non-split centered monumental headline + single tagline bleeding from `y = 0` under a subtle radial forge illumination (`.hero-atmosphere`), flowing directly into a full-width frameless compute-evolution treemap with a quiet 4-phase segmented control.
-- **Responsive Breakpoints**: Desktop navigation activates at `lg` (`1024px`) so intermediate tablet widths never crowd links; all interactive SVGs compute their layout in responsive pixel space with zero rigid `min-width` clipping.
+## Review a change
 
-## Elevation & Depth
-
-Heph communicates depth through **layered SVG geometry and hairline contrast** rather than drop shadows or frosted glass blur:
-
-- **Data Layer Depth**: Active treemap slices, illuminated lineage paths, and promoted curves are separated by fill opacity, stroke weight, and molten `#FF5A1F` signal rather than extruded bevels. Inactive geometry recedes to `--border-hairline` and `--text-muted`.
-- **Surface Separation**: The fixed header remains borderless and transparent at `y = 0`, transitioning to a near-opaque dark veil (`rgba(9, 9, 11, 0.96)` + `1px` bottom hairline) once scrolled past `18px`.
-- **Zero Card-in-Card Nesting**: Never nest bordered boxes inside bordered boxes. Group related items with `1px` dividers and whitespace.
-
-## Shapes
-
-- **Razor-Sharp Geometry (`0px` Radius)**: Diagrams, segmented controls, command bars, modals, and product frames use crisp `0px` square corners to project precision engineering.
-- **Data Geometry**: Shared visual family comes from proportional treemap rectangles, monotone convergence curves, and horizontally linked cubic Bezier flows. Every diagram is computed in responsive pixel space (`viewBox` matches rendered width) so labels stay crisp at any breakpoint.
-- **Concrete Hardware Imagery**: Diagrams draw recognizable machines (laptop lids and key decks, multi-U server racks, GPU cards, vault doors, barrier planes) from composed prisms and face-level detail primitives rather than empty boxes.
-- **Brand Mark Exception**: Only the standalone geometric `H` app icon tile uses rounded outer corners (`rx="26"` on `128×128` viewBox) to match the Hephaestus product icon.
-
-## Components
-
-- **Navbar (`Navbar.astro`)**: Borderless single-line navigation (`heph` mark + 3 section links + `GitHub ↗` + quiet `/` command trigger). No boxed buttons on desktop.
-- **Segmented Control (`.segmented`)**: The sole chrome control permitted inside visual stages (the Hero's `1990s | 2010s | Unmanaged | With Heph` compute-evolution tabs). Sharp `0px` frame, active item differentiated via `#18181E` fill and inset strong hairline.
-- **Interactive Diagrams**: Self-explanatory, frameless visual stages (`HeroCluster`, `ResearchLoop`) built with `d3-hierarchy`, `d3-scale`, `d3-shape`, and `motion`, detailed in [`docs/design/motion-and-diagrams.md`](./docs/design/motion-and-diagrams.md).
-- **Product Suite (`ProductSuite.astro`)**: Multi-product grid driven declaratively by `src/data/products.ts`; the flagship `Hephaestus` spans a 5/7 text-plus-machine row with copyable CLI snippet and GitHub link; four suite products (`Workbench`, `Evaluation`, `Sandboxes`, `Serving`) sit below in a wide 1×4 hairline grid, each with a concrete animated isometric machine.
-- **Footer (`Footer.astro`)**: One crisp horizontal row inside `.container-shell`: `heph` mark on the left, `© 2026 Heph` centered, and `GitHub` + `Contact us` on the right.
-- **Command Palette (`CommandPalette.astro`)**: Keyboard-first dialog (`/` or `⌘K`) enabling 3-act navigation, compute-evolution replay, `theme:phosphor` toggle, and `motion:reduce` toggle.
-
-## Do's and Don'ts
-
-- **Do** let solo diagrams float frameless in `#09090B` obsidian space.
-- **Do** internalize interactive motion into natural pointer hover, direct clicks on SVG elements, and `IntersectionObserver` scroll triggers.
-- **Do** use explicit CSS transition properties (`transform`, `opacity`, `fill`, `stroke`, `background-color`, `border-color`) and honor both `@media (prefers-reduced-motion: reduce)` and the manual `html.reduce-motion` toggle everywhere.
-- **Do** keep all repository links pointing to `https://github.com/heph-ie` and register new Heph tools in `src/data/products.ts`.
-- **Don't** wrap a single-diagram section inside a bordered box or add `FIG. 01` headers, HUD status strips, or helper captions.
-- **Don't** add sales CTAs, decorative pill badges, eyebrow kickers, em dashes, or trailing periods on titles and taglines.
-- **Don't** introduce light-background sections or third-party product or vendor names into the landing page narrative.
-- **Don't** fabricate arbitrary telemetry numbers or use broad all-property transitions.
+1. Check the complete overview, each selected state and the return to the overview. Keep the title, installation command and diagram clear of one another.
+2. At phone, tablet and desktop widths, trace each route from source to destination. Check that command bubbles, stage names and controls stay inside the viewport.
+3. Check the three themes and both motion settings. Verify that a keyboard user can navigate, switch examples and copy the install command.
+4. When changing shared visuals, compare both appearances of the scheduler and the handoff from Workflows to Artifacts. Update the relevant reference alongside the implementation.
