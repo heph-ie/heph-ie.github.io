@@ -1,11 +1,7 @@
 ---
-const productItems = ['heph-cli', 'heph server', 'heph work'];
-const workloadItems = [
-  'AI Training',
-  'Scientific Computing',
-  'Software Engineering',
-  'BYOA & Agentic IaC',
-];
+import { workloads } from '../data/products';
+const productItems = ['CLI', 'MCP server', 'Web console', 'Artifacts'];
+const workloadItems = workloads.filter((mode) => mode.id !== 'artifacts').map((mode) => mode.name);
 ---
 
 <footer class="parallax-footer border-t border-[var(--border-hairline)] bg-[var(--bg-void)]">

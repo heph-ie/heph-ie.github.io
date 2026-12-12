@@ -1,638 +1,254 @@
+import { workloads } from '../data/products';
 import { IsoEngine, rgba, smooth, type Vec3 } from './isoEngine';
 import {
   clamp01,
   drawGpuServer,
   drawLaptop,
-  drawModelRack,
+  drawArtifact,
+  drawArtifactStore,
+  drawArtifactPath,
   drawOpticalRail,
   getIsoPalette,
-  lerp,
+  samplePath3D,
   travel,
 } from './isoHardware';
 
-export type WorkMode = 'ai' | 'science' | 'software';
-export const WORKLOAD_MODES: WorkMode[] = ['ai', 'science', 'software'];
-export const WORKLOAD_CYCLE_SEC = 7.8;
+export const WORKLOAD_MODES = workloads.map((entry) => entry.id);
+export type WorkMode = (typeof WORKLOAD_MODES)[number];
+export const WORKLOAD_CYCLE_SEC = 8;
+export const WORKLOAD_CAMERA = { cx: 0, cy: 0, cz: 0.55, zoom: 1 };
 
-export interface CycleVariance {
-  bestNode: number;
-  retryBranch: number;
-  threadSkew: number[][];
+function terminal(iso: IsoEngine, x: number, y: number, s: number, power: number, edits: number) {
+  const pal = getIsoPalette();
+  // An editor and a foreground shell share a low compute base.
+  iso.prism(x - 1.24 * s, y - 0.82 * s, 0, 2.48 * s, 1.64 * s, 0.24 * s, pal.chassisDark);
+  iso.prism(x - 1.22 * s, y - 0.8 * s, 0.24 * s, 2.44 * s, 1.6 * s, 0.06 * s, pal.laptopDeck);
+  const editor = (u: number, v: number): Vec3 => [x + u * s, y - 0.28 * s, v * s];
+  const shell = (u: number, v: number): Vec3 => [x + u * s, y + 0.44 * s, v * s];
+  iso.display(editor(-1.26, 0.4), editor(1.26, 0.4), editor(-1.26, 2.09), 0.13 * s, {
+    fill: pal.screenFill,
+    stroke: pal.ink(0.55),
+    lw: 1.35,
+  });
+  iso.display(shell(0.04, 0.35), shell(1.55, 0.35), shell(0.04, 1.18), 0.1 * s, {
+    fill: pal.lidTop,
+    stroke: pal.green(0.24 + power * 0.66),
+    lw: 1.4,
+  });
+  if (power < 0.1) return;
+  for (let i = 0; i < 3; i++) {
+    iso.glowDot3D(editor(-1.05 + i * 0.18, 1.9), 1.45, i ? pal.cyan(power * 0.65) : rgba(pal.accent, power));
+    const z = 1.53 - i * 0.29;
+    const indent = i === 1 ? -0.78 : -1.04;
+    iso.polyLine3D([editor(indent, z), editor(indent + 0.28, z)], { color: pal.cyan(power), lw: 2.3 });
+    iso.polyLine3D([editor(indent + 0.39, z), editor([0.94, 0.48, 0.15][i], z)], {
+      color: i < edits ? rgba(pal.accent, power) : pal.cyan(0.45 * power),
+      lw: 2.5,
+    });
+  }
+  const prompt = { color: pal.green(power), lw: 2.6 };
+  iso.polyLine3D([shell(0.29, 0.97), shell(0.56, 0.76), shell(0.29, 0.55)], prompt);
+  iso.polyLine3D([shell(0.67, 0.55), shell(1.04, 0.55)], prompt);
 }
 
-export const makeCycleVariance = (): CycleVariance => ({
-  bestNode: Math.floor(Math.random() * 4),
-  retryBranch: Math.random() < 0.22 ? -1 : Math.floor(Math.random() * 4),
-  threadSkew: [0, 1, 2, 3].map(() =>
-    [0, 1, 2, 3].map(() => 0.84 + Math.random() * 0.32),
-  ),
-});
-
-export const WORKLOAD_CAMERA = { cx: 2.6, cy: -1.1, cz: 0.65, zoom: 1.0 };
-
-export function drawWorkModeScene(
-  iso: IsoEngine,
-  t: number,
-  mode: WorkMode,
-  cycleCount: number,
-  variance: CycleVariance,
-): void {
+function drawSync(iso: IsoEngine, t: number, u: number) {
   const pal = getIsoPalette();
-  const bestNode = variance.bestNode;
-  const retryBranch = variance.retryBranch;
-  const accent = pal.accent;
-  const u = (t % WORKLOAD_CYCLE_SEC) / WORKLOAD_CYCLE_SEC;
-
-  const lapOx = -0.8;
-  const lapOy = 1.55;
-
-  const srvX = 2.0;
-  const srvW = 1.28;
-  const srvD = 0.96;
-  const srvH = 1.3;
-  const serverYs = [1.45, -0.45, -2.35, -4.25];
-
-  const rackOx = 5.45;
-  const rackOy = -1.95;
-  const rackW = 1.32;
-  const rackD = 1.02;
-
-  const apiOx = 5.45;
-  const apiOy = -4.25;
-  const apiW = 0.96;
-  const apiD = 0.88;
-
-  const dispatchP = travel(u, 0.02, 0.16);
-  const runU = clamp01((u - 0.16) / 0.52);
-  const settled = smooth((u - 0.68) / 0.09);
-  const promoteP = travel(u, 0.72, 0.16);
-  const serveP = travel(u, 0.84, 0.12);
-  const returnP = travel(u, 0.86, 0.13);
-  const version = (cycleCount % 3) + (u >= 0.85 ? 2 : 1);
-
-  const lapAct = dispatchP >= 0 ? 1 : returnP >= 0 ? 0.85 : 0.45;
-  const lapApproved = mode === 'software' && returnP >= 0 ? Math.sin(Math.PI * returnP) : 0;
-  drawLaptop(iso, lapOx, lapOy, t, accent, {
-    scale: 0.58,
-    activity: lapAct,
-    approved: lapApproved,
+  const power = 1 - smooth(clamp01((u - 0.81) / 0.1));
+  const beat = clamp01((u - 0.17) / 0.64) * 3;
+  const phase = beat % 1;
+  const laptop = drawLaptop(iso, -4.25, 1.55, t, pal.accent, {
+    scale: 1.85,
+    activity: power,
+    approved: phase > 0.83 ? 1 : 0,
   });
-
-  // Mode 1 (AI Training): gang-scheduled dashed floor bracket around all 4 servers
-  if (mode === 'ai') {
-    const gx0 = srvX - 0.3;
-    const gx1 = srvX + srvW + 0.3;
-    const gy0 = serverYs[3]! - 0.3;
-    const gy1 = serverYs[0]! + srvD + 0.3;
-    iso.polyLine3D(
-      [
-        [gx0, gy0, 0.02],
-        [gx1, gy0, 0.02],
-        [gx1, gy1, 0.02],
-        [gx0, gy1, 0.02],
-        [gx0, gy0, 0.02],
-      ],
-      { color: rgba(accent, 0.36), lw: 1, dash: [5, 4] },
-    );
-  }
-
-  const ddpStepPhase = (runU * 2) % 1;
-  const ddpComputeBeat =
-    mode === 'ai' && runU > 0 && runU < 1
-      ? smooth(Math.sin(clamp01(ddpStepPhase / 0.48) * Math.PI))
-      : 0;
-  const ddpRingBeat =
-    mode === 'ai' && runU > 0 && runU < 1
-      ? smooth(Math.sin(clamp01((ddpStepPhase - 0.42) / 0.55) * Math.PI))
-      : 0;
-
-  serverYs.forEach((sy, i) => {
-    let bladeLevels: number[];
-    let dim = 0;
-    let ledColor: ((lvl: number) => string) | undefined;
-
-    if (mode === 'ai') {
-      const syncLvl =
-        runU > 0 && runU < 1
-          ? Math.max(0.28, ddpComputeBeat * 0.95 + ddpRingBeat * 0.38)
-          : settled > 0.1
-            ? 0.45 * (1 - settled * 0.4)
-            : 0.12;
-      bladeLevels = [0, 1, 2, 3].map((b) =>
-        clamp01(syncLvl * (0.86 + 0.14 * Math.sin(t * 3 + b))),
-      );
-    } else if (mode === 'science') {
-      const localU = clamp01((runU - i * 0.04) / 0.84);
-      const running = localU > 0 && localU < 1;
-      const isWinner = i === bestNode;
-      if (settled > 0.05) {
-        dim = isWinner ? 0 : settled * 0.55;
-        bladeLevels = isWinner
-          ? [0.92, 0.88, 0.95, 0.85]
-          : [0.15, 0.1, 0.12, 0.08].map((v) => v * (1 - settled * 0.7));
-      } else {
-        bladeLevels = [0, 1, 2, 3].map((b) =>
-          running ? 0.38 + 0.55 * Math.abs(Math.sin(t * 2.4 + i * 1.3 + b * 0.9)) : 0.08,
-        );
-      }
-    } else {
-      const localU = clamp01((runU - i * 0.05) / 0.78);
-      const isRetryBranch = i === retryBranch;
-      const inFault = isRetryBranch && localU > 0.42 && localU < 0.66;
-      const passed = localU >= 0.86 || settled > 0.2;
-      const active = localU > 0.02;
-
-      const fenceCol = inFault
-        ? pal.red(0.85)
-        : passed
-          ? pal.green(0.75)
-          : active
-            ? rgba(accent, 0.65)
-            : pal.ink(0.2);
-
-      iso.fence(
-        srvX - 0.18,
-        sy - 0.18,
-        0,
-        srvW + 0.36,
-        srvD + 0.36,
-        0.62,
-        fenceCol,
-        inFault ? 0.9 : 0.7,
-      );
-
-      if (inFault) ledColor = (lvl) => pal.red(0.45 + lvl * 0.55);
-      else if (passed) ledColor = (lvl) => pal.green(0.45 + lvl * 0.55);
-
-      bladeLevels = [0, 1, 2, 3].map((b) =>
-        passed
-          ? 0.82
-          : active
-            ? 0.3 + 0.6 * Math.abs(Math.sin(t * 3.1 + i * 1.7 + b))
-            : 0.06,
-      );
-    }
-
-    drawGpuServer(iso, srvX, sy, accent, {
-      w: srvW,
-      d: srvD,
-      h: srvH,
-      blades: 4,
-      bladeLevels,
-      ledColor,
-      dim,
-    });
-
-    // Mode 2 (Scientific Computing): OpenMP Fork-Join parallel thread card
-    if (mode === 'science') {
-      const localU = clamp01((runU - i * 0.03) / 0.84);
-      const isWinner = i === bestNode;
-      const cardZ0 = 1.54;
-      const cardH = 0.72;
-      const cardY = sy + srvD;
-      const cx0 = srvX + 0.02;
-      const cx1 = srvX + srvW - 0.02;
-      const cardDepth = srvX + srvW * 0.5 + cardY + (cardZ0 + cardH * 0.5) * 1.5;
-
-      iso.polyLine3D(
-        [
-          [srvX + srvW * 0.5, cardY, srvH],
-          [srvX + srvW * 0.5, cardY, cardZ0],
-        ],
-        { color: pal.ink(0.22), lw: 0.8, depth: cardDepth - 0.02 },
-      );
-
-      const barrierHit = localU > 0.82;
-      const borderAlpha = isWinner && settled > 0.25 ? 0.45 + settled * 0.5 : 0.24;
-      iso.quad3D(
-        [
-          [cx0, cardY, cardZ0],
-          [cx1, cardY, cardZ0],
-          [cx1, cardY, cardZ0 + cardH],
-          [cx0, cardY, cardZ0 + cardH],
-        ],
-        {
-          fill: isWinner && settled > 0.35 ? rgba(accent, 0.13) : pal.panelRecess,
-          stroke: isWinner && settled > 0.25 ? rgba(accent, borderAlpha) : pal.ink(0.24),
-          lw: isWinner && settled > 0.35 ? 1.15 : 0.85,
-          alpha: isWinner ? 1 : 1 - settled * 0.45,
-        },
-        cardDepth,
-      );
-
-      const xMaster0 = cx0 + 0.08;
-      const xFork = lerp(cx0, cx1, 0.2);
-      const xJoin = lerp(cx0, cx1, 0.8);
-      const xMaster1 = cx1 - 0.08;
-      const zMid = cardZ0 + cardH * 0.5;
-      const threadZs = [0.16, 0.39, 0.61, 0.84].map((f) => cardZ0 + cardH * f);
-      const cardAlpha = isWinner ? 1 : 1 - settled * 0.45;
-
-      iso.polyLine3D(
-        [
-          [xMaster0, cardY + 0.008, zMid],
-          [xFork, cardY + 0.008, zMid],
-        ],
-        {
-          color: localU > 0.02 ? rgba(accent, 0.85) : pal.ink(0.28),
-          lw: 1.4,
-          alpha: cardAlpha,
-          depth: cardDepth + 0.012,
-        },
-      );
-
-      const nodeSkews = variance.threadSkew[i] ?? [1, 1, 1, 1];
-      let allArrived = true;
-      threadZs.forEach((tz, ti) => {
-        const skew = nodeSkews[ti] ?? 1;
-        const tProg = clamp01(((localU - 0.05) * skew) / 0.72);
-        if (tProg < 0.99) allArrived = false;
-        iso.polyLine3D(
-          [
-            [xFork, cardY + 0.006, tz],
-            [xJoin, cardY + 0.006, tz],
-          ],
-          { color: pal.ink(0.16), lw: 0.9, alpha: cardAlpha, depth: cardDepth + 0.01 },
-        );
-        if (tProg > 0.02) {
-          const tx = lerp(xFork, xJoin, tProg);
-          iso.polyLine3D(
-            [
-              [xFork, cardY + 0.009, zMid],
-              [xFork, cardY + 0.009, tz],
-              [tx, cardY + 0.009, tz],
-            ],
-            {
-              color: isWinner ? rgba(accent, 0.95) : pal.green(0.85),
-              lw: isWinner ? 1.5 : 1.25,
-              alpha: cardAlpha,
-              depth: cardDepth + 0.015,
-            },
-          );
-          iso.glowDot3D(
-            [tx, cardY + 0.01, tz],
-            1.4,
-            isWinner ? rgba(accent, 1) : pal.green(0.95),
-            { halo: isWinner && tProg > 0.95, alpha: cardAlpha, depth: cardDepth + 0.02 },
-          );
-        }
-      });
-
-      const barrierOpen = allArrived && barrierHit;
-      iso.polyLine3D(
-        [
-          [xJoin, cardY + 0.009, threadZs[0]!],
-          [xJoin, cardY + 0.009, threadZs[3]!],
-        ],
-        {
-          color: barrierOpen ? rgba(accent, 0.95) : pal.ink(0.24),
-          lw: barrierOpen ? 1.5 : 0.9,
-          alpha: cardAlpha,
-          depth: cardDepth + 0.016,
-        },
-      );
-      if (barrierOpen) {
-        iso.polyLine3D(
-          [
-            [xJoin, cardY + 0.009, zMid],
-            [xMaster1, cardY + 0.009, zMid],
-          ],
-          {
-            color: isWinner ? rgba(accent, 1) : pal.green(0.9),
-            lw: 1.5,
-            alpha: cardAlpha,
-            depth: cardDepth + 0.017,
-          },
-        );
-      }
-
-      iso.label3D(
-        [cx0 + 0.05, cardY, cardZ0 + cardH + 0.14],
-        isWinner && settled > 0.45 ? `OMP 0${i + 1} · BARRIER` : `OMP 0${i + 1} · 4T`,
-        {
-          color: isWinner && settled > 0.45 ? rgba(accent, 1) : pal.labelMuted,
-          size: 8.5,
-          align: 'left',
-          alpha: cardAlpha,
-        },
-      );
-    }
-
-    // Mode 3 (Software Engineering): CI/test progress card above each isolated sandbox
-    if (mode === 'software') {
-      const localU = clamp01((runU - i * 0.05) / 0.78);
-      const isRetryBranch = i === retryBranch;
-      const inFault = isRetryBranch && localU > 0.42 && localU < 0.66;
-      const passed = localU >= 0.86 || settled > 0.2;
-
-      const cardZ0 = 1.52;
-      const cardH = 0.62;
-      const cardY = sy + srvD;
-      const cx0 = srvX + 0.04;
-      const cx1 = srvX + srvW - 0.04;
-      const cardDepth = srvX + srvW * 0.5 + cardY + (cardZ0 + cardH * 0.5) * 1.5;
-
-      iso.polyLine3D(
-        [
-          [srvX + srvW * 0.5, cardY, srvH],
-          [srvX + srvW * 0.5, cardY, cardZ0],
-        ],
-        { color: pal.ink(0.2), lw: 0.8, depth: cardDepth - 0.02 },
-      );
-
-      const strokeCol = inFault
-        ? pal.red(0.85)
-        : passed
-          ? pal.green(0.8)
-          : pal.ink(0.28);
-      const fillCol = inFault
-        ? pal.red(0.12)
-        : passed
-          ? pal.green(0.11)
-          : pal.panelRecess;
-
-      iso.quad3D(
-        [
-          [cx0, cardY, cardZ0],
-          [cx1, cardY, cardZ0],
-          [cx1, cardY, cardZ0 + cardH],
-          [cx0, cardY, cardZ0 + cardH],
-        ],
-        { fill: fillCol, stroke: strokeCol, lw: passed || inFault ? 1.15 : 0.85 },
-        cardDepth,
-      );
-
-      for (let row = 0; row < 3; row += 1) {
-        const rz = lerp(cardZ0 + 0.14, cardZ0 + cardH - 0.14, row / 2);
-        const rowProg = clamp01((localU - row * 0.22) / 0.35);
-        iso.polyLine3D(
-          [
-            [cx0 + 0.1, cardY + 0.008, rz],
-            [cx1 - 0.1, cardY + 0.008, rz],
-          ],
-          { color: pal.ink(0.14), lw: 2.2, depth: cardDepth + 0.01 },
-        );
-        if (rowProg > 0.02) {
-          const barColor =
-            inFault && row === 1
-              ? pal.red(0.95)
-              : passed || rowProg >= 0.99
-                ? pal.green(0.95)
-                : rgba(accent, 0.9);
-          iso.polyLine3D(
-            [
-              [cx0 + 0.1, cardY + 0.01, rz],
-              [lerp(cx0 + 0.1, cx1 - 0.1, rowProg), cardY + 0.01, rz],
-            ],
-            { color: barColor, lw: 2.4, depth: cardDepth + 0.015 },
-          );
-        }
-      }
-
-      const tag = inFault
-        ? `PR 0${i + 1} · RETRY`
-        : passed
-          ? `PR 0${i + 1} · PASS`
-          : `PR 0${i + 1} · TEST`;
-      iso.label3D([cx0 + 0.05, cardY, cardZ0 + cardH + 0.14], tag, {
-        color: inFault ? pal.red(0.95) : passed ? pal.green(0.95) : pal.labelMuted,
-        size: 8.5,
-        align: 'left',
-      });
-    }
-  });
-
-  // Mode 1 (AI Training): 3D rectangular Ring All-Reduce loop
-  if (mode === 'ai') {
-    const ringZ = srvH + 0.34;
-    const rx0 = srvX + 0.24;
-    const rx1 = srvX + srvW - 0.24;
-    const ryFront = serverYs[0]! + srvD * 0.5;
-    const ryBack = serverYs[3]! + srvD * 0.5;
-    const ringLoop: Vec3[] = [
-      [rx0, ryFront, ringZ],
-      [rx1, ryFront, ringZ],
-      [rx1, ryBack, ringZ],
-      [rx0, ryBack, ringZ],
-      [rx0, ryFront, ringZ],
-    ];
-
-    serverYs.forEach((sy) => {
-      const cy = sy + srvD * 0.5;
-      iso.polyLine3D(
-        [
-          [rx1, cy, srvH],
-          [rx1, cy, ringZ],
-        ],
-        { color: pal.ink(0.24), lw: 1, overlay: true },
-      );
-      iso.glowDot3D(
-        [rx1, cy, ringZ],
-        1.7,
-        ddpRingBeat > 0.1 ? rgba(accent, 0.9) : pal.ink(0.45),
-        { overlay: true },
-      );
-    });
-
-    iso.polyLine3D(ringLoop, {
-      color: ddpRingBeat > 0.1 ? rgba(accent, 0.32 + ddpRingBeat * 0.52) : pal.ink(0.24),
-      lw: 1.35,
-      overlay: true,
-    });
-
-    if (ddpRingBeat > 0.05) {
-      [0, 0.5].forEach((offset) => {
-        const ringP = (t * 0.55 + offset) % 1;
-        drawOpticalRail(iso, ringLoop, {
-          baseColor: 'rgba(0,0,0,0)',
-          hotColor: rgba(accent, 0.96 * ddpRingBeat),
-          progress: ringP,
-          tail: 0.28,
-          lw: 2.1,
-          overlay: true,
-          dotRadius: 2.8,
-        });
-      });
-    }
-
-    iso.label3D([srvX + srvW * 0.5, ryBack - 0.4, ringZ + 0.18], 'RING ALL-REDUCE', {
-      color: ddpRingBeat > 0.25 ? rgba(accent, 1) : pal.labelMuted,
-      size: 9,
-      align: 'center',
-    });
-  }
-
-  const rackGlow =
-    promoteP >= 0.45
-      ? smooth((promoteP - 0.45) / 0.55)
-      : serveP >= 0
-        ? 0.95
-        : returnP >= 0
-          ? 0.75 * (1 - returnP)
-          : 0.18;
-  drawModelRack(iso, rackOx, rackOy, accent, 2, rackGlow, {
-    w: rackW,
-    d: rackD,
-    h: 1.38,
-  });
-
-  iso.prism(apiOx, apiOy, 0, apiW, apiD, 0.62, {
-    ...pal.chassis,
-    stroke: serveP >= 0 ? pal.green(0.75) : pal.green(0.32),
-  });
-  iso.panel(apiOx, apiOy, 0, apiW, apiD, 0.62, 'left', {
-    u0: 0.12,
-    u1: 0.88,
-    v0: 0.25,
-    v1: 0.75,
-    fill: pal.panelRecess,
-    stroke: pal.green(0.45),
-  });
-  iso.glowDot3D(
-    [apiOx + apiW * 0.5, apiOy + apiD, 0.31],
-    2.2,
-    serveP >= 0 ? pal.green(1) : pal.green(0.45),
-    { halo: serveP >= 0, overlay: true },
-  );
-
-  // Strictly axis-aligned optical bus (pure ±X / ±Y)
-  const BUS_X = 4.25;
-  const lapOutY = lapOy + 0.44;
-  const lapOutPort: Vec3 = [lapOx + 1.28, lapOutY, 0.04];
-  const lapFrontY = serverYs[0]! + srvD + 0.52;
-
-  const srvPort = (i: number): Vec3 => [srvX + srvW, serverYs[i]! + srvD * 0.5, 0.04];
-  const srvBus = (i: number): Vec3 => [BUS_X, serverYs[i]! + srvD * 0.5, 0.04];
-
-  const rackInY = rackOy + rackD * 0.5;
-  const rackInPort: Vec3 = [rackOx, rackInY, 0.04];
-  const rackBusPt: Vec3 = [BUS_X, rackInY, 0.04];
-
-  const apiY = apiOy + apiD * 0.5;
-  const apiRightX = rackOx + rackW + 0.55;
-
-  const baseStyle = { color: pal.ink(0.22), lw: 1.05, overlay: true };
-
-  iso.polyLine3D(
-    [lapOutPort, [lapOutPort[0], lapFrontY, 0.04], [BUS_X, lapFrontY, 0.04], srvBus(3)],
-    baseStyle,
-  );
-
-  serverYs.forEach((_, i) => {
-    iso.polyLine3D([srvBus(i), srvPort(i)], baseStyle);
-    iso.glowDot3D(srvBus(i), 1.5, pal.ink(0.32), { overlay: true });
-  });
-
-  iso.polyLine3D([rackBusPt, rackInPort], baseStyle);
-  iso.glowDot3D(rackBusPt, 1.5, pal.ink(0.32), { overlay: true });
-
-  const servePath: Vec3[] = [
-    [rackOx + rackW, rackInY, 0.04],
-    [apiRightX, rackInY, 0.04],
-    [apiRightX, apiY, 0.04],
-    [apiOx + apiW, apiY, 0.04],
+  terminal(iso, 2.48, -2, 1.35, power, Math.floor(beat + 0.45));
+  const out: Vec3[] = [laptop, [0.34, laptop[1], 0.04], [0.34, -1.65, 0.04], [0.86, -1.65, 0.04]];
+  const back: Vec3[] = [
+    [0.86, -2.2, 0.04],
+    [-0.26, -2.2, 0.04],
+    [-0.26, laptop[1] - 0.55, 0.04],
+    [laptop[0], laptop[1] - 0.55, 0.04],
   ];
-  iso.polyLine3D(servePath, {
-    color: pal.green(serveP >= 0 ? 0.5 : 0.2),
-    lw: 1.15,
-    overlay: true,
+  const progress = travel(phase, 0, 0.55);
+  drawOpticalRail(iso, out, { progress, baseColor: rgba(pal.accent, 0.65), hotColor: rgba(pal.accent), lw: 2 });
+  drawOpticalRail(iso, back, {
+    progress: travel(phase, 0.55, 0.45),
+    baseColor: pal.green(0.55),
+    hotColor: pal.green(1),
+    lw: 2,
   });
+  if (progress >= 0) {
+    const [x, y] = samplePath3D(out, progress);
+    iso.prism(x - 0.35, y - 0.29, 0.05, 0.7, 0.58, 0.08, pal.laptopDeck);
+    for (let i = 0; i < 2; i++)
+      iso.prism(x - 0.24, y - 0.16 + i * 0.22, 0.14, 0.47 - i * 0.15, 0.08, 0.02, { color: rgba(pal.accent) });
+  }
+  const mount: Vec3 = [2.48, -0.25, 0.04];
+  drawArtifact(iso, 'dataset', mount, 0.83);
+  drawOpticalRail(iso, [mount, [2.48, -0.9, 0.04]], {
+    progress: travel(u, 0, 0.17),
+    baseColor: pal.cyan(0.6),
+    hotColor: pal.cyan(1),
+    lw: 2,
+  });
+}
 
-  if (dispatchP >= 0) {
-    serverYs.forEach((_, i) => {
-      const p: Vec3[] = [
-        lapOutPort,
-        [lapOutPort[0], lapFrontY, 0.04],
-        [BUS_X, lapFrontY, 0.04],
-        srvBus(i),
-        srvPort(i),
-      ];
-      drawOpticalRail(iso, p, {
-        baseColor: 'rgba(0,0,0,0)',
-        hotColor: rgba(accent, 0.98),
-        progress: clamp01(dispatchP * 1.1 - i * 0.04),
-        tail: 0.28,
-        lw: 1.5,
-        overlay: true,
-        dotRadius: 2.3,
+// The two workers share an input and advance in lockstep.
+function drawTraining(iso: IsoEngine, u: number) {
+  const pal = getIsoPalette();
+  const source: Vec3 = [-3.25, 3.25, 0.04];
+  drawArtifact(iso, 'dataset', source, 1.45);
+  const rack = drawArtifactStore(iso, 3.35, -3.35, u >= 0.88, 'empty');
+  const merge: Vec3 = [1.55, -1.55, 0.04];
+  const pct = clamp01((u - 0.24) / 0.4);
+  for (const a of [-1.55, 1.55]) {
+    const server = drawGpuServer(iso, a - 0.92, a - 0.68, pal.accent, {
+      w: 1.84,
+      d: 1.36,
+      h: 1.65,
+      bladeLevels: [0, 1, 2, 3].map((i) => clamp01(pct * 4 - i)),
+      ledColor: (v) => (v > 0 ? rgba(pal.accent, 0.5 + v * 0.5) : pal.ink(0.24)),
+    });
+    const input: Vec3 = a < 0 ? [a - 0.92, a, 0.04] : server.frontPort;
+    drawArtifactPath(
+      iso,
+      'dataset',
+      [source, a < 0 ? [source[0], a, 0.04] : [a, source[1], 0.04], input],
+      travel(u, 0.08, 0.16),
+    );
+    const output: Vec3 = a < 0 ? server.sidePort : [a, a - 0.68, 0.04];
+    drawOpticalRail(iso, [output, merge], {
+      baseColor: rgba(pal.accent, 0.55),
+      hotColor: rgba(pal.accent),
+      progress: travel(u, 0.64, 0.1),
+      lw: 2,
+    });
+    if (pct === 1) iso.checkMark([a, a, 2.07], pal.green(1));
+  }
+  drawArtifactPath(
+    iso,
+    'model',
+    [merge, [merge[0], rack.leftPort[1], 0.04], rack.leftPort],
+    travel(u, 0.74, 0.14),
+  );
+  if (u >= 0.88) drawArtifact(iso, 'model', merge, 0.64);
+}
+
+// Each slider pair represents one configuration in search.yaml.
+const trials = [
+  { rate: 0.01, batch: 32, end: 0.46, accuracy: 0.78 },
+  { rate: 0.001, batch: 64, end: 0.66, accuracy: 0.94 },
+  { rate: 0.0001, batch: 128, end: 0.53, accuracy: 0.69 },
+];
+const best = Math.max(...trials.map((trial) => trial.accuracy));
+
+function drawSearch(iso: IsoEngine, u: number) {
+  const pal = getIsoPalette();
+  const data: Vec3 = [-3.65, 3.65, 0.04];
+  const model: Vec3 = [3.65, -3.65, 0.04];
+  drawArtifact(iso, 'dataset', data, 1.28);
+  const selected = u >= 0.83;
+  trials.forEach(({ rate, batch, end, accuracy }, i) => {
+    const a = (i - 1) * 2.1;
+    const node: Vec3 = [a, a, 0.04];
+    const winner = selected && accuracy === best;
+    const tint = winner ? pal.green(1) : rgba(pal.accent, selected ? 0.42 : 1);
+    const input: Vec3[] =
+      i === 1
+        ? [data, [-3.65, 1.1, 0.04], [0, 1.1, 0.04], node]
+        : [data, i === 0 ? [data[0], a, 0.04] : [a, data[1], 0.04], node];
+    const output: Vec3[] =
+      i === 1
+        ? [node, [0, -1.1, 0.04], [3.65, -1.1, 0.04], model]
+        : [node, i === 0 ? [a, model[1], 0.04] : [model[0], a, 0.04], model];
+    drawArtifactPath(iso, 'dataset', input, travel(u, 0, 0.2));
+    drawOpticalRail(iso, output, {
+      baseColor: winner ? tint : pal.ink(0.33),
+      hotColor: tint,
+      progress: travel(u, 0.66, 0.17),
+      lw: winner ? 2.6 : 1.5,
+    });
+    iso.prism(a - 0.91, a - 0.77, 0, 1.82, 1.54, 0.24, pal.chassis);
+    iso.prism(a - 0.83, a - 0.69, 0.24, 1.66, 1.38, 0.04, { color: pal.screenFill });
+    // Logarithmic learning rate and batch size controls on each training node.
+    [(Math.log10(rate) + 4) / 2, Math.log2(batch / 32) / 2].forEach((setting, j) => {
+      const y = a - 0.33 + j * 0.58;
+      iso.prism(a - 0.64, y - 0.055, 0.28, 1.28, 0.11, 0.035, pal.laptopDeck);
+      iso.prism(a - 0.66 + setting * 1.06, y - 0.15, 0.315, 0.26, 0.3, 0.12, {
+        color: j ? pal.cyan(1) : rgba(pal.accent),
       });
     });
-  }
-
-  if (promoteP >= 0) {
-    const sources = mode === 'science' ? [bestNode] : [0, 1, 2, 3];
-    const promoCol = mode === 'software' ? pal.green(0.95) : rgba(accent, 0.98);
-    sources.forEach((si) => {
-      const p: Vec3[] = [srvPort(si), srvBus(si), rackBusPt, rackInPort];
-      drawOpticalRail(iso, p, {
-        baseColor: 'rgba(0,0,0,0)',
-        hotColor: promoCol,
-        progress: promoteP,
-        tail: 0.34,
-        lw: 1.7,
-        overlay: true,
-        dotRadius: 2.5,
-      });
-    });
-  }
-
-  if (serveP >= 0) {
-    drawOpticalRail(iso, servePath, {
-      baseColor: 'rgba(0,0,0,0)',
-      hotColor: pal.green(0.98),
-      progress: serveP,
-      tail: 0.36,
-      lw: 1.8,
-      overlay: true,
-      dotRadius: 2.7,
-    });
-  }
-
-  if (returnP >= 0) {
-    const backPath: Vec3[] = [
-      rackInPort,
-      rackBusPt,
-      [BUS_X, lapFrontY, 0.04],
-      [lapOutPort[0], lapFrontY, 0.04],
-      lapOutPort,
-    ];
-    drawOpticalRail(iso, backPath, {
-      baseColor: 'rgba(0,0,0,0)',
-      hotColor: pal.green(0.95),
-      progress: returnP,
-      tail: 0.32,
-      lw: 1.5,
-      overlay: true,
-      dotRadius: 2.4,
-    });
-  }
-
-  const leftLabel =
-    mode === 'ai' ? 'YOUR CODE' : mode === 'science' ? 'OPENMP' : 'BYOA · REPO';
-  const rackLabel =
-    mode === 'ai'
-      ? `SAVED MODELS · v${version}`
-      : mode === 'science'
-        ? `SHARED RESULTS · v${version}`
-        : `ARTIFACTS · v${version}`;
-  const rightLabel =
-    mode === 'ai' ? 'LIVE API' : mode === 'science' ? 'ANALYSIS' : 'PREVIEW';
-
-  iso.label3D([lapOx + 0.1, lapOy + 1.55, 0], leftLabel, {
-    color: pal.labelMuted,
-    size: 9.5,
-    align: 'center',
-    dy: 8,
+    const progress = clamp01((u - 0.2) / (end - 0.2));
+    if (progress > 0) iso.prism(a - 0.72, a + 0.77, 0.075, 1.44 * progress, 0.032, 0.09, { color: tint });
+    if (u >= end) iso.checkMark([a, a, 0.83], pal.green(1));
   });
-  iso.label3D([rackOx + rackW * 0.5, rackOy + rackD + 0.72, 0], rackLabel, {
-    color: pal.labelMuted,
-    size: 9.5,
-    align: 'center',
-    dy: 8,
+  drawRanking(iso, model, u);
+}
+
+// Reuse the winning trial and its podium across the two examples.
+function drawRanking(iso: IsoEngine, [x, y, z]: Vec3, u: number, next = false) {
+  const pal = getIsoPalette();
+  const scores = next ? [0.82, 0.87, 0.96] : trials.map((t) => t.accuracy);
+  const highest = Math.max(...scores);
+  scores.forEach((score, i) => {
+    const winner = u >= 0.83 && score === highest;
+    const tint = winner ? pal.green(1) : rgba(pal.accent, u >= 0.83 ? 0.42 : 1);
+    const barX = x + (i - 1) * 0.58;
+    const height = 0.09 + 1.6 * score * smooth(clamp01((u - 0.66) / 0.17));
+    iso.prism(barX - 0.22, y - 0.25, z, 0.44, 0.5, height, { color: u < 0.66 ? pal.chassis.color : tint });
+    if (winner) drawArtifact(iso, next ? 'version' : 'model', [barX, y, z + height], 0.76);
   });
-  iso.label3D([apiOx + apiW * 0.5, apiOy - 0.38, 0.72], rightLabel, {
-    color: pal.labelMuted,
-    size: 9.5,
-    align: 'center',
+}
+
+function drawReuse(iso: IsoEngine, u: number) {
+  const pal = getIsoPalette();
+  const podium: Vec3 = [-3.65, 3.65, 0.04];
+  const rack = drawArtifactStore(iso, -0.84, -0.84, u >= 0.22, u >= 0.82 ? 'version' : 'empty');
+  const next = u >= 0.6;
+  drawRanking(iso, podium, 1, next);
+  const upload: Vec3[] = [podium, [podium[0], rack.leftPort[1], 0.04], rack.leftPort];
+  drawArtifactPath(iso, next ? 'version' : 'model', upload, travel(u, next ? 0.6 : 0, 0.22));
+
+  // Both readers stay wired to the original slot when the second slot fills.
+  const first: Vec3 = [0.78, 0.78, 0.04];
+  const second: Vec3 = [-0.38, 1.94, 0.04];
+  for (const slot of [first, second]) {
+    const saved = u >= (slot === first ? 0.22 : 0.82);
+    iso.prism(slot[0] - 0.51, slot[1] - 0.51, 0, 1.02, 1.02, 0.09, pal.chassisDark);
+    iso.flowLine([rack.frontPort, [rack.frontPort[0], slot[1], 0.04], slot], {
+      color: saved ? rgba(pal.accent) : pal.ink(0.32),
+      lw: 1.7,
+    });
+    if (saved) drawArtifact(iso, slot === first ? 'model' : 'version', [slot[0], slot[1], 0.1], 0.92);
+  }
+
+  terminal(iso, 1.45, -4.45, 0.88, u >= 0.38 ? 1 : 0, 2);
+  drawGpuServer(iso, 3.55, -2.1, pal.accent, {
+    w: 1.8,
+    h: 1.8,
+    d: 1.32,
+    bladeLevels: u >= 0.56 ? [1, 0.82, 0.94, 0.76] : [0, 0, 0, 0],
   });
+  const readers: { mount: Vec3; port: Vec3; start: number }[] = [
+    { mount: [0.78, -2.84, 0.04], port: [0.78, -3.74, 0.04], start: 0.22 },
+    { mount: [4.45, 0.22, 0.04], port: [4.45, -0.78, 0.04], start: 0.4 },
+  ];
+  for (const { mount, port, start } of readers) {
+    const path: Vec3[] = [first, [mount[0], first[1], 0.04], mount];
+    const mounted = u >= start + 0.16;
+    drawArtifactPath(iso, 'model', path, travel(u, start, 0.16));
+    iso.flowLine([mount, port], { color: mounted ? pal.green(0.9) : pal.ink(0.32), lw: 2 });
+    if (mounted) {
+      drawArtifact(iso, 'model', mount, 0.75);
+      iso.checkMark([mount[0], mount[1], 1.1], pal.green(1));
+    }
+  }
+}
+
+export function drawWorkModeScene(iso: IsoEngine, t: number, mode: WorkMode) {
+  const u = (t / WORKLOAD_CYCLE_SEC) % 1;
+  if (mode === 'devpods') drawSync(iso, t, u);
+  else if (mode === 'jobs') drawTraining(iso, u);
+  else if (mode === 'workflows') drawSearch(iso, u);
+  else drawReuse(iso, u);
 }

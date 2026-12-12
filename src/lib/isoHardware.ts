@@ -1,4 +1,4 @@
-import { IsoEngine, rgba, type BoxStyle, type Vec3 } from './isoEngine';
+import { IsoEngine, pulseWindow, rgba, type BoxStyle, type Vec3 } from './isoEngine';
 
 export const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
 export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
@@ -21,7 +21,6 @@ export interface IsoPalette {
   chassisDark: BoxStyle;
   laptopDeck: BoxStyle;
   lidTop: string;
-  lidRight: string;
   lidBezel: string;
   screenFill: string;
   keyWell: string;
@@ -30,13 +29,10 @@ export interface IsoPalette {
   bladeIdle: string;
   bladeHot: string;
   panelRecess: string;
-  labelMuted: string;
-  gridColor: string;
 }
 
 export function getIsoPalette(): IsoPalette {
-  const cls =
-    typeof document !== 'undefined' ? document.documentElement.classList : null;
+  const cls = typeof document !== 'undefined' ? document.documentElement.classList : null;
   const light = Boolean(cls?.contains('theme-light'));
   const phosphor = Boolean(cls?.contains('theme-phosphor'));
 
@@ -49,26 +45,10 @@ export function getIsoPalette(): IsoPalette {
       green: (a) => `rgba(13,148,104,${clamp01(a).toFixed(3)})`,
       red: (a) => `rgba(220,38,38,${clamp01(a).toFixed(3)})`,
       cyan: (a) => `rgba(14,116,144,${clamp01(a).toFixed(3)})`,
-      chassis: {
-        top: '#faf8f4',
-        left: '#e8e4db',
-        right: '#d8d2c6',
-        stroke: 'rgba(20,20,23,0.34)',
-      },
-      chassisDark: {
-        top: '#f0ede6',
-        left: '#e1dcd2',
-        right: '#d2ccc0',
-        stroke: 'rgba(20,20,23,0.28)',
-      },
-      laptopDeck: {
-        top: '#fbf9f6',
-        left: '#e6e2d9',
-        right: '#d6d0c4',
-        stroke: 'rgba(20,20,23,0.38)',
-      },
+      chassis: { color: '#c6c2bc' },
+      chassisDark: { color: '#aba79f' },
+      laptopDeck: { color: '#d6d2cb' },
       lidTop: '#ffffff',
-      lidRight: '#ded9ce',
       lidBezel: '#23232b',
       screenFill: '#14141a',
       keyWell: '#d8d3c8',
@@ -77,8 +57,6 @@ export function getIsoPalette(): IsoPalette {
       bladeIdle: '#e3ded4',
       bladeHot: '#f6e7e0',
       panelRecess: '#e4e0d6',
-      labelMuted: '#27272a',
-      gridColor: 'rgba(20,20,23,0.085)',
     };
   }
 
@@ -91,36 +69,18 @@ export function getIsoPalette(): IsoPalette {
     green: (a) => `rgba(52,211,153,${clamp01(a).toFixed(3)})`,
     red: (a) => `rgba(248,113,113,${clamp01(a).toFixed(3)})`,
     cyan: (a) => `rgba(148,210,255,${clamp01(a).toFixed(3)})`,
-    chassis: {
-      top: '#17171f',
-      left: '#101016',
-      right: '#0a0a0f',
-      stroke: 'rgba(255,255,255,0.28)',
-    },
-    chassisDark: {
-      top: '#13131a',
-      left: '#0d0d13',
-      right: '#08080c',
-      stroke: 'rgba(255,255,255,0.22)',
-    },
-    laptopDeck: {
-      top: '#1b1b24',
-      left: '#121219',
-      right: '#0b0b10',
-      stroke: 'rgba(255,255,255,0.34)',
-    },
+    chassis: { color: '#363640' },
+    chassisDark: { color: '#25252e' },
+    laptopDeck: { color: '#464651' },
     lidTop: '#262632',
-    lidRight: '#121219',
-    lidBezel: '#15151d',
+    lidBezel: '#34343c',
     screenFill: '#07070a',
     keyWell: '#0b0b10',
-    spacebar: '#14141d',
-    trackpad: '#111118',
-    bladeIdle: '#0d0d13',
-    bladeHot: '#151218',
+    spacebar: '#454550',
+    trackpad: '#282830',
+    bladeIdle: '#282831',
+    bladeHot: '#393038',
     panelRecess: '#0b0b10',
-    labelMuted: '#e4e4e7',
-    gridColor: phosphor ? 'rgba(61,255,127,0.11)' : 'rgba(255,255,255,0.09)',
   };
 }
 
@@ -194,17 +154,11 @@ export function drawOpticalRail(
     progress?: number;
     tail?: number;
     lw?: number;
-    dash?: number[];
-    overlay?: boolean;
-    dotRadius?: number;
   } = {},
 ): void {
-  const overlay = opts.overlay ?? false;
-  iso.polyLine3D(pts, {
+  iso.flowLine(pts, {
     color: opts.baseColor ?? 'rgba(255,255,255,0.18)',
     lw: opts.lw ?? 1,
-    dash: opts.dash,
-    overlay,
   });
 
   const p = opts.progress ?? -1;
@@ -213,20 +167,139 @@ export function drawOpticalRail(
     const trail = slicePath3D(pts, Math.max(0, p - tail), p);
     const hot = opts.hotColor ?? '#ff5a1f';
     if (trail.length >= 2) {
-      iso.polyLine3D(trail, {
+      iso.flowLine(trail, {
         color: hot,
         lw: (opts.lw ?? 1) + 0.7,
         alpha: 0.94,
-        overlay,
       });
     }
-    const head = samplePath3D(pts, p);
-    iso.glowDot3D(head, opts.dotRadius ?? 2.6, hot, {
-      alpha: 1,
-      halo: true,
-      overlay,
-    });
   }
+}
+
+export const agents = [
+  { kind: 'crab', color: '#ff6934' },
+  { kind: 'cat', color: '#54d8b3' },
+  { kind: 'owl', color: '#a182ec' },
+  { kind: 'whale', color: '#478aff' },
+] as const;
+
+export function drawAgent(
+  iso: IsoEngine,
+  agent: (typeof agents)[number],
+  x: number,
+  y: number,
+  scale: number,
+  alpha = 1,
+): Vec3 {
+  const { kind, color } = agent;
+  const white = '#fff7e5';
+  const ink = '#14142a';
+  // Adjacent pixels of the same material share a cuboid. Coordinates are in voxel units.
+  const joint = iso.voxelModel([x, y, 0.63 * scale], (kind === 'whale' ? 0.079 : 0.085) * scale, alpha);
+  const block = joint();
+  const t = iso.motionTime;
+  const gesture = (start: number, duration: number) => (t < 0 ? 0 : pulseWindow(t, start, duration, 6.4));
+  const eye = (cx: number, cy: number, front: number) => {
+    block(cx, cy, front + 0.25, 2, 2, 0.5, ink);
+    block(cx - 0.5, cy + 0.5, front + 0.55, 0.75, 0.75, 0.15, white);
+  };
+
+  if (kind === 'crab') {
+    block(0, -1, 0, 10, 4, 6, color);
+    block(0, -3, 0, 8, 2, 4, '#ed4c1c');
+    block(0, -2.5, 3, 6, 1, 1, '#ffb95d');
+    for (const s of [-1, 1]) {
+      block(2.5 * s, 2, 0, 1, 3, 2, color);
+      block(2.5 * s, 3, 0.5, 3, 3, 3, white);
+      eye(2.5 * s, 3, 2);
+      const start = s < 0 ? 0 : 0.47;
+      const lift = gesture(start, 0.93);
+      const snap = gesture(start + 0.17, 0.29) + gesture(start + 0.5, 0.25);
+      const claw = joint(4 * s, 0, s * 0.39 * lift);
+      claw(5.5 * s, 0, 0, 3, 1, 2, '#ee461c');
+      claw(7 * s, 1.5, 0, 4, 2, 3, color);
+      claw((8.5 - snap) * s, 4, 0, 1, 3, 3, color);
+      claw((5.5 + snap) * s, 3.5, 0, 1, 2, 3, color);
+      for (let leg = 0; leg < 3; leg++) {
+        block(5 * s, -2.5, 2 - 2 * leg, 2, 1, 1, '#f35a24');
+        block((5.5 + leg) * s, -3.5, 2 - 2 * leg, 1 + leg, 1, 1, color);
+        block((5.5 + leg) * s, -4.5, 2 - 2 * leg, 1, 1, 1, color);
+      }
+    }
+  } else if (kind === 'cat') {
+    block(0, -3, -0.5, 7, 5, 5, '#30b392');
+    block(0, 1, 0, 10, 6, 6, color);
+    block(0, 4, 0, 8, 2, 5, color);
+    block(0, -1.5, 3, 4, 2, 1, white);
+    block(0, -0.5, 3.75, 1, 1, 0.5, '#fa798a');
+    for (const s of [-1, 1]) {
+      block(3.5 * s, 5, 0, 3, 2, 4, color);
+      block(4 * s, 6.5, 0, 2, 1, 4, color);
+      block(4.5 * s, 7.5, 0, 1, 1, 4, color);
+      block(3.5 * s, 5, 2.25, 2, 2, 0.5, '#ffa2a0');
+      eye(2.5 * s, 1.5, 3);
+      block(5.5 * s, 0, 3.25, 3, 0.5, 0.5, white);
+      block(5 * s, -1, 3.25, 2, 0.5, 0.5, white);
+      block(2 * s, -5.5, 1.5, 2, 1, 3, white);
+    }
+    const flick = gesture(1.4, 1.75);
+    const tail = joint(6, -4, 0.52 * flick * Math.sin((t - 1.4) * 6.5));
+    block(5, -4, -2, 4, 2, 2, color);
+    tail(7, -2, -2, 2, 4, 2, color);
+    tail(7, 0.5, -2, 2, 1, 2, white);
+  } else if (kind === 'owl') {
+    const tilt = 0.25 * gesture(3.1, 1.16) - 0.13 * gesture(4.22, 0.52);
+    const head = joint(0, 0, tilt);
+    const open = 1 - gesture(3.55, 0.22) - gesture(4.51, 0.18);
+    block(0, -3, 0, 9, 4, 6, color);
+    head(0, 1.75, 0, 10, 6.5, 6, color);
+    block(0, -3, 3, 6, 4, 1, '#e0d3ff');
+    for (const s of [-1, 1]) {
+      head(4 * s, 5.5, 0, 4, 1, 4, color);
+      head(5 * s, 6.5, 0, 2, 1, 4, color);
+      head(2.5 * s, 1.5, 3, 5, 5, 2, white);
+      head(2.5 * s, 1.5, 4, 3, 0.5 + open * 2.5, 1, ink);
+      if (open > 0.6) head(2.5 * s - 0.5, 2, 4.6, 1, 1, 0.25, white);
+      block(5.5 * s, -1.5, 0, 3, 5, 4, '#7043b5');
+      block(5 * s, -4.5, 0, 2, 1, 4, '#7043b5');
+      block(2.5 * s, -5.5, 1, 3, 1, 4, '#ffac32');
+    }
+    head(0, -1, 4, 2, 2, 2, '#ffb426');
+    head(0, -2.5, 4, 1, 1, 1, '#f58c1a');
+  } else {
+    block(-2, -1, 0, 10, 6, 7, color);
+    block(-2, 2.5, 0, 8, 1, 5, color);
+    block(-7.5, -1.5, 0, 1, 3, 5, color);
+    block(-2, -3.5, 0.5, 10, 1, 7, '#bdeaff');
+    block(-2, -4.5, 0, 8, 1, 6, white);
+    eye(-4, -0.5, 3.5);
+    block(0, -2.5, 4, 4, 2, 1, '#2255c3');
+    block(1.5, -3.5, 4, 3, 1, 1, '#2255c3');
+    const tail = joint(3, -0.5, 0.35 * gesture(4.64, 1.65) * Math.sin((t - 4.64) * 6));
+    tail(4, -0.5, 0, 2, 3, 4, color);
+    tail(5, 1, 0, 2, 2, 3, color);
+    tail(6, 2.5, 0, 4, 1, 3, color);
+    const spray = '#67dbff';
+    const height = 1 + 1.35 * gesture(4.88, 0.82);
+    block(-2, 3 + height / 2, 0, 1, height, 1, spray);
+    for (const s of [-1, 1]) {
+      tail(6 + 2 * s, 3.5, 0, 2, 1, 3, color);
+      tail(6 + 2.5 * s, 4.5, 0, 1, 1, 2, color);
+      block(-2 + s, 3.5 + height, 0, 1, 1, 1, spray);
+      block(-2 + 2 * s, 4.5 + height, 0, 2, 1, 1, spray);
+      block(-2 + 3.5 * s, 3.5 + height, 0, 1, 1, 1, spray);
+      // Two short arcs of spray separate from the crest and fall away.
+      for (const delay of [0, 0.18]) {
+        const u = ((t % 6.4) - 5.04 - delay) / 0.96;
+        if (u <= 0 || u >= 1) continue;
+        const size = 1 - u * u;
+        block(-2 + s * (1 + 4 * u), 6.4 + 9 * u - 11 * u * u, 0, size, size, size, spray);
+      }
+    }
+  }
+  const port: Vec3 = [x + 0.42 * scale, y, 0.04];
+  iso.glowDot3D(port, 1.7, color, { alpha });
+  return port;
 }
 
 export interface LaptopOpts {
@@ -236,7 +309,7 @@ export interface LaptopOpts {
   z?: number;
 }
 
-/** Precision 2.5D 108-degree reclined open laptop (theme-aware) */
+/** Precision 3D 108-degree reclined open laptop (theme-aware) */
 export function drawLaptop(
   iso: IsoEngine,
   ox: number,
@@ -244,7 +317,7 @@ export function drawLaptop(
   t: number,
   accent: [number, number, number],
   opts: LaptopOpts = {},
-): void {
+): Vec3 {
   const pal = getIsoPalette();
   const s = opts.scale ?? 1;
   const z0 = opts.z ?? 0;
@@ -255,41 +328,41 @@ export function drawLaptop(
   const d = 1.12 * s;
   const deckH = 0.068 * s;
 
-  iso.prism(ox, oy, z0, w, d, deckH, { ...pal.laptopDeck, lw: 1 });
+  const port: Vec3 = [ox + w, oy + d * 0.5, 0.04];
+  iso.prism(ox, oy, z0, w, d, deckH, pal.laptopDeck);
 
   iso.panel(ox, oy, z0, w, d, deckH, 'top', {
     u0: 0.07,
     u1: 0.93,
     v0: 0.14,
     v1: 0.63,
+    relief: 'inset',
     fill: pal.keyWell,
     stroke: pal.ink(0.18),
     lw: 0.8,
   });
 
-  iso.lines(ox, oy, z0, w, d, deckH, 'top', 4, {
-    axis: 'u',
-    u0: 0.09,
-    u1: 0.91,
-    v0: 0.16,
-    v1: 0.61,
-    color: pal.ink(0.16),
-    lw: 0.75,
-  });
-  iso.lines(ox, oy, z0, w, d, deckH, 'top', 10, {
-    axis: 'v',
-    u0: 0.09,
-    u1: 0.91,
-    v0: 0.16,
-    v1: 0.52,
-    color: pal.ink(0.13),
-    lw: 0.65,
-  });
+  // Stagger the keycaps inside the recessed deck.
+  for (let row = 0; row < 4; row++) {
+    const v0 = 0.16 + row * 0.094;
+    for (let col = 0; col < 10; col++) {
+      const u0 = 0.09 + col * 0.08 + (row % 2) * 0.025;
+      iso.panel(ox, oy, z0, w, d, deckH, 'top', {
+        u0,
+        u1: u0 + 0.067,
+        v0,
+        v1: v0 + 0.072,
+        fill: pal.laptopDeck.color,
+        relief: 'raised',
+      });
+    }
+  }
   iso.panel(ox, oy, z0, w, d, deckH, 'top', {
     u0: 0.3,
     u1: 0.7,
     v0: 0.54,
     v1: 0.6,
+    relief: 'raised',
     fill: pal.spacebar,
     stroke: pal.ink(0.18),
     lw: 0.6,
@@ -300,6 +373,7 @@ export function drawLaptop(
     u1: 0.66,
     v0: 0.69,
     v1: 0.93,
+    relief: 'inset',
     fill: pal.trackpad,
     stroke: pal.ink(0.22),
     lw: 0.8,
@@ -310,17 +384,22 @@ export function drawLaptop(
     u1: 0.58,
     v0: 0.45,
     v1: 0.92,
+    relief: 'inset',
     fill: pal.keyWell,
     stroke: pal.ink(0.24),
     lw: 0.6,
   });
 
-  const hingeY = oy + 0.04 * s;
-  iso.prism(ox + 0.12 * s, hingeY, z0 + deckH, w - 0.24 * s, 0.055 * s, 0.045 * s, {
-    ...pal.chassisDark,
-    lw: 0.8,
-  });
-
+  for (const u of [0.08, 0.74]) {
+    iso.panel(ox, oy, z0, w, d, deckH, 'top', {
+      u0: u,
+      u1: u + 0.18,
+      v0: 0.055,
+      v1: 0.12,
+      fill: pal.lidTop,
+      relief: 'raised',
+    });
+  }
   const lidZ0 = z0 + deckH + 0.01 * s;
   const lidH = 0.96 * s;
   const tilt = 0.32 * s;
@@ -330,61 +409,23 @@ export function drawLaptop(
   const lyBot = oy + 0.055 * s;
   const lyTop = lyBot - tilt;
 
-  const baseDepth = ox + w * 0.5 + (oy + d * 0.5) + (z0 + deckH) * 1.5;
-  const lidDepth = baseDepth + 0.04;
-
-  iso.quad3D(
-    [
-      [lx0, lyTop - thick, lidZ0 + lidH],
-      [lx1, lyTop - thick, lidZ0 + lidH],
-      [lx1, lyTop, lidZ0 + lidH],
-      [lx0, lyTop, lidZ0 + lidH],
-    ],
-    { fill: pal.lidTop, stroke: pal.ink(0.34), lw: 0.9 },
-    lidDepth,
-  );
-
-  iso.quad3D(
-    [
-      [lx1, lyBot - thick, lidZ0],
-      [lx1, lyBot, lidZ0],
-      [lx1, lyTop, lidZ0 + lidH],
-      [lx1, lyTop - thick, lidZ0 + lidH],
-    ],
-    { fill: pal.lidRight, stroke: pal.ink(0.28), lw: 0.9 },
-    lidDepth + 0.005,
-  );
-
-  iso.quad3D(
-    [
-      [lx0, lyBot, lidZ0],
-      [lx1, lyBot, lidZ0],
-      [lx1, lyTop, lidZ0 + lidH],
-      [lx0, lyTop, lidZ0 + lidH],
-    ],
-    { fill: pal.lidBezel, stroke: pal.ink(0.36), lw: 1.05 },
-    lidDepth + 0.01,
-  );
+  iso.display([lx0, lyBot, lidZ0], [lx1, lyBot, lidZ0], [lx0, lyTop, lidZ0 + lidH], thick, {
+    fill: pal.lidBezel,
+  });
 
   const screenPt = (u: number, v: number): Vec3 => [
     lerp(lx0, lx1, u),
-    lerp(lyBot, lyTop, v) + 0.002,
+    lerp(lyBot, lyTop, v) + 0.012,
     lerp(lidZ0, lidZ0 + lidH, v),
   ];
 
-  iso.quad3D(
-    [screenPt(0.055, 0.08), screenPt(0.945, 0.08), screenPt(0.945, 0.91), screenPt(0.055, 0.91)],
-    {
-      fill: pal.screenFill,
-      stroke: approved > 0.2 ? pal.green(0.55 + approved * 0.4) : 'rgba(255,255,255,0.18)',
-      lw: 0.85,
-    },
-    lidDepth + 0.015,
-  );
-
-  iso.glowDot3D(screenPt(0.5, 0.955), 0.9, 'rgba(255,255,255,0.42)', {
-    depth: lidDepth + 0.02,
+  iso.display(screenPt(0.055, 0.08), screenPt(0.945, 0.08), screenPt(0.055, 0.91), 0.012, {
+    fill: pal.screenFill,
+    stroke: approved > 0.2 ? pal.green(0.8) : pal.ink(0.26),
+    lw: 0.85,
   });
+
+  iso.glowDot3D(screenPt(0.5, 0.955), 0.9, 'rgba(255,255,255,0.42)', {});
 
   const lineSpecs = [
     { u0: 0.11, len: 0.46, hot: true },
@@ -407,7 +448,6 @@ export function drawLaptop(
     iso.polyLine3D([screenPt(spec.u0, v), screenPt(u1, v)], {
       color,
       lw: spec.hot ? 1.45 : 1.05,
-      depth: lidDepth + 0.025,
     });
   });
 
@@ -417,9 +457,9 @@ export function drawLaptop(
     approved > 0.25 ? pal.green(0.95) : rgba(accent, 0.55 + act * 0.45),
     {
       halo: act > 0.35 || approved > 0.25,
-      depth: lidDepth + 0.03,
     },
   );
+  return port;
 }
 
 export interface GpuServerOpts {
@@ -429,11 +469,11 @@ export interface GpuServerOpts {
   z?: number;
   blades?: number;
   bladeLevels?: number[];
-  ledColor?: (level: number) => string;
+  ledColor?: (level: number, blade: number) => string;
   dim?: number;
 }
 
-/** Precision 2.5D GPU Server Rack (theme-aware) */
+/** Precision 3D GPU Server Rack (theme-aware) */
 export function drawGpuServer(
   iso: IsoEngine,
   ox: number,
@@ -449,39 +489,43 @@ export function drawGpuServer(
   const blades = opts.blades ?? 4;
   const dim = clamp01(opts.dim ?? 0);
   const levels = opts.bladeLevels ?? Array.from({ length: blades }, () => 0);
-  const maxLvl = Math.max(0, ...levels);
   const colorOf = opts.ledColor ?? ((lvl: number) => rgba(accent, 0.45 + lvl * 0.55));
 
   iso.prism(ox, oy, z0, w, d, h, {
     ...pal.chassis,
-    stroke: maxLvl > 0.35 ? rgba(accent, 0.34 + maxLvl * 0.34) : pal.chassis.stroke,
-    lw: 1.05,
     alpha: 1 - dim * 0.5,
   });
 
-  iso.lines(ox, oy, z0, w, d, h, 'top', 4, {
+  const alpha = 1 - dim * 0.5;
+  iso.panel(ox, oy, z0, w, d, h, 'right', {
+    u0: 0.08,
+    u1: 0.92,
+    v0: 0.08,
+    v1: 0.92,
+    fill: pal.chassisDark.color,
+    relief: 'raised',
+    alpha,
+  });
+  iso.lines(ox, oy, z0, w, d, h, 'right', 7, {
     axis: 'v',
-    u0: 0.14,
-    u1: 0.86,
-    v0: 0.12,
-    v1: 0.88,
-    color: pal.ink(0.11),
-    lw: 0.8,
-    alpha: 1 - dim * 0.5,
+    u0: 0.16,
+    u1: 0.82,
+    v0: 0.18,
+    v1: 0.48,
+    color: pal.ink(0.21),
+    lw: 1,
+    alpha,
+  });
+  iso.panel(ox, oy, z0, w, d, h, 'left', {
+    u0: 0.035,
+    u1: 0.965,
+    v0: 0.04,
+    v1: 0.96,
+    fill: pal.panelRecess,
+    relief: 'inset',
+    alpha,
   });
 
-  iso.lines(ox, oy, z0, w, d, h, 'right', 6, {
-    axis: 'u',
-    u0: 0.14,
-    u1: 0.86,
-    v0: 0.14,
-    v1: 0.86,
-    color: pal.ink(0.14),
-    lw: 0.75,
-    alpha: 1 - dim * 0.5,
-  });
-
-  const frontDepth = ox + w * 0.5 + (oy + d * 0.5) + (z0 + h * 0.5) * 1.5;
   const marginV = 0.08;
   const stepV = (1 - marginV * 2) / blades;
 
@@ -496,6 +540,7 @@ export function drawGpuServer(
       u1: 0.93,
       v0,
       v1,
+      relief: 'raised',
       fill: lvl > 0.2 ? pal.bladeHot : pal.bladeIdle,
       stroke: lvl > 0.25 ? rgba(accent, 0.3 + lvl * 0.45) : pal.ink(0.18),
       lw: 0.85,
@@ -516,13 +561,12 @@ export function drawGpuServer(
     const barEnd = 0.28 + 0.48 * Math.max(0.18, lvl);
     iso.polyLine3D(
       [
-        [ox + 0.28 * w, oy + d + 0.004, z0 + vMid * h],
-        [ox + 0.76 * w, oy + d + 0.004, z0 + vMid * h],
+        [ox + 0.28 * w, oy + d + 0.05, z0 + vMid * h],
+        [ox + 0.76 * w, oy + d + 0.05, z0 + vMid * h],
       ],
       {
         color: pal.ink(0.14),
         lw: 2.2,
-        depth: frontDepth + 0.012,
         alpha: 1 - dim * 0.45,
       },
     );
@@ -530,239 +574,235 @@ export function drawGpuServer(
     if (lvl > 0.08) {
       iso.polyLine3D(
         [
-          [ox + 0.28 * w, oy + d + 0.006, z0 + vMid * h],
-          [ox + barEnd * w, oy + d + 0.006, z0 + vMid * h],
+          [ox + 0.28 * w, oy + d + 0.056, z0 + vMid * h],
+          [ox + barEnd * w, oy + d + 0.056, z0 + vMid * h],
         ],
         {
-          color: colorOf(lvl),
+          color: colorOf(lvl, i),
           lw: 2.4,
-          depth: frontDepth + 0.016,
           alpha: (0.5 + lvl * 0.5) * (1 - dim * 0.45),
         },
       );
     }
 
     iso.glowDot3D(
-      [ox + 0.86 * w, oy + d + 0.008, z0 + vMid * h],
+      [ox + 0.86 * w, oy + d + 0.058, z0 + vMid * h],
       lvl > 0.25 ? 2.1 : 1.35,
-      lvl > 0.15 ? colorOf(lvl) : pal.ink(0.26),
+      lvl > 0.15 ? colorOf(lvl, i) : pal.ink(0.26),
       {
         halo: lvl > 0.3,
         alpha: (lvl > 0.15 ? 0.6 + lvl * 0.4 : 0.6) * (1 - dim * 0.45),
-        depth: frontDepth + 0.02,
       },
     );
   }
 
   return {
-    frontPort: [ox + w * 0.5, oy + d + 0.02, z0 + 0.05],
-    sidePort: [ox + w + 0.02, oy + d * 0.5, z0 + 0.05],
+    frontPort: [ox + w * 0.5, oy + d, z0 + 0.04],
+    sidePort: [ox + w, oy + d * 0.5, z0 + 0.04],
     topCenter: [ox + w * 0.5, oy + d * 0.5, z0 + h],
   };
 }
 
-/** Versioned Model Library cabinet (theme-aware) */
-export function drawModelRack(
-  iso: IsoEngine,
-  ox: number,
-  oy: number,
-  accent: [number, number, number],
-  activeSlot = 2,
-  promoteGlow = 0,
-  opts: { w?: number; d?: number; h?: number } = {},
-): { frontPort: Vec3; leftPort: Vec3; topCenter: Vec3 } {
+// The source stays on the shelf while a smaller matching marker identifies a mount.
+type ArtifactKind = 'dataset' | 'model' | 'version';
+
+export function drawArtifact(iso: IsoEngine, kind: ArtifactKind, [x, y, z]: Vec3, size: number) {
   const pal = getIsoPalette();
-  const w = opts.w ?? 1.24;
-  const d = opts.d ?? 1.02;
-  const h = opts.h ?? 1.22;
-
-  iso.prism(ox, oy, 0, w, d, h, {
-    ...pal.chassis,
-    stroke: promoteGlow > 0.25 ? rgba(accent, 0.4 + promoteGlow * 0.45) : pal.chassis.stroke,
-    lw: 1.05,
-  });
-
-  const frontDepth = ox + w * 0.5 + (oy + d * 0.5) + (h * 0.5) * 1.5;
-
-  for (let i = 0; i < 3; i += 1) {
-    const v0 = 0.1 + i * 0.28;
-    const v1 = v0 + 0.22;
-    const isLatest = i === activeSlot;
-    const hot = isLatest ? clamp01(0.25 + promoteGlow * 0.75) : 0;
-
-    iso.panel(ox, oy, 0, w, d, h, 'left', {
-      u0: 0.09,
-      u1: 0.91,
-      v0,
-      v1,
-      fill: hot > 0.3 ? rgba(accent, 0.14 + promoteGlow * 0.18) : pal.bladeIdle,
-      stroke: hot > 0.3 ? rgba(accent, 0.45 + promoteGlow * 0.5) : pal.ink(0.22),
-      lw: 0.9,
+  const color = kind === 'dataset' ? pal.cyan(1) : rgba(pal.accent);
+  const slab = (w: number, level: number, height: number, paint: string) =>
+    iso.prism(x - (size * w) / 2, y - (size * w) / 2, z + size * level, size * w, size * w, size * height, {
+      color: paint,
     });
+  if (kind === 'dataset') {
+    for (let i = 0; i < 3; i++) {
+      slab(1, i * 0.24, 0.16, color);
+      if (i < 2) slab(0.82, i * 0.24 + 0.16, 0.08, pal.keyWell);
+    }
+  } else {
+    slab(1, 0, 0.14, pal.chassis.color);
+    slab(0.82, 0.14, 0.8, color);
+    if (kind === 'version') {
+      for (const offset of [-0.23, 0.09]) {
+        iso.prism(x + offset * size, y - 0.28 * size, z + 0.94 * size, 0.14 * size, 0.56 * size, 0.045 * size, {
+          color: pal.keyWell,
+        });
+      }
+      slab(0.83, 0.42, 0.1, pal.keyWell);
+    } else {
+      slab(0.48, 0.94, 0.045, pal.keyWell);
+      slab(0.29, 0.985, 0.06, color);
+    }
+  }
+}
 
+export function drawArtifactStore(
+  iso: IsoEngine,
+  x: number,
+  y: number,
+  hasModel: boolean,
+  leftSlot: 'dataset' | 'empty' | 'version' = 'dataset',
+) {
+  const pal = getIsoPalette();
+  // A low, brushed-metal NAS with four upright drive carriers.
+  const w = 2.48,
+    d = 1.25,
+    h = 1.19;
+  const ox = x - w / 2,
+    oy = y - d / 2,
+    front = y + d / 2;
+  const shell = pal.light ? '#dadce1' : '#939aa6';
+  const steel = pal.light ? '#939aa6' : '#676f7e';
+  const dark = '#171b22';
+  const orange = rgba(pal.accent);
+
+  iso.prism(ox + 0.1, oy + 0.06, 0, w - 0.2, d - 0.12, 0.12, { color: dark });
+  iso.prism(ox, oy, 0.08, w, d, h - 0.08, { color: shell });
+  iso.prism(ox + 0.085, front - 0.035, 0.15, w - 0.17, 0.07, h - 0.22, { color: dark });
+
+  // A pair of drive lights identifies each stored artifact, including the pinned version.
+  const lamps = [
+    leftSlot === 'dataset' ? pal.cyan(1) : leftSlot === 'version' ? orange : null,
+    hasModel ? orange : null,
+  ];
+  for (let i = 0; i < 4; i++) {
+    const cx = ox + 0.365 + i * 0.49;
+    const lamp = lamps[Math.floor(i / 2)];
+    iso.prism(cx - 0.214, front + 0.032, 0.2, 0.428, 0.075, 0.875, { color: '#39404b' });
+    iso.prism(cx - 0.147, front + 0.104, 0.254, 0.294, 0.028, 0.63, { color: dark });
+    // Bridge the recessed grip with a metal latch and a lower release tab.
+    iso.prism(cx - 0.093, front + 0.13, 0.375, 0.186, 0.075, 0.46, { color: steel });
+    iso.prism(cx - 0.112, front + 0.132, 0.284, 0.224, 0.052, 0.075, { color: shell });
     iso.polyLine3D(
       [
-        [ox + 0.17 * w, oy + d + 0.005, (v0 + v1) * 0.5 * h],
-        [ox + (0.48 + i * 0.12) * w, oy + d + 0.005, (v0 + v1) * 0.5 * h],
+        [cx - 0.092, front + 0.116, 0.975],
+        [cx + 0.092, front + 0.116, 0.975],
       ],
       {
-        color: isLatest ? rgba(accent, 0.65 + promoteGlow * 0.35) : pal.ink(0.28),
+        color: lamp ?? '#161920',
         lw: 2.2,
-        depth: frontDepth + 0.015,
       },
     );
-
-    iso.glowDot3D(
-      [ox + 0.84 * w, oy + d + 0.008, (v0 + v1) * 0.5 * h],
-      isLatest ? 2.0 : 1.3,
-      isLatest ? rgba(accent, 0.55 + promoteGlow * 0.45) : pal.green(0.55),
-      { halo: isLatest && promoteGlow > 0.3, depth: frontDepth + 0.02 },
-    );
   }
+  const control = ox + w - 0.243;
+  iso.glowDot3D([control, front + 0.055, 0.96], 1.55, pal.green(1), { halo: true });
+  iso.glowDot3D([control, front + 0.055, 0.79], 1.2, pal.green(0.85));
+  iso.prism(control - 0.072, front + 0.035, 0.28, 0.144, 0.042, 0.145, { color: steel });
 
+  // Recessed side intake. Leave the top cover clear.
+  for (let i = 0; i < 7; i++) {
+    iso.prism(ox + w - 0.004, oy + 0.26 + i * 0.115, 0.39, 0.015, 0.05, 0.5, { color: dark });
+  }
   return {
-    frontPort: [ox + w * 0.5, oy + d + 0.02, 0.05],
-    leftPort: [ox - 0.02, oy + d * 0.5, 0.05],
-    topCenter: [ox + w * 0.5, oy + d * 0.5, h],
+    frontPort: [x, front + 0.12, 0.04] as Vec3,
+    leftPort: [ox, y, 0.04] as Vec3,
+    topCenter: [x, y, h] as Vec3,
   };
 }
 
-/** Crisp architectural 2.5D isometric Robot Agent (shared across System & Evolution) */
-export function drawAgentBot(
-  iso: IsoEngine,
-  ox: number,
-  oy: number,
-  t: number,
-  accent: [number, number, number],
-  alpha: number,
-  variant: number,
-  scale = 1,
-): void {
-  if (alpha <= 0.02) return;
+export function drawArtifactPath(iso: IsoEngine, kind: ArtifactKind, path: Vec3[], progress: number) {
   const pal = getIsoPalette();
-  const a = clamp01(alpha);
-  const s = scale;
-  const bob = Math.sin(t * 2.6 + variant * 1.9) * 0.035 * s;
-  const isOrange = variant % 2 === 0;
-  const eyeCol = isOrange ? rgba(accent, 0.96 * a) : pal.green(0.96 * a);
-  const strokeCol = isOrange ? rgba(accent, 0.55 * a) : pal.green(0.55 * a);
-
-  iso.prism(ox + 0.06 * s, oy + 0.06 * s, 0, 0.72 * s, 0.72 * s, 0.06 * s, {
-    ...pal.chassisDark,
-    alpha: a * 0.85,
+  const color = kind === 'dataset' ? pal.cyan : (a: number) => rgba(pal.accent, a);
+  drawOpticalRail(iso, path, {
+    baseColor: color(0.5),
+    hotColor: color(1),
+    progress: progress < 0 ? -1 : Math.min(1, progress + 0.095),
+    lw: 1.7,
+    tail: 0.32,
   });
-
-  const z0 = (0.08 + bob * 0.5) * s;
-  iso.prism(ox + 0.14 * s, oy + 0.16 * s, z0, 0.56 * s, 0.52 * s, 0.36 * s, {
-    ...pal.chassis,
-    stroke: pal.ink(0.32 * a),
-    alpha: a,
-  });
-  iso.dot(ox + 0.14 * s, oy + 0.16 * s, z0, 0.56 * s, 0.52 * s, 0.36 * s, 'right', 0.5, 0.5, {
-    r: 1.9 * s,
-    fill: eyeCol,
-    alpha: a,
-  });
-
-  iso.prism(ox + 0.31 * s, oy + 0.31 * s, z0 + 0.36 * s, 0.22 * s, 0.22 * s, 0.08 * s, {
-    ...pal.chassisDark,
-    alpha: a,
-  });
-
-  const hz = z0 + 0.44 * s + bob * 0.5;
-  const hw = 0.68 * s;
-  const hd = 0.62 * s;
-  const hh = 0.48 * s;
-  const hx = ox + 0.08 * s;
-  const hy = oy + 0.11 * s;
-  iso.prism(hx, hy, hz, hw, hd, hh, {
-    ...pal.chassis,
-    stroke: strokeCol,
-    alpha: a,
-  });
-
-  iso.panel(hx, hy, hz, hw, hd, hh, 'right', {
-    u0: 0.12,
-    u1: 0.88,
-    v0: 0.28,
-    v1: 0.76,
-    fill: pal.panelRecess,
-    stroke: strokeCol,
-    lw: 0.9,
-    alpha: a,
-  });
-
-  const blink = Math.sin(t * 0.9 + variant * 2.7) > 0.96 ? 0.35 : 1;
-  iso.dot(hx, hy, hz, hw, hd, hh, 'right', 0.34, 0.52, {
-    r: 1.9 * s * blink,
-    fill: eyeCol,
-    alpha: a,
-  });
-  iso.dot(hx, hy, hz, hw, hd, hh, 'right', 0.66, 0.52, {
-    r: 1.9 * s * blink,
-    fill: eyeCol,
-    alpha: a,
-  });
-
-  const antX = hx + hw * 0.5;
-  const antY = hy + hd * 0.5;
-  const antTop: Vec3 = [antX, antY, hz + hh + 0.24 * s];
-  iso.polyLine3D(
-    [
-      [antX, antY, hz + hh],
-      antTop,
-    ],
-    { color: pal.ink(0.45 * a), lw: 1.05, alpha: a },
-  );
-  iso.glowDot3D(antTop, 1.9 * s, eyeCol, { halo: a > 0.5, alpha: a });
+  if (progress >= 0 && progress <= 1) {
+    const point = samplePath3D(path, progress);
+    drawArtifact(iso, kind, point, 0.37);
+  }
 }
 
-/** Sleek 2.5D isometric Smartphone client for Serving API endpoints */
-export function drawPhone(
+// Color identifies the submitting agent. Geometry identifies the workload.
+export const requests = [
+  { kind: 'job', command: 'make test' },
+  { kind: 'devpod', command: 'heph dev create lab' },
+  { kind: 'workflow', command: 'heph workflow submit --manifest checks.yaml' },
+  { kind: 'job', command: 'python train.py' },
+] as const;
+
+export function drawRequest(iso: IsoEngine, owner: number, [x, y, z]: Vec3, size: number) {
+  const color = agents[owner].color;
+  const ink = getIsoPalette().screenFill;
+  const at = (u: number, v: number): Vec3 => [x + u * size, y + v * size, z + 0.105 * size];
+  iso.prism(x - 0.5 * size, y - 0.46 * size, z, size, 0.92 * size, 0.1 * size, { color });
+  const kind = requests[owner].kind;
+  const line = { color: ink, lw: Math.min(2, iso.k * size * 0.085) };
+  if (kind === 'devpod') {
+    iso.polyLine3D([at(-0.31, -0.26), at(-0.07, 0), at(-0.31, 0.26)], line);
+    iso.polyLine3D([at(0.01, 0.24), at(0.33, 0.24)], line);
+  } else if (kind === 'workflow') {
+    for (const v of [-0.23, 0.23]) {
+      iso.polyLine3D([at(-0.28, 0), at(0, 0), at(0, v), at(0.27, v)], line);
+    }
+    for (const [u, v] of [
+      [-0.28, 0],
+      [0.27, -0.23],
+      [0.27, 0.23],
+    ]) {
+      iso.prism(...at(u - 0.11, v - 0.11), size * 0.22, size * 0.22, size * 0.018, { color: ink });
+    }
+  } else {
+    iso.prism(...at(-0.36, -0.16), size * 0.72, size * 0.32, size * 0.015, { color: ink });
+    iso.prism(x - 0.3 * size, y - 0.09 * size, z + 0.121 * size, size * 0.37, size * 0.18, size * 0.01, {
+      color,
+    });
+  }
+}
+
+export function drawScheduler(
   iso: IsoEngine,
-  ox: number,
-  oy: number,
-  t: number,
-  alpha: number,
-  pulse = 0.5,
-): void {
-  if (alpha <= 0.02) return;
+  x: number,
+  y: number,
+  queue: number[],
+  routes: number[][],
+  pulse: number,
+) {
   const pal = getIsoPalette();
-  const a = clamp01(alpha);
-  const w = 0.42;
-  const d = 0.74;
-  const h = 0.09;
-
-  // Phone chassis
-  iso.prism(ox, oy, 0, w, d, h, {
-    ...pal.chassis,
-    stroke: pal.green((0.35 + pulse * 0.45) * a),
-    lw: 0.95,
-    alpha: a,
+  const hot = rgba(pal.accent);
+  iso.prism(x - 1.3, y - 1.3, 0, 2.6, 2.6, 0.36, pal.chassisDark);
+  iso.prism(x - 1.3, y - 1.3, 0.36, 2.6, 2.6, 0.065, { color: hot });
+  iso.prism(x - 1.3, y - 1.3, 0.425, 2.6, 2.6, 0.16, pal.chassis);
+  iso.prism(x - 1.21, y - 1.21, 0.585, 2.42, 2.42, 0.035, { color: pal.screenFill });
+  // Four recessed docks beside the split H from public/favicon.svg.
+  for (let i = 0; i < 4; i++) {
+    const row = y + 0.87 - i * 0.58;
+    iso.prism(x - 1.16, row - 0.25, 0.62, 0.52, 0.5, 0.018, { color: pal.lidBezel });
+    const owner = queue[i];
+    if (owner !== undefined) drawRequest(iso, owner, [x - 0.9, row, 0.638], 0.47);
+    iso.prism(x - 1.05 + i * 0.47, y + 1.3, 0.1, 0.31, 0.035, 0.11, {
+      color: owner === undefined ? pal.keyWell : agents[owner].color,
+    });
+  }
+  // Keep the inlay parallel to the deck and just above its surface.
+  const center = x + 0.13;
+  for (const offset of [-0.245, 0.245]) {
+    iso.prism(center + offset - 0.09, y - 0.39, 0.62, 0.18, 0.78, 0.009, { color: '#08090c' });
+    iso.prism(center + offset - 0.072, y - 0.36, 0.629, 0.144, 0.72, 0.006, { color: '#a0a1aa' });
+  }
+  iso.prism(center - 0.105, y - 0.078, 0.62, 0.21, 0.156, 0.015, { color: hot });
+  if (pulse > 0) iso.glowDot3D([center, y, 0.64], 1 + 1.5 * pulse, hot, { halo: true, alpha: pulse });
+  const outputs = routes.map((owners, i): Vec3 => {
+    const row = y + 0.9 - (1.8 * i) / (routes.length - 1);
+    const edge = x + 1.3;
+    owners.forEach((owner, j) => {
+      const width = 0.36 / owners.length;
+      const color = agents[owner].color;
+      iso.prism(x + 0.91, row - 0.18 + j * width, 0.62, 0.31, width, 0.095, { color });
+      const line = row + 0.18 - (j + 0.5) * width;
+      iso.flowLine(
+        [
+          [x + 1.21, line, 0.66],
+          [edge, line, 0.66],
+          [edge, line, 0.04],
+          [edge, row, 0.04],
+        ],
+        { color, lw: 1.7 },
+      );
+    });
+    return [edge, row, 0.04];
   });
-
-  // Glowing screen on top face
-  iso.panel(ox, oy, 0, w, d, h, 'top', {
-    u0: 0.1,
-    u1: 0.9,
-    v0: 0.08,
-    v1: 0.92,
-    fill: pal.panelRecess,
-    stroke: pal.green((0.45 + pulse * 0.45) * a),
-    lw: 0.85,
-    alpha: a,
-  });
-
-  // Live response bars on phone screen
-  const scan = 0.3 + 0.5 * Math.abs(Math.sin(t * 2.4 + ox));
-  iso.lines(ox, oy, 0, w, d, h, 'top', 3, {
-    axis: 'u',
-    u0: 0.22,
-    u1: 0.78,
-    v0: 0.25,
-    v1: 0.55 + scan * 0.18,
-    color: pal.green((0.65 + pulse * 0.35) * a),
-    lw: 1.0,
-    alpha: a,
-  });
+  return { input: [x - 1.3, y, 0.04] as Vec3, outputs };
 }

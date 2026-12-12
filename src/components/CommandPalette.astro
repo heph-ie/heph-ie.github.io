@@ -37,7 +37,7 @@
       </li>
       <li>
         <button type="button" class="cmd-item w-full text-left px-4 py-3 flex items-center justify-between hover:bg-[var(--accent-soft)]" data-action="goto:#evolution">
-          <span>Evolution</span>
+          <span>Scheduling</span>
         </button>
       </li>
       <li>
@@ -47,7 +47,7 @@
       </li>
       <li>
         <button type="button" class="cmd-item w-full text-left px-4 py-3 flex items-center justify-between hover:bg-[var(--accent-soft)]" data-action="replay">
-          <span>Replay evolution</span>
+          <span>Replay scheduling</span>
           <span class="text-[var(--accent)]">↻</span>
         </button>
       </li>
@@ -119,12 +119,10 @@
   };
 
   const runAction = (action: string) => {
-    if (action.startsWith('goto:')) {
-      const target = document.querySelector(action.slice(5));
-      target?.scrollIntoView({ behavior: 'smooth' });
-    } else if (action === 'replay') {
-      document.getElementById('evolution')?.scrollIntoView({ behavior: 'smooth' });
-      window.dispatchEvent(new CustomEvent('heph:replay-cluster'));
+    if (action.startsWith('goto:') || action === 'replay') {
+      const id = action === 'replay' ? '#evolution' : action.slice(5);
+      document.querySelector(id)?.scrollIntoView();
+      if (action === 'replay') window.dispatchEvent(new CustomEvent('heph:replay-cluster'));
     } else if (action === 'cycle-theme') {
       const order: Array<'dark' | 'light' | 'phosphor'> = ['dark', 'light', 'phosphor'];
       const next = order[(order.indexOf(currentTheme()) + 1) % order.length] ?? 'dark';

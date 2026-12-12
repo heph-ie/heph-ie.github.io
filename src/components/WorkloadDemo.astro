@@ -1,0 +1,72 @@
+---
+import { workloads } from '../data/products';
+
+---
+
+<div data-demo class="pointer-events-auto w-full lg:w-[min(39vw,490px)]">
+  <div class="segmented" role="group" aria-label="Examples">
+    {workloads.map((mode, i) => (
+      <button type="button" class="segmented-item press" data-example={mode.id}
+        data-wl-mode={mode.id}
+        aria-pressed={i === 0}>
+        {mode.name}
+      </button>
+    ))}
+  </div>
+  {workloads.map((mode, i) => (
+    <div data-scene={mode.id} hidden={i !== 0}>
+      <h2 class="mt-7 t-section text-balance text-[var(--text-primary)]">{mode.headline}</h2>
+      <p class="mt-3 t-body text-[var(--text-secondary)] text-pretty">{mode.detail}</p>
+    </div>
+  ))}
+  <slot />
+  {workloads.map((mode, i) => (
+    <div class="example-shell t-meta font-mono-tech mt-6" data-shell={mode.id} hidden={i !== 0}>
+      {mode.commands.map((lines, idx) => (
+        <div class="example-command" data-command aria-current={idx === 0}>
+          <span aria-hidden="true">$</span>
+          <code>{lines.map((line, i) => <span>{i ? ' ' : ''}{line}</span>)}</code>
+          <button type="button" class="copy-trigger press" data-copy={lines.join(' ')}
+            aria-label={'Copy ' + lines[0]}>Copy</button>
+        </div>
+      ))}
+      <div class="mt-4 text-[var(--text-secondary)]" data-cue># {mode.cues[0][2]}</div>
+    </div>
+  ))}
+</div>
+
+<style>
+  @layer components {
+    .example-shell {
+      border-block: 1px solid var(--border-hairline);
+      padding-block: 1.15rem;
+      background: var(--bg-void);
+    }
+    .example-command {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: .65rem;
+      align-items: start;
+      color: var(--text-secondary);
+    }
+    .example-command + .example-command { margin-top: .85rem; }
+    .example-command code { overflow-wrap: anywhere; word-break: keep-all; }
+    .example-command code span:not(:last-child)::after { content: " \\\a  "; white-space: pre; }
+    .example-command button { color: var(--text-secondary); }
+    .example-command[aria-current="true"] { color: var(--text-primary); }
+    .example-command[aria-current="true"] > span,
+    .example-command button:hover { color: var(--accent); }
+    @media (max-width: 480px) {
+      .example-command code span:not(:last-child)::after { content: none; }
+      .example-command code { word-break: normal; text-wrap: pretty; }
+      [data-demo] .segmented { display: flex; justify-content: space-between; }
+      [data-demo] .segmented-item { padding-inline: .35rem; flex-grow: 1; }
+    }
+    @media (max-width: 370px) {
+      [data-demo] .segmented { display: grid; grid-template-columns: 1fr 1fr; }
+    }
+    @media (min-width: 1024px) {
+      [data-demo] { min-height: 460px; }
+    }
+  }
+</style>
