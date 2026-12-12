@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# curl -fsSL https://www.heph.ie/install | sudo bash
+# Runs the current Hephaestus single-node installer with any flags forwarded.
+set -euo pipefail
+
+SOURCE=https://raw.githubusercontent.com/heph-ie/hephaestus/master/scripts/install-k3s.sh
+
+installer=$(curl -fsSL --proto '=https' "$SOURCE") ||
+  { printf 'install: could not fetch %s\n' "$SOURCE" >&2; exit 1; }
+
+exec bash -c "$installer" install-k3s.sh "$@"
